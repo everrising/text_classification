@@ -324,11 +324,34 @@ def serve_report(filename):
     return send_from_directory(os.path.dirname(__file__), filename)
 
 if __name__ == '__main__':
+    import socket
+    
+    def find_available_port(start_port=5000, max_attempts=10):
+        """查找可用端口"""
+        for port in range(start_port, start_port + max_attempts):
+            try:
+                with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+                    s.bind(('', port))
+                    return port
+            except OSError:
+                continue
+        return None
+    
+    port = find_available_port(5000)
+    
+    if port is None:
+        print("错误: 未找到可用端口，请手动指定端口")
+        sys.exit(1)
+    
     print("="*60)
     print("  互联网内容爬虫与分类系统 - Web界面")
     print(f"  当前时间: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     print("="*60)
-    print("\n请在浏览器中访问: http://localhost:5000")
+    
+    if port != 5000:
+        print(f"\n⚠️  端口 5000 被占用，已自动切换到端口 {port}")
+    
+    print(f"\n请在浏览器中访问: http://localhost:{port}")
     print("\n支持的输入格式:")
     print("  - 网站名: 如 '新华网'、'人民网'、'腾讯新闻'")
     print("  - 完整URL: 如 'https://www.baidu.com'")
@@ -336,4 +359,4 @@ if __name__ == '__main__':
     print("\n按 Ctrl+C 停止服务器")
     print("="*60)
     
-    app.run(host='0.0.0.0', port=5000, debug=False)
+    app.run(host='0.0.0.0', port=port, debug=False)
