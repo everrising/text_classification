@@ -10,7 +10,7 @@
             padding: 0;
             box-sizing: border-box;
         }
-
+        
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
             line-height: 1.6;
@@ -21,48 +21,117 @@
         }
 
         .container {
-            max-width: 900px;
+            max-width: 1200px;
             margin: 0 auto;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
         }
 
         .header {
-            text-align: center;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
             color: #fff;
-            margin-bottom: 30px;
+            padding: 30px;
+            text-align: center;
         }
 
         .header h1 {
-            font-size: 2.5rem;
+            font-size: 2rem;
             margin-bottom: 10px;
-            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
-        }
-
-        .header .subtitle {
-            font-size: 1.1rem;
-            opacity: 0.9;
-        }
-
-        .card {
-            background: #fff;
-            border-radius: 16px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            overflow: hidden;
-            margin-bottom: 20px;
-        }
-
-        .card-header {
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-            color: #fff;
-            padding: 25px 30px;
-        }
-
-        .card-header h2 {
-            font-size: 1.3rem;
             font-weight: 600;
         }
 
-        .card-body {
+        .header .subtitle {
+            font-size: 0.95rem;
+            opacity: 0.8;
+        }
+
+        .header .stats {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .nav-section {
+            background: #f8f9fa;
+            padding: 20px 30px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .nav-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 12px;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .nav-link {
+            padding: 8px 16px;
+            background: #fff;
+            border: 1px solid #dee2e6;
+            border-radius: 20px;
+            color: #495057;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .nav-link:hover {
+            background: #667eea;
+            color: #fff;
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .nav-link.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border-color: #667eea;
+        }
+
+        .content {
             padding: 30px;
+        }
+
+        .input-section {
+            margin-bottom: 40px;
+        }
+
+        .input-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .input-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-right: 15px;
+        }
+
+        .input-count {
+            background: #e9ecef;
+            color: #495057;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
         }
 
         .form-group {
@@ -74,16 +143,18 @@
             font-weight: 600;
             margin-bottom: 10px;
             color: #495057;
+            font-size: 1rem;
         }
 
         .form-input {
             width: 100%;
             padding: 15px 20px;
             font-size: 1rem;
-            border: 2px solid #e9ecef;
+            border: 1px solid #e9ecef;
             border-radius: 10px;
             transition: all 0.3s ease;
             outline: none;
+            font-family: inherit;
         }
 
         .form-input:focus {
@@ -98,37 +169,41 @@
         .examples {
             background: #f8f9fa;
             padding: 15px 20px;
-            border-radius: 8px;
-            margin-top: 10px;
+            border-radius: 10px;
+            margin-top: 15px;
+            border-left: 4px solid #667eea;
         }
 
         .examples-title {
             font-weight: 600;
-            color: #6c757d;
-            margin-bottom: 8px;
-            font-size: 0.9rem;
+            color: #495057;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
         }
 
         .examples-list {
-            color: #6c757d;
-            font-size: 0.9rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
         }
 
-        .examples-list span {
-            display: inline-block;
+        .example-tag {
+            padding: 6px 14px;
             background: #fff;
-            padding: 4px 12px;
-            border-radius: 20px;
-            margin: 4px 8px 4px 0;
             border: 1px solid #dee2e6;
+            border-radius: 20px;
+            color: #495057;
+            font-size: 0.85rem;
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: all 0.3s ease;
         }
 
-        .examples-list span:hover {
+        .example-tag:hover {
             background: #667eea;
             color: #fff;
             border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
         }
 
         .btn {
@@ -136,21 +211,20 @@
             align-items: center;
             justify-content: center;
             gap: 10px;
-            padding: 15px 40px;
-            font-size: 1.1rem;
+            padding: 12px 30px;
+            font-size: 1rem;
             font-weight: 600;
             color: #fff;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             border: none;
-            border-radius: 10px;
+            border-radius: 20px;
             cursor: pointer;
             transition: all 0.3s ease;
-            width: 100%;
         }
 
         .btn:hover:not(:disabled) {
             transform: translateY(-2px);
-            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
         }
 
         .btn:disabled {
@@ -159,8 +233,8 @@
         }
 
         .btn .spinner {
-            width: 20px;
-            height: 20px;
+            width: 18px;
+            height: 18px;
             border: 2px solid rgba(255, 255, 255, 0.3);
             border-top-color: #fff;
             border-radius: 50%;
@@ -173,15 +247,43 @@
             }
         }
 
+        .log-section {
+            display: none;
+            margin-bottom: 40px;
+        }
+
+        .log-section.show {
+            display: block;
+        }
+
+        .log-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .log-badge {
+            background: linear-gradient(135deg, #e91e63 0%, #9c27b0 100%);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-right: 15px;
+        }
+
         .log-container {
             background: #1a1a2e;
-            border-radius: 10px;
+            border-radius: 12px;
             padding: 20px;
             max-height: 400px;
             overflow-y: auto;
-            font-family: 'Consolas', 'Monaco', monospace;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
             font-size: 0.85rem;
             line-height: 1.5;
+            border-left: 4px solid #667eea;
         }
 
         .log-container::-webkit-scrollbar {
@@ -194,17 +296,13 @@
         }
 
         .log-container::-webkit-scrollbar-thumb {
-            background: #667eea;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
             border-radius: 4px;
         }
 
         .log-line {
             color: #e9ecef;
-            padding: 2px 0;
-        }
-
-        .log-line.timestamp {
-            color: #6c757d;
+            padding: 3px 0;
         }
 
         .log-line.success {
@@ -223,84 +321,85 @@
             color: #74c0fc;
         }
 
-        .result-card {
+        .result-section {
             display: none;
-            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
-            border-left: 4px solid #28a745;
-            padding: 20px;
-            border-radius: 10px;
-            margin-top: 20px;
+            margin-bottom: 40px;
         }
 
-        .result-card.show {
+        .result-section.show {
             display: block;
+        }
+
+        .result-success {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            border-radius: 12px;
+            padding: 25px;
+            border-left: 4px solid #28a745;
+        }
+
+        .result-error {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            border-radius: 12px;
+            padding: 25px;
+            border-left: 4px solid #dc3545;
         }
 
         .result-title {
             font-size: 1.2rem;
             font-weight: 600;
-            color: #155724;
             margin-bottom: 15px;
+        }
+
+        .result-success .result-title {
+            color: #155724;
+        }
+
+        .result-error .result-title {
+            color: #721c24;
         }
 
         .result-info {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
             gap: 15px;
-            margin-bottom: 15px;
+            margin-bottom: 20px;
         }
 
         .result-item {
-            background: rgba(255, 255, 255, 0.8);
-            padding: 12px 15px;
-            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.6);
+            padding: 15px;
+            border-radius: 10px;
         }
 
         .result-item-label {
             font-size: 0.8rem;
             color: #6c757d;
-            margin-bottom: 4px;
+            margin-bottom: 5px;
         }
 
         .result-item-value {
             font-weight: 600;
             color: #155724;
+            font-size: 1rem;
         }
 
         .view-report-btn {
-            display: inline-block;
-            padding: 12px 30px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 25px;
             background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
             color: #fff;
             text-decoration: none;
-            border-radius: 8px;
+            border-radius: 20px;
             font-weight: 600;
             transition: all 0.3s ease;
+            font-size: 0.95rem;
         }
 
         .view-report-btn:hover {
             transform: translateY(-2px);
             box-shadow: 0 8px 25px rgba(40, 167, 69, 0.4);
-        }
-
-        .error-card {
-            display: none;
-            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
-            border-left: 4px solid #dc3545;
-            padding: 20px;
-            border-radius: 10px;
-            margin-top: 20px;
-        }
-
-        .error-card.show {
-            display: block;
-        }
-
-        .error-title {
-            font-size: 1.2rem;
-            font-weight: 600;
-            color: #721c24;
-            margin-bottom: 10px;
         }
 
         .error-message {
@@ -309,35 +408,12 @@
         }
 
         .footer {
+            background: #f8f9fa;
+            padding: 20px;
             text-align: center;
-            color: rgba(255, 255, 255, 0.7);
-            margin-top: 30px;
-            font-size: 0.9rem;
-        }
-
-        .stats-bar {
-            display: flex;
-            justify-content: center;
-            gap: 30px;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-        }
-
-        .stat-item {
-            text-align: center;
-            color: #fff;
-        }
-
-        .stat-value {
-            font-size: 2rem;
-            font-weight: 700;
-            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
-        }
-
-        .stat-label {
-            font-size: 0.9rem;
-            opacity: 0.8;
-            margin-top: 5px;
+            color: #6c757d;
+            font-size: 0.85rem;
+            border-top: 1px solid #e9ecef;
         }
 
         @media (max-width: 768px) {
@@ -346,15 +422,24 @@
             }
 
             .header h1 {
-                font-size: 1.8rem;
+                font-size: 1.5rem;
             }
 
-            .card-body {
+            .content {
                 padding: 20px;
             }
 
             .result-info {
                 grid-template-columns: 1fr;
+            }
+
+            .nav-links {
+                gap: 8px;
+            }
+
+            .nav-link {
+                padding: 6px 12px;
+                font-size: 0.85rem;
             }
         }
     </style>
@@ -363,14 +448,30 @@
     <div class="container">
         <div class="header">
             <h1>📰 互联网内容爬虫与分类系统</h1>
-            <p class="subtitle">智能抓取 · 自动分类 · 可视化展示</p>
+            <div class="subtitle">智能抓取 · 自动分类 · 可视化展示</div>
+            <div class="stats">
+                <span>🌐 支持任意新闻网站</span>
+                <span style="margin-left: 20px;">🤖 AI智能分类</span>
+                <span style="margin-left: 20px;">📊 生成可视化报告</span>
+            </div>
         </div>
 
-        <div class="card">
-            <div class="card-header">
-                <h2>🎯 输入目标网站</h2>
+        <div class="nav-section">
+            <div class="nav-title">📑 功能导航</div>
+            <div class="nav-links">
+                <span class="nav-link active" id="nav-input">🎯 输入目标</span>
+                <span class="nav-link" id="nav-log" style="display: none;">📋 运行日志</span>
+                <span class="nav-link" id="nav-result" style="display: none;">✅ 执行结果</span>
             </div>
-            <div class="card-body">
+        </div>
+
+        <div class="content">
+            <div class="input-section" id="inputSection">
+                <div class="input-header">
+                    <span class="input-badge">🎯 输入目标网站</span>
+                    <span class="input-count">第 1 步</span>
+                </div>
+
                 <form id="crawlerForm">
                     <div class="form-group">
                         <label class="form-label" for="websiteInput">网站名或网址</label>
@@ -384,11 +485,14 @@
                         <div class="examples">
                             <div class="examples-title">示例输入（点击可快速填入）：</div>
                             <div class="examples-list">
-                                <span data-value="新华网">新华网</span>
-                                <span data-value="人民网">人民网</span>
-                                <span data-value="腾讯新闻">腾讯新闻</span>
-                                <span data-value="https://www.baidu.com">https://www.baidu.com</span>
-                                <span data-value="科技新闻网站">科技新闻网站</span>
+                                <span class="example-tag" data-value="新华网">新华网</span>
+                                <span class="example-tag" data-value="人民网">人民网</span>
+                                <span class="example-tag" data-value="央视网">央视网</span>
+                                <span class="example-tag" data-value="腾讯新闻">腾讯新闻</span>
+                                <span class="example-tag" data-value="新浪">新浪</span>
+                                <span class="example-tag" data-value="网易">网易</span>
+                                <span class="example-tag" data-value="https://www.baidu.com">https://www.baidu.com</span>
+                                <span class="example-tag" data-value="科技新闻网站">科技新闻网站</span>
                             </div>
                         </div>
                     </div>
@@ -396,17 +500,20 @@
                         <span class="btn-text">🚀 开始爬取</span>
                     </button>
                 </form>
+            </div>
 
-                <div id="logSection" style="display: none; margin-top: 25px;">
-                    <div class="card-header" style="border-radius: 10px 10px 0 0; margin: -30px -30px 20px -30px;">
-                        <h2>📋 运行日志</h2>
-                    </div>
-                    <div class="log-container" id="logContainer">
-                        <div class="log-line">等待任务开始...</div>
-                    </div>
+            <div class="log-section" id="logSection">
+                <div class="log-header">
+                    <span class="log-badge">📋 运行日志</span>
+                    <span class="input-count">执行中...</span>
                 </div>
+                <div class="log-container" id="logContainer">
+                    <div class="log-line">等待任务开始...</div>
+                </div>
+            </div>
 
-                <div id="resultCard" class="result-card">
+            <div class="result-section" id="resultSection">
+                <div class="result-success" id="resultSuccess" style="display: none;">
                     <div class="result-title">✅ 任务完成！</div>
                     <div class="result-info" id="resultInfo">
                     </div>
@@ -414,16 +521,16 @@
                         📊 查看详细报告
                     </a>
                 </div>
-
-                <div id="errorCard" class="error-card">
-                    <div class="error-title">❌ 任务失败</div>
+                <div class="result-error" id="resultError" style="display: none;">
+                    <div class="result-title">❌ 任务失败</div>
                     <div class="error-message" id="errorMessage"></div>
                 </div>
             </div>
         </div>
 
         <div class="footer">
-            <p>🤖 由互联网内容爬虫与智能分类系统提供支持</p>
+            <p>🤖 由互联网内容爬虫与智能分类系统自动生成</p>
+            <p style="margin-top: 5px;">数据仅供学习研究使用，请遵守相关法律法规</p>
         </div>
     </div>
 
@@ -431,22 +538,55 @@
         const form = document.getElementById('crawlerForm');
         const websiteInput = document.getElementById('websiteInput');
         const startBtn = document.getElementById('startBtn');
+        const inputSection = document.getElementById('inputSection');
         const logSection = document.getElementById('logSection');
+        const resultSection = document.getElementById('resultSection');
         const logContainer = document.getElementById('logContainer');
-        const resultCard = document.getElementById('resultCard');
-        const errorCard = document.getElementById('errorCard');
         const resultInfo = document.getElementById('resultInfo');
+        const resultSuccess = document.getElementById('resultSuccess');
+        const resultError = document.getElementById('resultError');
         const errorMessage = document.getElementById('errorMessage');
+        const navInput = document.getElementById('nav-input');
+        const navLog = document.getElementById('nav-log');
+        const navResult = document.getElementById('nav-result');
 
         let pollingInterval = null;
         let lastMessageCount = 0;
 
-        document.querySelectorAll('.examples-list span').forEach(span => {
-            span.addEventListener('click', function() {
+        document.querySelectorAll('.example-tag').forEach(tag => {
+            tag.addEventListener('click', function() {
                 websiteInput.value = this.dataset.value;
                 websiteInput.focus();
             });
         });
+
+        navInput.addEventListener('click', function() {
+            inputSection.style.display = 'block';
+            logSection.classList.remove('show');
+            resultSection.classList.remove('show');
+            updateActiveNav('nav-input');
+        });
+
+        navLog.addEventListener('click', function() {
+            inputSection.style.display = 'none';
+            logSection.classList.add('show');
+            resultSection.classList.remove('show');
+            updateActiveNav('nav-log');
+        });
+
+        navResult.addEventListener('click', function() {
+            inputSection.style.display = 'none';
+            logSection.classList.remove('show');
+            resultSection.classList.add('show');
+            updateActiveNav('nav-result');
+        });
+
+        function updateActiveNav(activeId) {
+            [navInput, navLog, navResult].forEach(nav => {
+                nav.classList.remove('active');
+            });
+            document.getElementById(activeId).classList.add('active');
+        }
 
         form.addEventListener('submit', async function(e) {
             e.preventDefault();
@@ -464,7 +604,14 @@
             setLoading(true);
             hideResults();
             clearLog();
-            showLogSection();
+            
+            navLog.style.display = 'inline-block';
+            navResult.style.display = 'inline-block';
+            
+            inputSection.style.display = 'none';
+            logSection.classList.add('show');
+            resultSection.classList.remove('show');
+            updateActiveNav('nav-log');
 
             try {
                 const response = await fetch('/api/start', {
@@ -570,13 +717,10 @@
             }
         }
 
-        function showLogSection() {
-            logSection.style.display = 'block';
-        }
-
         function hideResults() {
-            resultCard.classList.remove('show');
-            errorCard.classList.remove('show');
+            resultSuccess.style.display = 'none';
+            resultError.style.display = 'none';
+            resultSection.classList.remove('show');
         }
 
         function showResult(result) {
@@ -594,12 +738,24 @@
                     <div class="result-item-value">${result.article_count || 0} 篇</div>
                 </div>
             `;
-            resultCard.classList.add('show');
+            resultSuccess.style.display = 'block';
+            resultError.style.display = 'none';
+            resultSection.classList.add('show');
+            
+            logSection.classList.remove('show');
+            inputSection.style.display = 'none';
+            updateActiveNav('nav-result');
         }
 
         function showError(message) {
             errorMessage.textContent = message;
-            errorCard.classList.add('show');
+            resultError.style.display = 'block';
+            resultSuccess.style.display = 'none';
+            resultSection.classList.add('show');
+            
+            logSection.classList.remove('show');
+            inputSection.style.display = 'none';
+            updateActiveNav('nav-result');
         }
     </script>
 </body>
