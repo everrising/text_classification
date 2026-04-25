@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新华网今日文章分类汇总</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .header .subtitle {
+            font-size: 0.95rem;
+            opacity: 0.8;
+        }
+
+        .header .stats {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .nav-section {
+            background: #f8f9fa;
+            padding: 20px 30px;
+            border-bottom: 1px solid #e9ecef;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 12px;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .nav-link {
+            padding: 8px 16px;
+            background: #fff;
+            border: 1px solid #dee2e6;
+            border-radius: 20px;
+            color: #495057;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .nav-link:hover {
+            background: #667eea;
+            color: #fff;
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .category-section {
+            margin-bottom: 40px;
+        }
+
+        .category-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .category-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-right: 15px;
+        }
+
+        .category-count {
+            background: #e9ecef;
+            color: #495057;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+        }
+
+        .articles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .article-card {
+            background: #fff;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .article-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .article-card:hover {
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            transform: translateY(-3px);
+            border-color: #667eea;
+        }
+
+        .article-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .article-title a {
+            color: #1a1a2e;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .article-title a:hover {
+            color: #667eea;
+        }
+
+        .article-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 0.8rem;
+            color: #6c757d;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .meta-badge {
+            background: #f8f9fa;
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+
+        .confidence-high {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .confidence-medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .confidence-low {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .article-preview {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px dashed #e9ecef;
+            font-size: 0.85rem;
+            color: #6c757d;
+            line-height: 1.6;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #6c757d;
+            font-size: 0.85rem;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .back-to-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .back-to-top:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .articles-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-links {
+                gap: 8px;
+            }
+
+            .nav-link {
+                padding: 6px 12px;
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📰 新华网今日文章分类汇总</h1>
+            <div class="subtitle">自动抓取与智能分类</div>
+            <div class="stats">
+                <span>📅 统计时间: 2026-04-25 12:18:23</span>
+                <span style="margin-left: 20px;">📄 共 7 篇文章</span>
+                <span style="margin-left: 20px;">🏷️ 7 个分类</span>
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-title">📑 分类导航（点击快速跳转）</div>
+            <div class="nav-links">
+                <a href="#category-0" class="nav-link">体育</a>
+<a href="#category-1" class="nav-link">国际</a>
+<a href="#category-2" class="nav-link">娱乐</a>
+<a href="#category-3" class="nav-link">政治</a>
+<a href="#category-4" class="nav-link">教育</a>
+<a href="#category-5" class="nav-link">科技</a>
+<a href="#category-6" class="nav-link">经济</a>
+            </div>
+        </div>
+
+        <div class="content">
+            
+        <div class="category-section" id="category-0">
+            <div class="category-header">
+                <span class="category-badge">体育</span>
+                <span class="category-count">1 篇文章</span>
+            </div>
+            <div class="articles-grid">
+                
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://example.com/test3" target="_blank" title="点击打开原文">
+                    中国女排在世界联赛中夺冠
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 2026-04-25 12:18</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 99.0%
+                </span>
+            </div>
+            <div class="article-preview">中国女排在今日进行的世界女排联赛总决赛中，以3:1战胜对手，成功夺得冠军。这是中国女排时隔三年再次获得该项赛事的冠军。教练表示，这场胜利是全队共同努力的结果，感谢全国球迷的支持。</div>
+        </div>
+    
+            </div>
+        </div>
+    
+
+        <div class="category-section" id="category-1">
+            <div class="category-header">
+                <span class="category-badge">国际</span>
+                <span class="category-count">1 篇文章</span>
+            </div>
+            <div class="articles-grid">
+                
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://example.com/test7" target="_blank" title="点击打开原文">
+                    联合国召开气候变化大会
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 2026-04-25 12:18</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 91.0%
+                </span>
+            </div>
+            <div class="article-preview">联合国气候变化大会今日在迪拜召开，来自全球190多个国家的代表出席会议。各国领导人将共同探讨应对全球气候变化的策略和措施。</div>
+        </div>
+    
+            </div>
+        </div>
+    
+
+        <div class="category-section" id="category-2">
+            <div class="category-header">
+                <span class="category-badge">娱乐</span>
+                <span class="category-count">1 篇文章</span>
+            </div>
+            <div class="articles-grid">
+                
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://example.com/test6" target="_blank" title="点击打开原文">
+                    某知名导演新作首映票房破亿
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 2026-04-25 12:18</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 88.0%
+                </span>
+            </div>
+            <div class="article-preview">某知名导演的最新力作今日全国首映，首日票房即突破亿元大关。影片讲述了一段感人至深的故事，获得了观众和影评人的一致好评。</div>
+        </div>
+    
+            </div>
+        </div>
+    
+
+        <div class="category-section" id="category-3">
+            <div class="category-header">
+                <span class="category-badge">政治</span>
+                <span class="category-count">1 篇文章</span>
+            </div>
+            <div class="articles-grid">
+                
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://example.com/test1" target="_blank" title="点击打开原文">
+                    国务院发布2024年经济发展新政策
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 2026-04-25 12:18</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 92.0%
+                </span>
+            </div>
+            <div class="article-preview">国务院今日召开新闻发布会，发布2024年经济发展新政策。政策重点围绕高质量发展、科技创新、民生改善等方面展开。国家发改委表示，将继续实施积极的财政政策和稳健的货币政策，保持经济运行在合理区间。</div>
+        </div>
+    
+            </div>
+        </div>
+    
+
+        <div class="category-section" id="category-4">
+            <div class="category-header">
+                <span class="category-badge">教育</span>
+                <span class="category-count">1 篇文章</span>
+            </div>
+            <div class="articles-grid">
+                
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://example.com/test5" target="_blank" title="点击打开原文">
+                    教育部发布新高考改革方案
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 2026-04-25 12:18</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 93.0%
+                </span>
+            </div>
+            <div class="article-preview">教育部今日发布新高考改革方案，进一步完善考试招生制度。新方案将在全国范围内逐步推行，旨在更加科学地选拔人才，促进学生全面发展。</div>
+        </div>
+    
+            </div>
+        </div>
+    
+
+        <div class="category-section" id="category-5">
+            <div class="category-header">
+                <span class="category-badge">科技</span>
+                <span class="category-count">1 篇文章</span>
+            </div>
+            <div class="articles-grid">
+                
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://example.com/test2" target="_blank" title="点击打开原文">
+                    人工智能技术取得重大突破
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 2026-04-25 12:18</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 98.0%
+                </span>
+            </div>
+            <div class="article-preview">中国科学院今日宣布，在人工智能领域取得重大突破。研究团队开发的新一代大语言模型在多项国际基准测试中取得优异成绩。该模型在自然语言理解、知识推理等方面表现出色，将广泛应用于教育、医疗、金融等领域。</div>
+        </div>
+    
+            </div>
+        </div>
+    
+
+        <div class="category-section" id="category-6">
+            <div class="category-header">
+                <span class="category-badge">经济</span>
+                <span class="category-count">1 篇文章</span>
+            </div>
+            <div class="articles-grid">
+                
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://example.com/test4" target="_blank" title="点击打开原文">
+                    央行下调存款准备金率0.5个百分点
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 2026-04-25 12:18</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 95.0%
+                </span>
+            </div>
+            <div class="article-preview">中国人民银行今日宣布，下调金融机构存款准备金率0.5个百分点。此次降准将释放长期资金约1万亿元，有助于增强金融机构资金配置能力，加大对实体经济的支持力度。</div>
+        </div>
+    
+            </div>
+        </div>
+    
+        </div>
+
+        <div class="footer">
+            <p>🤖 由新华网爬虫与智能分类系统自动生成</p>
+            <p style="margin-top: 5px;">数据来源: 新华网 (www.xinhuanet.com, www.news.cn)</p>
+        </div>
+    </div>
+
+    <button class="back-to-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+        ↑
+    </button>
+
+    <script>
+        const backToTopBtn = document.querySelector('.back-to-top');
+        
+        window.addEventListener('scroll', function() {
+            if (window.scrollY > 300) {
+                backToTopBtn.classList.add('visible');
+            } else {
+                backToTopBtn.classList.remove('visible');
+            }
+        });
+
+        document.querySelectorAll('a[href^="#"]').forEach(function(anchor) {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                var target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
