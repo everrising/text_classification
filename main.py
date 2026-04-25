@@ -1,12 +1,16 @@
 import os
 import sys
 from datetime import datetime
+from typing import List, Dict, Optional
 
 from config import DEFAULT_CATEGORIES
 from crawler import XinhuaCrawler
 from data_cleaner import DataCleaner
 from html_outputter import HTMLOutputter
 from text_classifier import TextClassifier
+from gui import CrawlerGUI
+from website_analyzer import WebsiteAnalyzer
+from universal_crawler import UniversalCrawler
 
 
 class OutputFormatter:
@@ -97,73 +101,152 @@ class OutputFormatter:
         return "\n".join(lines)
 
 
-def main():
-    """主函数"""
-    print("="*60)
-    print("  新华网今日内容爬虫与分类系统")
-    print(f"  当前时间: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
-    print("="*60)
+def run_crawler_for_website(website_info: Dict, gui: CrawlerGUI = None) -> List[Dict]:
+    """
+    为指定网站运行爬虫和分类流程
 
-    print("\n[步骤 1/5] 初始化模块...")
+    Args:
+        website_info: 网站信息字典，包含url, website_name等
+        gui: GUI界面引用（可选），用于在界面上显示消息
+
+    Returns:
+        分类后的文章列表
+    """
+    def log_message(message):
+        if gui:
+            gui.show_message(message)
+        print(message)
+
+    website_name = website_info.get("website_name", "未知网站")
+    website_url = website_info.get("url", "")
+    confidence = website_info.get("confidence", 0.0)
+    reason = website_info.get("reason", "")
+
+    log_message("="*60)
+    log_message(f"  网站分析结果")
+    log_message("="*60)
+    log_message(f"网站名称: {website_name}")
+    log_message(f"网站URL: {website_url}")
+    log_message(f"分析置信度: {confidence:.2%}")
+    log_message(f"分析理由: {reason}")
+    log_message("="*60)
+
+    log_message("\n[步骤 1/5] 初始化模块...")
     try:
-        crawler = XinhuaCrawler()
         cleaner = DataCleaner()
         classifier = TextClassifier()
     except ValueError as e:
-        print(f"错误: {e}")
-        print("\n请按以下步骤配置 API:")
-        print("1. 复制 .env.example 文件为 .env")
-        print("2. 在 .env 文件中填写你的 API_KEY")
-        print("3. 详细配置说明请参考 README.md")
-        sys.exit(1)
+        log_message(f"错误: {e}")
+        log_message("\n请按以下步骤配置 API:")
+        log_message("1. 复制 .env.example 文件为 .env")
+        log_message("2. 在 .env 文件中填写你的 API_KEY")
+        log_message("3. 详细配置说明请参考 README.md")
+        return []
 
-    print(f"\n[步骤 2/5] 抓取新华网今日文章...")
-    articles = crawler.crawl_today_articles(max_articles=15)
+    log_message(f"\n[步骤 2/5] 抓取网站文章...")
+    log_message(f"目标网站: {website_name} ({website_url})")
+
+    crawler = UniversalCrawler(base_url=website_url)
+    articles = crawler.crawl_articles(website_url, max_articles=15, filter_today=True)
 
     if not articles:
-        print("\n警告: 未抓取到今日文章，请检查网络连接或稍后重试。")
-        print("系统将使用示例数据进行测试...")
+        log_message("\n警告: 未抓取到今日文章，请检查网络连接或稍后重试。")
+        log_message("系统将使用示例数据进行测试...")
         articles = get_sample_articles()
 
-    print(f"\n[步骤 3/5] 清洗数据...")
+    log_message(f"\n[步骤 3/5] 清洗数据...")
     cleaned_articles = cleaner.clean_articles(articles)
-    print(f"成功清洗 {len(cleaned_articles)} 篇文章")
+    log_message(f"成功清洗 {len(cleaned_articles)} 篇文章")
 
-    print(f"\n[步骤 4/5] 文本分类...")
-    print(f"可用分类: {', '.join(DEFAULT_CATEGORIES)}")
+    log_message(f"\n[步骤 4/5] 文本分类...")
+    log_message(f"可用分类: {', '.join(DEFAULT_CATEGORIES)}")
     classified_articles = classifier.classify_batch(cleaned_articles, delay=0.5)
 
-    print(f"\n[步骤 5/5] 输出结果...")
+    log_message(f"\n[步骤 5/5] 输出结果...")
 
-    print("\n" + "="*60)
-    print("  详细文章信息")
-    print("="*60)
+    log_message("\n" + "="*60)
+    log_message("  详细文章信息")
+    log_message("="*60)
 
     for i, article in enumerate(classified_articles, 1):
-        print(OutputFormatter.format_article(article, i))
+        log_message(OutputFormatter.format_article(article, i))
 
-    print("\n" + "="*60)
-    print("  分类汇总")
-    print("="*60)
-    print(OutputFormatter.format_summary(classified_articles))
+    log_message("\n" + "="*60)
+    log_message("  分类汇总")
+    log_message("="*60)
+    log_message(OutputFormatter.format_summary(classified_articles))
 
-    print("\n" + "="*60)
-    print("  生成可视化HTML报告...")
-    print("="*60)
+    log_message("\n" + "="*60)
+    log_message("  生成可视化HTML报告...")
+    log_message("="*60)
 
     html_output_path = os.path.join(os.path.dirname(__file__), "news_report.html")
     HTMLOutputter.generate_html(classified_articles, html_output_path)
-    print(f"HTML报告已生成: {html_output_path}")
+    log_message(f"HTML报告已生成: {html_output_path}")
 
-    print("\n正在浏览器中打开报告...")
+    log_message("\n正在浏览器中打开报告...")
     file_url = HTMLOutputter.open_in_browser(html_output_path)
-    print(f"报告地址: {file_url}")
+    log_message(f"报告地址: {file_url}")
 
-    print("\n" + "="*60)
-    print("  执行完成!")
-    print("="*60)
+    log_message("\n" + "="*60)
+    log_message("  执行完成!")
+    log_message("="*60)
 
     return classified_articles
+
+
+def analyze_and_crawl(user_input: str, gui: CrawlerGUI = None) -> Optional[List[Dict]]:
+    """
+    分析用户输入并执行爬取
+
+    Args:
+        user_input: 用户输入的网站名或网址
+        gui: GUI界面引用（可选）
+
+    Returns:
+        分类后的文章列表，如果失败返回None
+    """
+    def log_message(message):
+        if gui:
+            gui.show_message(message)
+        print(message)
+
+    log_message(f"\n正在分析用户输入: {user_input}")
+    log_message("="*60)
+
+    analyzer = WebsiteAnalyzer()
+    website_info = analyzer.analyze(user_input)
+
+    if not website_info:
+        log_message("错误: 无法分析用户输入，请检查输入是否正确")
+        return None
+
+    return run_crawler_for_website(website_info, gui)
+
+
+def main():
+    """主函数"""
+    print("="*60)
+    print("  互联网内容爬虫与分类系统")
+    print(f"  当前时间: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+    print("="*60)
+
+    def on_start(user_input):
+        """GUI开始按钮回调函数"""
+        analyze_and_crawl(user_input, gui)
+
+    gui = CrawlerGUI()
+    gui.set_start_callback(on_start)
+
+    print("\n启动图形界面...")
+    print("请在界面中输入想要爬取的网站名或网址，然后点击'开始爬取'按钮。")
+    print("\n示例输入：")
+    print("  - 新华网")
+    print("  - 人民网")
+    print("  - https://www.baidu.com")
+    print("  - 科技新闻网站")
+
+    gui.run()
 
 
 def get_sample_articles():
