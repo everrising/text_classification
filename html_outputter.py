@@ -451,8 +451,8 @@ class HTMLOutputter:
         sorted_categories = sorted(articles_by_category.keys())
 
         category_nav_links = []
-        for category in sorted_categories:
-            category_id = cls._generate_category_id(category)
+        for idx, category in enumerate(sorted_categories):
+            category_id = f"category-{idx}"
             category_nav_links.append(
                 cls._render_template(
                     cls.CATEGORY_NAV_LINK_TEMPLATE,
@@ -463,8 +463,8 @@ class HTMLOutputter:
         category_nav_links_html = "\n".join(category_nav_links)
 
         category_sections = []
-        for category in sorted_categories:
-            category_id = cls._generate_category_id(category)
+        for idx, category in enumerate(sorted_categories):
+            category_id = f"category-{idx}"
             category_articles = articles_by_category[category]
 
             article_cards = []
