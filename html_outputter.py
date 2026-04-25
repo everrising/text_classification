@@ -428,6 +428,28 @@ class HTMLOutputter:
                 }
             });
         });
+
+        function checkDeepExploreAccess() {
+            var isFileProtocol = window.location.protocol === 'file:';
+            var deepExploreBtns = document.querySelectorAll('.deep-explore-btn');
+            
+            if (isFileProtocol) {
+                deepExploreBtns.forEach(function(btn) {
+                    btn.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        alert('⚠️ 深度探索功能需要通过 Web 服务器访问！\\n\\n请先启动程序，然后在浏览器中访问 http://localhost:5000，\\n运行爬虫任务后点击"查看详细报告"链接。');
+                    });
+                    btn.style.opacity = '0.6';
+                    btn.title = '需要通过 Web 服务器访问此功能';
+                });
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', checkDeepExploreAccess);
+        } else {
+            checkDeepExploreAccess();
+        }
     </script>
 </body>
 </html>
@@ -593,7 +615,7 @@ class HTMLOutputter:
                 confidence_percent = f"{confidence:.1%}"
                 confidence_level = cls._get_confidence_level(confidence)
 
-                deep_explore_url = f"/deep-explore?url={quote(article.get('url', ''), safe='')}&title={quote(original_title, safe='')}"
+                deep_explore_url = f"../deep-explore?url={quote(article.get('url', ''), safe='')}&title={quote(original_title, safe='')}"
 
                 preview_html = ""
                 cleaned_content = article.get("cleaned_content", "")
