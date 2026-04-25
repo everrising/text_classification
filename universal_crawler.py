@@ -22,13 +22,47 @@ class UniversalCrawler:
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
             "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
             "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
+            "Referer": "",
         })
 
         self.base_url = base_url
+        self.base_domain = self._extract_base_domain(base_url) if base_url else None
         self.today_str = datetime.now().strftime("%Y-%m-%d")
         self.today_short = datetime.now().strftime("%Y%m%d")
 
         self.visited_urls: Set[str] = set()
+        self.debug_mode = True
+
+    def _extract_base_domain(self, url: str) -> str:
+        """
+        从URL中提取基础域名（不含www前缀）
+
+        Args:
+            url: 完整URL
+
+        Returns:
+            基础域名，如 "people.com.cn"
+        """
+        if not url:
+            return ""
+
+        parsed = urlparse(url)
+        domain = parsed.netloc
+
+        if domain.startswith("www."):
+            domain = domain[4:]
+
+        return domain
+
+    def _log(self, message: str):
+        """
+        调试日志输出
+
+        Args:
+            message: 日志消息
+        """
+        if self.debug_mode:
+            print(f"[DEBUG] {message}")
 
     def get_page(self, url: str, timeout: int = 15) -> Optional[str]:
         """
@@ -64,25 +98,48 @@ class UniversalCrawler:
         links = set()
 
         print(f"正在从 {url} 获取链接...")
+        self._log(f"开始提取页面链接: {url}")
+
         html = self.get_page(url)
         if not html:
+            self._log(f"无法获取页面内容: {url}")
             return []
 
         soup = BeautifulSoup(html, "lxml")
 
-        parsed_base = urlparse(url)
-        base_domain = parsed_base.netloc
+        all_a_tags = soup.find_all("a", href=True)
+        self._log(f"页面中共找到 {len(all_a_tags)} 个链接")
 
-        for a_tag in soup.find_all("a", href=True):
+        domain_to_use = self.base_domain
+        if not domain_to_use:
+            parsed_base = urlparse(url)
+            domain_to_use = self._extract_base_domain(url)
+            self._log(f"使用动态提取的域名: {domain_to_use}")
+        else:
+            self._log(f"使用初始化时设置的域名: {domain_to_use}")
+
+        valid_count = 0
+        invalid_count = 0
+
+        for a_tag in all_a_tags:
             if len(links) >= max_links:
+                self._log(f"已达到最大链接数 {max_links}，停止提取")
                 break
 
             href = a_tag["href"]
             full_url = self._normalize_url(href, url)
 
-            if full_url and self._is_valid_article_url(full_url, base_domain):
-                if full_url not in self.visited_urls:
-                    links.add(full_url)
+            if full_url:
+                if self._is_valid_article_url(full_url, domain_to_use):
+                    if full_url not in self.visited_urls:
+                        links.add(full_url)
+                        valid_count += 1
+                        self._log(f"有效链接: {full_url}")
+                else:
+                    invalid_count += 1
+
+        self._log(f"页面链接提取完成: 有效={valid_count}, 无效={invalid_count}")
+        print(f"从页面提取到 {len(links)} 个有效文章链接")
 
         return list(links)
 
@@ -198,11 +255,18 @@ class UniversalCrawler:
             是否为有效文章URL
         """
         if not url.startswith("http"):
+            self._log(f"URL无效（非http协议）: {url}")
             return False
 
         if base_domain:
             parsed_url = urlparse(url)
-            if base_domain not in parsed_url.netloc:
+            url_domain = parsed_url.netloc
+
+            if url_domain.startswith("www."):
+                url_domain = url_domain[4:]
+
+            if base_domain not in url_domain:
+                self._log(f"域名不匹配: 基础域名={base_domain}, URL域名={url_domain}")
                 return False
 
         exclude_patterns = [
@@ -239,48 +303,69 @@ class UniversalCrawler:
 
         for pattern in exclude_patterns:
             if re.search(pattern, url, re.IGNORECASE):
+                self._log(f"URL被排除模式过滤: {url}, 模式: {pattern}")
                 return False
 
-        if re.search(r'/\d{4}-\d{2}-\d{2}/', url):
-            return True
+        article_patterns = [
+            r'/\d{4}-\d{2}-\d{2}/',
+            r'/\d{8}/',
+            r'/\d{4}-\d{2}/\d{1,2}/',
+            r'/\d{4}/\d{2}/\d{2}/',
+            r'/article/',
+            r'/content/',
+            r'/news/\d+',
+            r'/detail/',
+            r'/show/',
+            r'/view/',
+            r'/read/',
+            r'/story/',
+            r'/feature/',
+            r'/report/',
+            r'/coverage/',
+            r'/analysis/',
+            r'/comment/',
+            r'/opinion/',
+            r'/editorial/',
+            r'/interview/',
+            r'/profile/',
+            r'/investigation/',
+            r'/breaking/',
+            r'/exclusive/',
+            r'/c_[a-f0-9-]+/c\.html$',
+            r'/c_\d+_\d+\.html?$',
+            r'/content_\d+\.html?$',
+            r'/c_\d+\.html?$',
+            r'_[a-f0-9]{32}/c\.html$',
+            r'_\d+\.html?$',
+            r'-\d+\.html?$',
+        ]
 
-        if re.search(r'/\d{8}/', url):
-            return True
-
-        if re.search(r'/\d{4}-\d{2}/\d{1,2}/', url):
-            return True
-
-        if re.search(r'/article/', url, re.IGNORECASE):
-            return True
-
-        if re.search(r'/content/', url, re.IGNORECASE):
-            return True
-
-        if re.search(r'/news/\d+', url):
-            return True
-
-        if re.search(r'/c_[a-f0-9-]+/c\.html$', url, re.IGNORECASE):
-            return True
-
-        if re.search(r'/c_\d+_\d+\.html?$', url):
-            return True
-
-        if re.search(r'/content_\d+\.html?$', url):
-            return True
-
-        if re.search(r'/c_\d+\.html?$', url):
-            return True
-
-        if re.search(r'_[a-f0-9]{32}/c\.html$', url, re.IGNORECASE):
-            return True
+        for pattern in article_patterns:
+            if re.search(pattern, url, re.IGNORECASE):
+                self._log(f"URL匹配文章模式: {url}, 模式: {pattern}")
+                return True
 
         if re.search(r'\.html?$', url) and not re.search(r'/index\.', url):
             path_parts = urlparse(url).path.split('/')
             if len(path_parts) > 2:
                 filename = path_parts[-1]
                 if filename and not filename.startswith('index'):
+                    self._log(f"URL通过通用HTML检查: {url}")
                     return True
 
+        path = urlparse(url).path
+        if path and path != '/' and '.' not in path.split('/')[-1]:
+            path_parts = path.split('/')
+            if len(path_parts) >= 3:
+                for part in path_parts:
+                    if re.match(r'^\d+$', part) and len(part) >= 4:
+                        self._log(f"URL通过路径数字检查: {url}")
+                        return True
+                    if re.match(r'^[a-z0-9-]{10,}$', part, re.IGNORECASE):
+                        self._log(f"URL通过路径长字符串检查: {url}")
+                        return True
+
+        self._log(f"URL未通过任何检查，被拒绝: {url}")
         return False
 
     def fetch_article(self, url: str) -> Optional[Dict]:
@@ -339,6 +424,8 @@ class UniversalCrawler:
         Returns:
             文章标题，如果提取失败返回None
         """
+        self._log("开始提取文章标题...")
+
         title_selectors = [
             "h1.title",
             "h1#title",
@@ -351,20 +438,47 @@ class UniversalCrawler:
             ".article-header h1",
             ".news-title h1",
             ".content-title h1",
+            ".art-title h1",
+            ".g-article h1",
+            ".m-article h1",
+            "[class*='title'] h1",
+            "[id*='title'] h1",
+            "h2.title",
+            "h2#title",
+            ".head-title",
+            ".main-title",
+            ".news_title",
+            ".article_title",
+            ".content_title",
+            "[class*='Title']",
+            "[id*='Title']",
         ]
 
         for selector in title_selectors:
-            element = soup.select_one(selector)
-            if element:
-                title = element.get_text(strip=True)
-                if title and len(title) > 2 and len(title) < 200:
-                    title = re.sub(r'\s+', ' ', title)
-                    return title
+            try:
+                element = soup.select_one(selector)
+                if element:
+                    title = element.get_text(strip=True)
+                    if title and len(title) > 2 and len(title) < 200:
+                        title = re.sub(r'\s+', ' ', title)
+                        self._log(f"通过选择器 '{selector}' 提取到标题: {title[:30]}...")
+                        return title
+            except Exception as e:
+                self._log(f"选择器 '{selector}' 执行出错: {e}")
+                continue
 
         og_title = soup.find("meta", property="og:title")
         if og_title and og_title.get("content"):
             title = og_title["content"].strip()
             if title and len(title) > 2:
+                self._log(f"通过 og:title 元标签提取到标题: {title[:30]}...")
+                return title
+
+        twitter_title = soup.find("meta", {"name": "twitter:title"})
+        if twitter_title and twitter_title.get("content"):
+            title = twitter_title["content"].strip()
+            if title and len(title) > 2:
+                self._log(f"通过 twitter:title 元标签提取到标题: {title[:30]}...")
                 return title
 
         title_tag = soup.find("title")
@@ -372,8 +486,24 @@ class UniversalCrawler:
             title = title_tag.get_text(strip=True)
             if title and len(title) > 2:
                 title = re.sub(r'\s+', ' ', title)
+                if " - " in title:
+                    parts = title.split(" - ")
+                    if len(parts) > 1:
+                        candidate = parts[0].strip()
+                        if len(candidate) > 5:
+                            self._log(f"通过 title 标签提取到标题（分割后）: {candidate[:30]}...")
+                            return candidate
+                elif " | " in title:
+                    parts = title.split(" | ")
+                    if len(parts) > 1:
+                        candidate = parts[0].strip()
+                        if len(candidate) > 5:
+                            self._log(f"通过 title 标签提取到标题（分割后）: {candidate[:30]}...")
+                            return candidate
+                self._log(f"通过 title 标签提取到标题: {title[:30]}...")
                 return title
 
+        self._log("未能提取到文章标题")
         return None
 
     def _extract_content(self, soup: BeautifulSoup) -> Optional[str]:
@@ -386,6 +516,8 @@ class UniversalCrawler:
         Returns:
             文章正文内容，如果提取失败返回None
         """
+        self._log("开始提取文章正文...")
+
         content_selectors = [
             "#p-detail",
             "#detail",
@@ -402,38 +534,135 @@ class UniversalCrawler:
             ".post-content",
             ".entry-content",
             ".article-text",
+            ".art-content",
+            ".g-art",
+            ".m-art",
+            ".g-content",
+            ".m-content",
+            ".news_text",
+            ".article_text",
+            ".content_text",
+            "[class*='content']",
+            "[id*='content']",
+            "[class*='article']",
+            "[id*='article']",
+            "[class*='detail']",
+            "[id*='detail']",
+            "[class*='text']",
+            "[id*='text']",
+        ]
+
+        exclude_tags = [
+            "script", "style", "iframe", "nav", "footer", "aside", "header",
+            "noscript", "svg", "canvas", "audio", "video", "form", "select",
+            "input", "button", "textarea", "label", "fieldset", "legend",
+            "table", "thead", "tbody", "tfoot", "tr", "th", "td", "caption",
+            "ul", "ol", "li", "dl", "dt", "dd", "menu", "menuitem",
+            "figure", "figcaption", "picture", "source", "img", "area", "map",
+            "blockquote", "q", "cite", "abbr", "acronym", "address",
+            "del", "ins", "s", "strike", "u", "b", "i", "em", "strong",
+            "small", "mark", "sub", "sup", "time", "data", "code", "var",
+            "samp", "kbd", "pre", "listing", "plaintext", "xmp",
+            "details", "summary", "dialog", "template", "slot",
+        ]
+
+        exclude_classes = [
+            "nav", "footer", "aside", "header", "sidebar", "menu", "related",
+            "recommend", "comment", "comments", "share", "like", "favorite",
+            "collect", "follow", "subscribe", "advert", "ad", "ads", "banner",
+            "popup", "modal", "dialog", "tooltip", "hint", "help", "guide",
+            "breadcrumb", "pager", "pagination", "page-nav", "page_nav",
+            "next-page", "prev-page", "next_page", "prev_page",
+            "author", "editor", "writer", "reporter", "source", "from",
+            "copyright", "disclaimer", "terms", "privacy", "policy",
+            "login", "register", "signup", "signin", "logout", "signout",
+            "search", "filter", "sort", "order", "category", "tag", "topic",
+            "sidebar", "widget", "module", "block", "box", "card",
+            "hot", "new", "latest", "featured", "recommended", "popular",
+            "trending", "top", "rank", "list", "gallery", "slide", "carousel",
+            "video-player", "audio-player", "media-player",
+            "social", "share-btn", "share-button", "social-share",
+            "weibo", "wechat", "qq", "twitter", "facebook", "linkedin",
+            "print", "email", "feedback", "report", "complain",
+        ]
+
+        exclude_ids = [
+            "nav", "footer", "aside", "header", "sidebar", "menu", "related",
+            "recommend", "comment", "comments", "share", "like", "favorite",
+            "collect", "follow", "subscribe", "advert", "ad", "ads", "banner",
+            "popup", "modal", "dialog", "tooltip", "hint", "help", "guide",
+            "breadcrumb", "pager", "pagination", "page-nav", "page_nav",
+            "login", "register", "signup", "signin", "logout", "signout",
+            "search", "filter", "sort", "order", "category", "tag", "topic",
+            "sidebar", "widget", "module", "block", "box", "card",
         ]
 
         for selector in content_selectors:
-            element = soup.select_one(selector)
-            if element:
-                for tag in element.find_all(["script", "style", "iframe", "nav", "footer", "aside", "header"]):
-                    tag.decompose()
+            try:
+                element = soup.select_one(selector)
+                if element:
+                    self._log(f"尝试使用选择器 '{selector}' 提取内容...")
 
-                paragraphs = []
-                for p in element.find_all("p"):
-                    text = p.get_text(strip=True)
-                    if text and len(text) > 5:
-                        paragraphs.append(text)
+                    for tag_name in exclude_tags:
+                        for tag in element.find_all(tag_name):
+                            tag.decompose()
 
-                if paragraphs:
-                    return "\n".join(paragraphs)
+                    for exclude_class in exclude_classes:
+                        for tag in element.find_all(class_=re.compile(exclude_class, re.IGNORECASE)):
+                            tag.decompose()
 
+                    for exclude_id in exclude_ids:
+                        for tag in element.find_all(id=re.compile(exclude_id, re.IGNORECASE)):
+                            tag.decompose()
+
+                    paragraphs = []
+                    for p in element.find_all("p"):
+                        text = p.get_text(strip=True)
+                        if text and len(text) > 5:
+                            paragraphs.append(text)
+
+                    if not paragraphs:
+                        for div in element.find_all("div"):
+                            text = div.get_text(strip=True)
+                            if text and len(text) > 20:
+                                if not div.find("p"):
+                                    paragraphs.append(text)
+
+                    if not paragraphs:
+                        text = element.get_text(strip=True)
+                        if text and len(text) > 50:
+                            paragraphs = [text]
+
+                    if paragraphs:
+                        content = "\n".join(paragraphs)
+                        self._log(f"通过选择器 '{selector}' 提取到 {len(paragraphs)} 段内容，共 {len(content)} 字符")
+                        return content
+            except Exception as e:
+                self._log(f"选择器 '{selector}' 执行出错: {e}")
+                continue
+
+        self._log("尝试从所有 <p> 标签中提取内容...")
         all_paragraphs = []
         for p in soup.find_all("p"):
             parent_classes = []
+            parent_ids = []
             parent = p.parent
-            while parent:
+            depth = 0
+            while parent and depth < 10:
                 if parent.get("class"):
-                    parent_classes.extend(parent.get("class"))
+                    parent_classes.extend([str(c).lower() for c in parent.get("class")])
                 if parent.get("id"):
-                    parent_classes.append(parent.get("id"))
+                    parent_ids.append(str(parent.get("id")).lower())
                 parent = parent.parent
+                depth += 1
 
-            exclude_classes = ["nav", "footer", "aside", "header", "sidebar", "menu", "related", "recommend", "comment", "comments"]
             should_skip = False
-            for cls in exclude_classes:
-                if any(cls in str(pc).lower() for pc in parent_classes):
+            for exclude_class in exclude_classes:
+                exclude_lower = exclude_class.lower()
+                if any(exclude_lower in pc for pc in parent_classes):
+                    should_skip = True
+                    break
+                if any(exclude_lower in pid for pid in parent_ids):
                     should_skip = True
                     break
 
@@ -445,8 +674,25 @@ class UniversalCrawler:
                 all_paragraphs.append(text)
 
         if all_paragraphs:
+            self._log(f"从 <p> 标签中提取到 {len(all_paragraphs)} 段内容")
             return "\n".join(all_paragraphs[:50])
 
+        self._log("尝试从所有文本内容中提取...")
+        body = soup.find("body")
+        if body:
+            for tag_name in exclude_tags:
+                for tag in body.find_all(tag_name):
+                    tag.decompose()
+
+            text = body.get_text(separator="\n", strip=True)
+            lines = [line.strip() for line in text.split("\n") if line.strip()]
+            long_lines = [line for line in lines if len(line) > 30]
+
+            if long_lines:
+                self._log(f"从 body 文本中提取到 {len(long_lines)} 行长内容")
+                return "\n".join(long_lines[:50])
+
+        self._log("未能提取到文章正文内容")
         return None
 
     def _extract_publish_time(self, soup: BeautifulSoup, url: str) -> Optional[str]:
@@ -460,13 +706,20 @@ class UniversalCrawler:
         Returns:
             发布时间字符串，如果提取失败返回None
         """
+        self._log("开始提取发布时间...")
+
         time_patterns = [
             r"\d{4}年\d{1,2}月\d{1,2}日\s*\d{1,2}:\d{1,2}",
+            r"\d{4}年\d{1,2}月\d{1,2}日\s*\d{1,2}时\d{1,2}分",
             r"\d{4}-\d{2}-\d{2}\s*\d{1,2}:\d{1,2}",
             r"\d{4}/\d{2}/\d{2}\s*\d{1,2}:\d{1,2}",
+            r"\d{4}\.\d{1,2}\.\d{1,2}\s*\d{1,2}:\d{1,2}",
             r"\d{4}年\d{1,2}月\d{1,2}日",
             r"\d{4}-\d{2}-\d{2}",
             r"\d{4}/\d{2}/\d{2}",
+            r"\d{4}\.\d{1,2}\.\d{1,2}",
+            r"\d{2}月\d{1,2}日\s*\d{1,2}:\d{1,2}",
+            r"\d{2}月\d{1,2}日",
         ]
 
         time_selectors = [
@@ -481,40 +734,165 @@ class UniversalCrawler:
             ".news-time",
             ".create-time",
             ".update-time",
+            ".pub-time",
+            ".pub-date",
+            ".publish-date",
+            ".article-date",
+            ".news-date",
+            ".post-date",
+            ".date",
+            "#date",
+            "#time",
+            "[class*='time']",
+            "[class*='date']",
+            "[id*='time']",
+            "[id*='date']",
+            "[class*='Time']",
+            "[class*='Date']",
+            "[id*='Time']",
+            "[id*='Date']",
         ]
 
+        time_attributes = [
+            "datetime",
+            "pubdate",
+            "publish-date",
+            "published-time",
+            "created-time",
+            "updated-time",
+            "time",
+            "date",
+        ]
+
+        self._log("尝试从URL中提取日期...")
+        url_time = self._extract_time_from_url(url)
+        if url_time:
+            self._log(f"从URL中提取到时间: {url_time}")
+            return url_time
+
+        self._log("尝试从元标签中提取时间...")
+        meta_time_patterns = [
+            ("meta", {"property": "article:published_time"}),
+            ("meta", {"property": "og:time"}),
+            ("meta", {"name": "pubdate"}),
+            ("meta", {"name": "publishdate"}),
+            ("meta", {"name": "date"}),
+            ("meta", {"name": "time"}),
+            ("meta", {"itemprop": "datePublished"}),
+            ("meta", {"itemprop": "dateModified"}),
+            ("time", {}),
+        ]
+
+        for tag_name, attrs in meta_time_patterns:
+            try:
+                elements = soup.find_all(tag_name, attrs)
+                for element in elements:
+                    if element.get("content"):
+                        time_str = element["content"]
+                        for pattern in time_patterns:
+                            match = re.search(pattern, time_str)
+                            if match:
+                                normalized = self._normalize_time(match.group())
+                                self._log(f"从元标签提取到时间: {normalized}")
+                                return normalized
+                        if re.search(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}', time_str):
+                            match = re.search(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}', time_str)
+                            if match:
+                                normalized = match.group().replace('T', ' ')
+                                self._log(f"从元标签提取到ISO时间: {normalized}")
+                                return normalized
+                        if re.search(r'\d{4}-\d{2}-\d{2}', time_str):
+                            match = re.search(r'\d{4}-\d{2}-\d{2}', time_str)
+                            if match:
+                                normalized = match.group() + " 00:00"
+                                self._log(f"从元标签提取到日期: {normalized}")
+                                return normalized
+
+                    for attr in time_attributes:
+                        if element.get(attr):
+                            time_str = element[attr]
+                            for pattern in time_patterns:
+                                match = re.search(pattern, time_str)
+                                if match:
+                                    normalized = self._normalize_time(match.group())
+                                    self._log(f"从属性 {attr} 提取到时间: {normalized}")
+                                    return normalized
+            except Exception as e:
+                self._log(f"查找元标签时出错: {e}")
+                continue
+
+        self._log("尝试从页面文本中提取时间...")
         page_text = soup.get_text()
 
         for pattern in time_patterns:
-            match = re.search(pattern, page_text)
-            if match:
-                return self._normalize_time(match.group())
+            try:
+                matches = list(re.finditer(pattern, page_text))
+                for match in matches:
+                    time_str = match.group()
+                    normalized = self._normalize_time(time_str)
+                    if normalized and len(normalized) >= 10:
+                        self._log(f"从页面文本提取到时间: {normalized}")
+                        return normalized
+            except Exception as e:
+                self._log(f"正则匹配时出错: {e}")
+                continue
 
+        self._log("尝试从时间选择器中提取时间...")
         for selector in time_selectors:
-            elements = soup.select(selector)
-            for element in elements:
-                text = element.get_text(strip=True)
-                for pattern in time_patterns:
-                    match = re.search(pattern, text)
-                    if match:
-                        return self._normalize_time(match.group())
+            try:
+                elements = soup.select(selector)
+                for element in elements:
+                    text = element.get_text(strip=True)
+                    if text:
+                        for pattern in time_patterns:
+                            match = re.search(pattern, text)
+                            if match:
+                                normalized = self._normalize_time(match.group())
+                                self._log(f"从选择器 '{selector}' 提取到时间: {normalized}")
+                                return normalized
 
-        meta_time = soup.find("meta", property="article:published_time")
-        if meta_time and meta_time.get("content"):
-            time_str = meta_time["content"]
-            match = re.search(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}', time_str)
-            if match:
-                return match.group().replace('T', ' ')
-            match = re.search(r'\d{4}-\d{2}-\d{2}', time_str)
-            if match:
-                return match.group() + " 00:00"
+                    for attr in time_attributes:
+                        if element.get(attr):
+                            time_str = element[attr]
+                            for pattern in time_patterns:
+                                match = re.search(pattern, time_str)
+                                if match:
+                                    normalized = self._normalize_time(match.group())
+                                    self._log(f"从选择器 '{selector}' 的属性 {attr} 提取到时间: {normalized}")
+                                    return normalized
+            except Exception as e:
+                self._log(f"选择器 '{selector}' 执行出错: {e}")
+                continue
 
-        og_time = soup.find("meta", property="og:time")
-        if og_time and og_time.get("content"):
-            time_str = og_time["content"]
-            match = re.search(r'\d{4}-\d{2}-\d{2}', time_str)
+        self._log("未能提取到发布时间")
+        return None
+
+    def _extract_time_from_url(self, url: str) -> Optional[str]:
+        """
+        从URL中提取日期时间
+
+        Args:
+            url: 文章URL
+
+        Returns:
+            提取到的时间字符串，如果失败返回None
+        """
+        url_patterns = [
+            (r'(\d{4})-(\d{2})-(\d{2})', r'\1-\2-\3'),
+            (r'(\d{4})/(\d{2})/(\d{2})', r'\1-\2-\3'),
+            (r'(\d{4})\.(\d{2})\.(\d{2})', r'\1-\2-\3'),
+            (r'(\d{4})(\d{2})(\d{2})', r'\1-\2-\3'),
+            (r'(\d{4})/(\d{2})/(\d{1,2})', r'\1-\2-\3'),
+        ]
+
+        for pattern, replacement in url_patterns:
+            match = re.search(pattern, url)
             if match:
-                return match.group() + " 00:00"
+                try:
+                    date_str = re.sub(pattern, replacement, match.group())
+                    return date_str + " 00:00"
+                except Exception:
+                    continue
 
         return None
 
@@ -578,6 +956,9 @@ class UniversalCrawler:
         Returns:
             爬取到的文章列表
         """
+        self._log(f"开始爬取网站: {website_url}")
+        self._log(f"配置: max_articles={max_articles}, filter_today={filter_today}")
+
         print("="*60)
         print(f"  开始爬取网站: {website_url}")
         print("="*60)
@@ -585,27 +966,51 @@ class UniversalCrawler:
         print("\n[步骤 1/3] 从网站获取文章链接...")
         all_links = self.extract_links_from_website(website_url)
         print(f"共获取到 {len(all_links)} 个链接")
+        self._log(f"获取到 {len(all_links)} 个链接")
 
         if not all_links:
             print("\n警告: 未获取到任何文章链接")
+            print("可能的原因：")
+            print("1. 网站结构与预期不符")
+            print("2. 网站有反爬虫机制")
+            print("3. 网络连接问题")
+            self._log("未获取到任何文章链接")
             return []
 
         print(f"\n[步骤 2/3] 开始抓取文章内容...")
         articles = []
+        all_fetched_articles = []
         processed = 0
+        today_count = 0
+        non_today_count = 0
 
         for url in all_links:
             if len(articles) >= max_articles:
+                self._log(f"已达到最大文章数 {max_articles}，停止抓取")
                 break
 
             processed += 1
             if processed % 5 == 0:
                 print(f"已处理 {processed}/{len(all_links)} 个链接...")
 
+            self._log(f"处理链接 {processed}/{len(all_links)}: {url}")
             article = self.fetch_article(url)
+
             if article:
+                all_fetched_articles.append(article)
+                is_today = article.get("is_today", False)
+
+                if is_today:
+                    today_count += 1
+                else:
+                    non_today_count += 1
+
+                self._log(f"文章标题: {article.get('title', '无标题')[:30]}...")
+                self._log(f"文章是否为今日: {is_today}")
+                self._log(f"文章发布时间: {article.get('publish_time', '未知')}")
+
                 if filter_today:
-                    if article.get("is_today"):
+                    if is_today:
                         articles.append(article)
                         title = article['title'][:30]
                         if len(article['title']) > 30:
@@ -617,9 +1022,38 @@ class UniversalCrawler:
                     if len(article['title']) > 30:
                         title += "..."
                     print(f"  [抓取文章] {title}")
+            else:
+                self._log(f"未能获取文章内容: {url}")
+
+        self._log(f"抓取统计: 今日文章={today_count}, 非今日文章={non_today_count}")
+
+        if filter_today and len(articles) < max_articles and len(all_fetched_articles) > 0:
+            self._log(f"今日文章数量不足 ({len(articles)}/{max_articles})，考虑使用非今日文章补充...")
+            print(f"\n提示: 今日文章数量不足（仅找到 {len(articles)} 篇），正在尝试补充其他文章...")
+
+            additional_needed = max_articles - len(articles)
+            additional_added = 0
+
+            for article in all_fetched_articles:
+                if additional_added >= additional_needed:
+                    break
+                if not article.get("is_today", False) and article not in articles:
+                    articles.append(article)
+                    additional_added += 1
+                    title = article['title'][:30]
+                    if len(article['title']) > 30:
+                        title += "..."
+                    print(f"  [补充文章] {title}")
+                    self._log(f"补充文章: {title}")
+
+            if additional_added > 0:
+                print(f"已补充 {additional_added} 篇非今日文章")
 
         print(f"\n{'='*60}")
         print(f"  抓取完成: 共找到 {len(articles)} 篇文章")
+        if filter_today:
+            print(f"  （其中今日文章: {today_count} 篇，补充文章: {len(articles) - today_count if len(articles) > today_count else 0} 篇）")
         print(f"{'='*60}")
 
+        self._log(f"最终返回 {len(articles)} 篇文章")
         return articles
