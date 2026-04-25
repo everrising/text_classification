@@ -1,0 +1,748 @@
+import re
+import time
+from datetime import datetime, timedelta
+from typing import List, Dict, Optional
+from urllib.parse import urlparse
+
+import requests
+from bs4 import BeautifulSoup
+
+from config import get_model_config
+
+
+DEEP_EXPLORE_PROMPT = """你是一位专业的新闻分析师。请根据以下多篇相关新闻文章，分析这个事件的发展脉络，并生成一份发展脉络介绍表。
+
+相关新闻文章列表（按时间排序）：
+{articles_content}
+
+请分析这些新闻，从以下几个方面进行总结：
+
+1. 事件发展时间线（按时间顺序梳理关键节点）
+2. 事件背景与起因
+3. 主要参与方及其立场
+4. 事件的发展趋势与影响
+5. 相关各方的反应与评论
+
+请用清晰、有条理的方式呈现分析结果，语言简洁明了。直接输出分析内容，不需要JSON格式。
+
+注意：
+- 按时间顺序组织信息
+- 突出关键事件和转折点
+- 分析事件的深层影响和意义
+- 字数控制在400-800字左右
+"""
+
+
+class DeepExplorer:
+    """深度探索器 - 用于搜索相关新闻并生成发展脉络分析"""
+
+    DEFAULT_MAX_RELATED_ARTICLES = 5
+    DEFAULT_DAYS_BACK = 5
+
+    def __init__(self, max_retries: int = 3, retry_delay: float = 2.0, timeout: int = 90):
+        """
+        初始化深度探索器
+
+        Args:
+            max_retries: API调用最大重试次数
+            retry_delay: 重试间隔时间（秒）
+            timeout: API调用超时时间（秒）
+        """
+        self.config = get_model_config()
+        self.api_key = self.config.get("api_key", "")
+        self.model_name = self.config.get("model_name", "")
+        self.base_url = self.config.get("base_url", "")
+        self.provider = self.config.get("provider", "deepseek")
+
+        self.max_retries = max_retries
+        self.retry_delay = retry_delay
+        self.timeout = timeout
+
+        self.session = requests.Session()
+        self.session.headers.update({
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+            "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
+        })
+
+    def extract_keywords(self, title: str, content: str = "") -> List[str]:
+        """
+        从文章标题和内容中提取关键词
+
+        Args:
+            title: 文章标题
+            content: 文章内容
+
+        Returns:
+            关键词列表
+        """
+        keywords = []
+
+        stop_words = {
+            "的", "了", "是", "在", "有", "和", "与", "或", "中", "上", "下", "这", "那",
+            "将", "已", "被", "把", "让", "给", "到", "从", "向", "对", "为", "以",
+            "及", "等", "也", "都", "就", "才", "又", "还", "更", "很", "太", "最",
+            "一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "第",
+            "个", "份", "篇", "条", "项", "名", "位", "次", "度", "分", "时",
+            "年", "月", "日", "今", "明", "昨", "前", "后", "新", "旧", "大", "小",
+            "多", "少", "高", "低", "长", "短", "快", "慢", "早", "晚", "好", "坏",
+            "能", "会", "要", "想", "可", "应", "该", "须", "必", "需",
+            "表示", "指出", "认为", "说明", "强调", "提到", "说道", "表示",
+            "我们", "他们", "它们", "它", "我", "你", "他", "她",
+            "什么", "怎么", "为什么", "哪", "谁", "多少", "几",
+        }
+
+        combined_text = f"{title} {content[:500] if content else ''}"
+
+        words = re.findall(r'[\u4e00-\u9fa5]{2,}|[A-Za-z]+', combined_text)
+
+        word_freq = {}
+        for word in words:
+            if word not in stop_words and len(word) >= 2:
+                word_freq[word] = word_freq.get(word, 0) + 1
+
+        sorted_words = sorted(word_freq.items(), key=lambda x: x[1], reverse=True)
+
+        keywords = [word for word, freq in sorted_words[:10]]
+
+        title_important = self._extract_title_entities(title)
+        for entity in title_important:
+            if entity not in keywords:
+                keywords.insert(0, entity)
+
+        return keywords[:8]
+
+    def _extract_title_entities(self, title: str) -> List[str]:
+        """
+        从标题中提取重要实体
+
+        Args:
+            title: 标题
+
+        Returns:
+            实体列表
+        """
+        entities = []
+
+        patterns = [
+            r'《([^》]+)》',
+            r'"([^"]+)"',
+            r"'([^']+)'",
+            r'【([^】]+)】',
+        ]
+
+        for pattern in patterns:
+            matches = re.findall(pattern, title)
+            entities.extend(matches)
+
+        org_patterns = [
+            r'([\u4e00-\u9fa5]{2,}(?:公司|集团|企业|机构|组织|协会|学会|联盟|中心|研究院|研究所|大学|学院|银行|证券|保险|基金|医院|学校))',
+            r'([\u4e00-\u9fa5]{2,}(?:部|委|办|局|厅|署|会|院|府|社|台|报|网))',
+        ]
+
+        for pattern in org_patterns:
+            matches = re.findall(pattern, title)
+            entities.extend(matches)
+
+        return list(set(entities))
+
+    def search_related_articles(
+        self,
+        article_url: str,
+        article_title: str,
+        article_content: str = "",
+        max_articles: int = DEFAULT_MAX_RELATED_ARTICLES,
+        days_back: int = DEFAULT_DAYS_BACK
+    ) -> List[Dict]:
+        """
+        搜索相关的新闻文章
+
+        Args:
+            article_url: 原始文章URL
+            article_title: 原始文章标题
+            article_content: 原始文章内容
+            max_articles: 最大返回文章数
+            days_back: 回溯天数
+
+        Returns:
+            相关文章列表
+        """
+        print(f"\n[深度探索] 正在搜索相关新闻...")
+        print(f"  原始文章: {article_title}")
+        print(f"  回溯天数: {days_back} 天")
+
+        keywords = self.extract_keywords(article_title, article_content)
+        print(f"  提取关键词: {', '.join(keywords[:5])}")
+
+        base_domain = self._extract_base_domain(article_url)
+        print(f"  来源域名: {base_domain}")
+
+        related_articles = []
+
+        try:
+            related_articles = self._search_from_same_domain(
+                base_domain,
+                article_url,
+                keywords,
+                max_articles,
+                days_back
+            )
+        except Exception as e:
+            print(f"  [警告] 从相同域名搜索失败: {e}")
+
+        if not related_articles:
+            print("  [提示] 未找到相关文章，将使用AI进行虚拟分析...")
+
+        related_articles = self._filter_by_relevance(related_articles, keywords, max_articles)
+
+        print(f"  找到 {len(related_articles)} 篇相关文章")
+
+        return related_articles
+
+    def _extract_base_domain(self, url: str) -> str:
+        """
+        从URL中提取基础域名
+
+        Args:
+            url: URL
+
+        Returns:
+            基础域名
+        """
+        if not url:
+            return ""
+
+        parsed = urlparse(url)
+        domain = parsed.netloc
+
+        if domain.startswith("www."):
+            domain = domain[4:]
+
+        return domain
+
+    def _search_from_same_domain(
+        self,
+        domain: str,
+        exclude_url: str,
+        keywords: List[str],
+        max_articles: int,
+        days_back: int
+    ) -> List[Dict]:
+        """
+        从相同域名搜索相关文章
+
+        Args:
+            domain: 域名
+            exclude_url: 要排除的URL（原始文章）
+            keywords: 关键词列表
+            max_articles: 最大文章数
+            days_back: 回溯天数
+
+        Returns:
+            相关文章列表
+        """
+        articles = []
+
+        if not domain:
+            return articles
+
+        base_url = f"https://{domain}"
+
+        try:
+            response = self.session.get(base_url, timeout=15)
+            response.encoding = "utf-8"
+            html = response.text
+
+            soup = BeautifulSoup(html, "lxml")
+
+            all_links = soup.find_all("a", href=True)
+
+            valid_urls = set()
+            for link in all_links:
+                href = link.get("href", "")
+                full_url = self._normalize_url(href, base_url)
+
+                if full_url and full_url != exclude_url:
+                    if domain in full_url:
+                        valid_urls.add(full_url)
+
+            print(f"  从首页找到 {len(valid_urls)} 个链接")
+
+            cutoff_date = datetime.now() - timedelta(days=days_back)
+
+            processed = 0
+            for url in list(valid_urls)[:30]:
+                if len(articles) >= max_articles:
+                    break
+
+                processed += 1
+                if processed % 5 == 0:
+                    print(f"  已检查 {processed} 个链接...")
+
+                try:
+                    article = self._fetch_article_simple(url, cutoff_date)
+                    if article:
+                        relevance = self._calculate_relevance(article, keywords)
+                        if relevance > 0.3:
+                            article["relevance"] = relevance
+                            articles.append(article)
+                            print(f"    [相关] {article.get('title', '')[:30]}... (相关度: {relevance:.1%})")
+                except Exception as e:
+                    continue
+
+        except Exception as e:
+            print(f"  [错误] 搜索失败: {e}")
+
+        return articles
+
+    def _normalize_url(self, href: str, base_url: str) -> Optional[str]:
+        """
+        标准化URL
+
+        Args:
+            href: 原始链接
+            base_url: 基础URL
+
+        Returns:
+            标准化后的URL
+        """
+        if not href:
+            return None
+
+        if href.startswith("http://") or href.startswith("https://"):
+            return href
+
+        if href.startswith("//"):
+            return "https:" + href
+
+        if href.startswith("/"):
+            parsed = urlparse(base_url)
+            return f"{parsed.scheme}://{parsed.netloc}{href}"
+
+        return None
+
+    def _fetch_article_simple(self, url: str, cutoff_date: datetime) -> Optional[Dict]:
+        """
+        简单获取文章信息
+
+        Args:
+            url: 文章URL
+            cutoff_date: 截止日期
+
+        Returns:
+            文章信息
+        """
+        try:
+            response = self.session.get(url, timeout=10)
+            response.encoding = "utf-8"
+            html = response.text
+
+            soup = BeautifulSoup(html, "lxml")
+
+            title = self._extract_title_simple(soup)
+            if not title:
+                return None
+
+            publish_time = self._extract_publish_time_simple(soup, url)
+
+            is_within_days = self._is_date_within_range(publish_time, cutoff_date)
+            if not is_within_days:
+                return None
+
+            content = self._extract_content_simple(soup)
+            preview = content[:200] if content else ""
+            if len(preview) < len(content) if content else 0:
+                preview += "..."
+
+            return {
+                "url": url,
+                "title": title,
+                "content": content,
+                "preview": preview,
+                "publish_time": publish_time,
+            }
+
+        except Exception:
+            return None
+
+    def _extract_title_simple(self, soup: BeautifulSoup) -> Optional[str]:
+        """
+        简单提取标题
+
+        Args:
+            soup: BeautifulSoup对象
+
+        Returns:
+            标题
+        """
+        title_selectors = [
+            "h1", "h1.title", "h1#title", ".article-title", ".news-title",
+        ]
+
+        for selector in title_selectors:
+            try:
+                element = soup.select_one(selector)
+                if element:
+                    title = element.get_text(strip=True)
+                    if title and len(title) > 5 and len(title) < 200:
+                        return title
+            except Exception:
+                continue
+
+        og_title = soup.find("meta", property="og:title")
+        if og_title and og_title.get("content"):
+            return og_title["content"].strip()
+
+        title_tag = soup.find("title")
+        if title_tag:
+            title = title_tag.get_text(strip=True)
+            if " - " in title:
+                parts = title.split(" - ")
+                if len(parts) > 1:
+                    return parts[0].strip()
+            return title
+
+        return None
+
+    def _extract_publish_time_simple(self, soup: BeautifulSoup, url: str) -> Optional[str]:
+        """
+        简单提取发布时间
+
+        Args:
+            soup: BeautifulSoup对象
+            url: URL
+
+        Returns:
+            发布时间
+        """
+        time_patterns = [
+            r"\d{4}年\d{1,2}月\d{1,2}日",
+            r"\d{4}-\d{2}-\d{2}",
+            r"\d{4}/\d{2}/\d{2}",
+            r"\d{4}\.\d{1,2}\.\d{1,2}",
+        ]
+
+        meta_time = soup.find("meta", property="article:published_time")
+        if meta_time and meta_time.get("content"):
+            time_str = meta_time["content"]
+            for pattern in time_patterns:
+                match = re.search(pattern, time_str)
+                if match:
+                    return self._normalize_time(match.group())
+
+        url_patterns = [
+            (r'(\d{4})-(\d{2})-(\d{2})', r'\1-\2-\3'),
+            (r'(\d{4})/(\d{2})/(\d{2})', r'\1-\2-\3'),
+            (r'(\d{4})(\d{2})(\d{2})', r'\1-\2-\3'),
+        ]
+
+        for pattern, replacement in url_patterns:
+            match = re.search(pattern, url)
+            if match:
+                try:
+                    date_str = re.sub(pattern, replacement, match.group())
+                    return date_str
+                except Exception:
+                    continue
+
+        page_text = soup.get_text()
+        for pattern in time_patterns:
+            match = re.search(pattern, page_text)
+            if match:
+                return self._normalize_time(match.group())
+
+        return None
+
+    def _normalize_time(self, time_str: str) -> str:
+        """
+        标准化时间格式
+
+        Args:
+            time_str: 原始时间字符串
+
+        Returns:
+            标准化后的时间
+        """
+        time_str = time_str.replace("年", "-").replace("月", "-").replace("日", "")
+        time_str = time_str.replace("/", "-").replace(".", "-")
+        return time_str.strip()
+
+    def _is_date_within_range(self, date_str: str, cutoff_date: datetime) -> bool:
+        """
+        检查日期是否在范围内
+
+        Args:
+            date_str: 日期字符串
+            cutoff_date: 截止日期
+
+        Returns:
+            是否在范围内
+        """
+        if not date_str:
+            return False
+
+        try:
+            if " " in date_str:
+                date_part = date_str.split(" ")[0]
+            else:
+                date_part = date_str[:10]
+
+            article_date = datetime.strptime(date_part, "%Y-%m-%d")
+            return article_date >= cutoff_date
+        except ValueError:
+            return True
+
+    def _extract_content_simple(self, soup: BeautifulSoup) -> str:
+        """
+        简单提取内容
+
+        Args:
+            soup: BeautifulSoup对象
+
+        Returns:
+            内容
+        """
+        content_selectors = [
+            ".article-content", ".content", "#content", ".detail-content",
+            ".news-content", ".article-body", ".post-content",
+        ]
+
+        for selector in content_selectors:
+            try:
+                element = soup.select_one(selector)
+                if element:
+                    paragraphs = []
+                    for p in element.find_all("p"):
+                        text = p.get_text(strip=True)
+                        if text and len(text) > 10:
+                            paragraphs.append(text)
+
+                    if paragraphs:
+                        return "\n".join(paragraphs)
+            except Exception:
+                continue
+
+        all_paragraphs = []
+        for p in soup.find_all("p"):
+            text = p.get_text(strip=True)
+            if text and len(text) > 20:
+                all_paragraphs.append(text)
+
+        if all_paragraphs:
+            return "\n".join(all_paragraphs[:10])
+
+        return ""
+
+    def _calculate_relevance(self, article: Dict, keywords: List[str]) -> float:
+        """
+        计算文章相关性
+
+        Args:
+            article: 文章信息
+            keywords: 关键词列表
+
+        Returns:
+            相关度 (0-1)
+        """
+        title = article.get("title", "")
+        content = article.get("content", "")
+
+        combined_text = f"{title} {content[:300] if content else ''}"
+
+        if not keywords:
+            return 0.5
+
+        matches = 0
+        for keyword in keywords:
+            if keyword in combined_text:
+                matches += 1
+
+        if matches == 0:
+            return 0.0
+
+        relevance = matches / len(keywords)
+
+        for keyword in keywords[:3]:
+            if keyword in title:
+                relevance += 0.1
+
+        return min(relevance, 1.0)
+
+    def _filter_by_relevance(
+        self,
+        articles: List[Dict],
+        keywords: List[str],
+        max_articles: int
+    ) -> List[Dict]:
+        """
+        按相关度过滤文章
+
+        Args:
+            articles: 文章列表
+            keywords: 关键词列表
+            max_articles: 最大文章数
+
+        Returns:
+            过滤后的文章列表
+        """
+        if not articles:
+            return []
+
+        sorted_articles = sorted(
+            articles,
+            key=lambda x: x.get("relevance", 0),
+            reverse=True
+        )
+
+        return sorted_articles[:max_articles]
+
+    def generate_development_summary(
+        self,
+        related_articles: List[Dict],
+        original_title: str
+    ) -> Optional[str]:
+        """
+        生成发展脉络分析
+
+        Args:
+            related_articles: 相关文章列表
+            original_title: 原始文章标题
+
+        Returns:
+            发展脉络分析文本
+        """
+        if not related_articles:
+            print("\n[深度探索] 没有相关文章，使用原始标题进行分析...")
+            return self._generate_summary_from_title(original_title)
+
+        print(f"\n[深度探索] 正在分析 {len(related_articles)} 篇相关文章的发展脉络...")
+
+        articles_content = []
+        sorted_articles = sorted(
+            related_articles,
+            key=lambda x: x.get("publish_time", "") or "",
+            reverse=False
+        )
+
+        for i, article in enumerate(sorted_articles, 1):
+            title = article.get("title", "无标题")
+            content = article.get("content", "")
+            publish_time = article.get("publish_time", "未知时间")
+
+            articles_content.append(
+                f"【第{i}篇 - {publish_time}】\n"
+                f"标题: {title}\n"
+                f"内容: {content[:400] if content else '无内容'}\n"
+            )
+
+        prompt = DEEP_EXPLORE_PROMPT.format(
+            articles_content="\n".join(articles_content)
+        )
+
+        try:
+            response = self._call_api_for_summary(prompt)
+            if response:
+                print("  [成功] 发展脉络分析完成")
+                return response.strip()
+        except Exception as e:
+            print(f"  [失败] 生成发展脉络分析失败: {e}")
+
+        return None
+
+    def _generate_summary_from_title(self, title: str) -> Optional[str]:
+        """
+        根据标题生成虚拟分析（当没有找到相关文章时）
+
+        Args:
+            title: 文章标题
+
+        Returns:
+            分析文本
+        """
+        prompt = f"""你是一位专业的新闻分析师。请根据以下新闻标题，分析这个事件可能的发展脉络和背景。
+
+新闻标题：{title}
+
+请从以下几个方面进行分析：
+1. 事件可能的背景与起因
+2. 可能涉及的主要参与方
+3. 事件可能的发展趋势
+4. 潜在的影响和意义
+
+请用清晰、有条理的方式呈现分析结果，语言简洁明了。直接输出分析内容。
+
+注意：由于没有找到相关的历史新闻，这是基于标题的推测性分析，请在分析开头注明这一点。
+字数控制在300-500字左右。
+"""
+
+        try:
+            response = self._call_api_for_summary(prompt)
+            if response:
+                return response.strip()
+        except Exception as e:
+            print(f"  [失败] 生成分析失败: {e}")
+
+        return None
+
+    def _call_api_for_summary(self, prompt: str) -> Optional[str]:
+        """
+        调用API生成摘要
+
+        Args:
+            prompt: 提示词
+
+        Returns:
+            API响应内容
+        """
+        headers = {
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {self.api_key}",
+        }
+
+        payload = {
+            "model": self.model_name,
+            "messages": [
+                {
+                    "role": "system",
+                    "content": "你是一位专业的新闻分析师，擅长分析新闻事件的发展脉络和深层影响。"
+                },
+                {
+                    "role": "user",
+                    "content": prompt
+                }
+            ],
+            "temperature": 0.3,
+            "max_tokens": 1500,
+        }
+
+        url = f"{self.base_url.rstrip('/')}/chat/completions"
+
+        last_exception = None
+        for attempt in range(self.max_retries):
+            try:
+                print(f"  [API调用] 尝试 {attempt + 1}/{self.max_retries}...")
+                response = self.session.post(
+                    url,
+                    headers=headers,
+                    json=payload,
+                    timeout=self.timeout
+                )
+                response.raise_for_status()
+                response_data = response.json()
+                if "choices" in response_data and len(response_data["choices"]) > 0:
+                    return response_data["choices"][0]["message"]["content"]
+            except requests.exceptions.Timeout as e:
+                last_exception = e
+                print(f"  [API超时] 第 {attempt + 1} 次调用超时")
+                if attempt < self.max_retries - 1:
+                    print(f"  [等待重试] {self.retry_delay} 秒后重试...")
+                    time.sleep(self.retry_delay)
+            except requests.exceptions.RequestException as e:
+                last_exception = e
+                print(f"  [API失败] 第 {attempt + 1} 次调用失败: {e}")
+                if attempt < self.max_retries - 1:
+                    print(f"  [等待重试] {self.retry_delay} 秒后重试...")
+                    time.sleep(self.retry_delay)
+
+        print(f"  [API最终失败] 所有 {self.max_retries} 次尝试均失败")
+        return None
