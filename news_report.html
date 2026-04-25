@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新华网今日文章分类汇总</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .header .subtitle {
+            font-size: 0.95rem;
+            opacity: 0.8;
+        }
+
+        .header .stats {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .nav-section {
+            background: #f8f9fa;
+            padding: 20px 30px;
+            border-bottom: 1px solid #e9ecef;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 12px;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .nav-link {
+            padding: 8px 16px;
+            background: #fff;
+            border: 1px solid #dee2e6;
+            border-radius: 20px;
+            color: #495057;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .nav-link:hover {
+            background: #667eea;
+            color: #fff;
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .category-section {
+            margin-bottom: 40px;
+        }
+
+        .category-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .category-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-right: 15px;
+        }
+
+        .category-count {
+            background: #e9ecef;
+            color: #495057;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+        }
+
+        .articles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .article-card {
+            background: #fff;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .article-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .article-card:hover {
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            transform: translateY(-3px);
+            border-color: #667eea;
+        }
+
+        .article-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .article-title a {
+            color: #1a1a2e;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .article-title a:hover {
+            color: #667eea;
+        }
+
+        .article-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 0.8rem;
+            color: #6c757d;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .meta-badge {
+            background: #f8f9fa;
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+
+        .confidence-high {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .confidence-medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .confidence-low {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .article-preview {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px dashed #e9ecef;
+            font-size: 0.85rem;
+            color: #6c757d;
+            line-height: 1.6;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #6c757d;
+            font-size: 0.85rem;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .back-to-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .back-to-top:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .articles-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-links {
+                gap: 8px;
+            }
+
+            .nav-link {
+                padding: 6px 12px;
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📰 新华网今日文章分类汇总</h1>
+            <div class="subtitle">自动抓取与智能分类</div>
+            <div class="stats">
+                <span>📅 统计时间: 2026-04-25 15:21:20</span>
+                <span style="margin-left: 20px;">📄 共 15 篇文章</span>
+                <span style="margin-left: 20px;">🏷️ 6 个分类</span>
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-title">📑 分类导航（点击快速跳转）</div>
+            <div class="nav-links">
+                <a href="#category-0" class="nav-link">国际</a>
+<a href="#category-1" class="nav-link">政治</a>
+<a href="#category-2" class="nav-link">教育</a>
+<a href="#category-3" class="nav-link">文化</a>
+<a href="#category-4" class="nav-link">社会</a>
+<a href="#category-5" class="nav-link">科技</a>
+            </div>
+        </div>
+
+        <div class="content">
+            
+        <div class="category-section" id="category-0">
+            <div class="category-header">
+                <span class="category-badge">国际</span>
+                <span class="category-count">1 篇文章</span>
+            </div>
+            <div class="articles-grid">
+                
+        <div class="article-card">
+            <div class="article-title">
+                <a href="http://politics.people.com.cn/n1/2026/0425/c1001-40708432.html" target="_blank" title="点击打开原文">
+                    泰国总理阿努廷会见王毅 --时政--人民网
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 4070-84-32 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 95.0%
+                </span>
+            </div>
+            <div class="article-preview">点击播报本文，约</div>
+        </div>
+    
+            </div>
+        </div>
+    
+
+        <div class="category-section" id="category-1">
+            <div class="category-header">
+                <span class="category-badge">政治</span>
+                <span class="category-count">6 篇文章</span>
+            </div>
+            <div class="articles-grid">
+                
+        <div class="article-card">
+            <div class="article-title">
+                <a href="http://bbs1.people.com.cn/board/1.html" target="_blank" title="点击打开原文">
+                    强国社区强国论坛
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 None</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 90.0%
+                </span>
+            </div>
+            <div class="article-preview">强国社区强国论坛</div>
+        </div>
+    
+
+        <div class="article-card">
+            <div class="article-title">
+                <a href="http://politics.people.com.cn/n1/2026/0425/c1024-40708630.html" target="_blank" title="点击打开原文">
+                    习近平同佛得角总统内韦斯就中佛建交50周年互致贺电--时政--人民网
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 4070-86-30 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 98.0%
+                </span>
+            </div>
+            <div class="article-preview">点击播报本文，约</div>
+        </div>
+    
+
+        <div class="article-card">
+            <div class="article-title">
+                <a href="http://politics.people.com.cn/n1/2026/0425/c1001-40708417.html" target="_blank" title="点击打开原文">
+                    大力弘扬时代楷模精神 积极投身交通强国建设 --时政--人民网
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 4070-84-17 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 95.0%
+                </span>
+            </div>
+            <div class="article-preview">点击播报本文，约</div>
+        </div>
+    
+
+        <div class="article-card">
+            <div class="article-title">
+                <a href="http://opinion.people.com.cn/n1/2026/0424/c461530-40707579.html" target="_blank" title="点击打开原文">
+                    新时代中国青年的精神特质与使命担当（人民要论） --观点--人民网
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 4070-75-79 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 95.0%
+                </span>
+            </div>
+            <div class="article-preview">点击播报本文，约</div>
+        </div>
+    
+
+        <div class="article-card">
+            <div class="article-title">
+                <a href="http://politics.people.com.cn/n1/2026/0425/c1024-40708629.html" target="_blank" title="点击打开原文">
+                    习近平同老挝人民革命党中央委员会总书记、国家主席通伦就中老建交65周年互致贺电--时政--人民网
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 4070-86-29 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 98.0%
+                </span>
+            </div>
+            <div class="article-preview">点击播报本文，约</div>
+        </div>
+    
+
+        <div class="article-card">
+            <div class="article-title">
+                <a href="http://politics.people.com.cn/n1/2026/0425/c461001-40708418.html" target="_blank" title="点击打开原文">
+                    京津冀党政主要领导在京召开工作座谈会 --时政--人民网
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 4070-84-18 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 95.0%
+                </span>
+            </div>
+            <div class="article-preview">点击播报本文，约</div>
+        </div>
+    
+            </div>
+        </div>
+    
+
+        <div class="category-section" id="category-2">
+            <div class="category-header">
+                <span class="category-badge">教育</span>
+                <span class="category-count">2 篇文章</span>
+            </div>
+            <div class="articles-grid">
+                
+        <div class="article-card">
+            <div class="article-title">
+                <a href="http://politics.people.com.cn/n1/2026/0425/c461001-40708416.html" target="_blank" title="点击打开原文">
+                    努力在创建世界一流大学方面走在前列 --时政--人民网
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 4070-84-16 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 95.0%
+                </span>
+            </div>
+            <div class="article-preview">点击播报本文，约</div>
+        </div>
+    
+
+        <div class="article-card">
+            <div class="article-title">
+                <a href="http://cpc.people.com.cn/n1/2026/0425/c443712-40708601.html" target="_blank" title="点击打开原文">
+                    二十世纪五十年代交通大学西迁
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 4070-86-01 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 95.0%
+                </span>
+            </div>
+            <div class="article-preview">2026年04月25日09:20 70年前，在国家号召下，交通大学完成主体西迁古都西安，开启了建设西部高等教育重镇的艰辛历程，不仅直接推动了西部高等教育的跨越式发展，也为国家战略的实施奠定了坚实的人才基础。重温交通大学西迁的决策考虑、经过，可以在“两个大局”的战略思维下，更深刻地理解西迁精神的深远历...</div>
+        </div>
+    
+            </div>
+        </div>
+    
+
+        <div class="category-section" id="category-3">
+            <div class="category-header">
+                <span class="category-badge">文化</span>
+                <span class="category-count">1 篇文章</span>
+            </div>
+            <div class="articles-grid">
+                
+        <div class="article-card">
+            <div class="article-title">
+                <a href="http://pic.people.com.cn/n1/2026/0425/c1016-40708617.html" target="_blank" title="点击打开原文">
+                    安徽黄山：呈坎古村嬉鱼灯
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 4070-86-17 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 95.0%
+                </span>
+            </div>
+            <div class="article-preview">2026年4月24日，安徽省黄山市徽州区呈坎古村上演非遗鱼灯巡游，流光溢彩的徽州鱼灯穿梭于古桥古巷中，与白墙黛瓦相映成趣，众多游客沉浸其间，在互动中感受民俗魅力。张明伟摄（人民图片网）</div>
+        </div>
+    
+            </div>
+        </div>
+    
+
+        <div class="category-section" id="category-4">
+            <div class="category-header">
+                <span class="category-badge">社会</span>
+                <span class="category-count">1 篇文章</span>
+            </div>
+            <div class="articles-grid">
+                
+        <div class="article-card">
+            <div class="article-title">
+                <a href="http://opinion.people.com.cn/n1/2026/0425/c461529-40708449.html" target="_blank" title="点击打开原文">
+                    山河无恙，英雄不朽 --观点--人民网
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 4070-84-49 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 85.0%
+                </span>
+            </div>
+            <div class="article-preview">点击播报本文，约</div>
+        </div>
+    
+            </div>
+        </div>
+    
+
+        <div class="category-section" id="category-5">
+            <div class="category-header">
+                <span class="category-badge">科技</span>
+                <span class="category-count">4 篇文章</span>
+            </div>
+            <div class="articles-grid">
+                
+        <div class="article-card">
+            <div class="article-title">
+                <a href="http://finance.people.com.cn/n1/2026/0425/c1004-40708450.html" target="_blank" title="点击打开原文">
+                    星际航行，携手迈向深空（院士讲科普）--经济·科技--人民网
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 4070-84-50 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 95.0%
+                </span>
+            </div>
+            <div class="article-preview">点击播报本文，约</div>
+        </div>
+    
+
+        <div class="article-card">
+            <div class="article-title">
+                <a href="http://finance.people.com.cn/n1/2026/0425/c1004-40708452.html" target="_blank" title="点击打开原文">
+                    “太空物流车”，穿梭天地间（趣科普） --经济·科技--人民网
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 4070-84-52 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 95.0%
+                </span>
+            </div>
+            <div class="article-preview">点击播报本文，约</div>
+        </div>
+    
+
+        <div class="article-card">
+            <div class="article-title">
+                <a href="http://finance.people.com.cn/n1/2026/0424/c1004-40708198.html" target="_blank" title="点击打开原文">
+                    我国成功发射卫星互联网技术试验卫星--经济·科技--人民网
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 4070-81-98 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 95.0%
+                </span>
+            </div>
+            <div class="article-preview">点击播报本文，约</div>
+        </div>
+    
+
+        <div class="article-card">
+            <div class="article-title">
+                <a href="http://finance.people.com.cn/n1/2026/0424/c1004-40707569.html" target="_blank" title="点击打开原文">
+                    商业航天，加速“飞天”（大数据观察·航天日特别报道） --经济·科技--人民网
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 4070-75-69 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 95.0%
+                </span>
+            </div>
+            <div class="article-preview">点击播报本文，约</div>
+        </div>
+    
+            </div>
+        </div>
+    
+        </div>
+
+        <div class="footer">
+            <p>🤖 由新华网爬虫与智能分类系统自动生成</p>
+            <p style="margin-top: 5px;">数据来源: 新华网 (www.xinhuanet.com, www.news.cn)</p>
+        </div>
+    </div>
+
+    <button class="back-to-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+        ↑
+    </button>
+
+    <script>
+        const backToTopBtn = document.querySelector('.back-to-top');
+        
+        window.addEventListener('scroll', function() {
+            if (window.scrollY > 300) {
+                backToTopBtn.classList.add('visible');
+            } else {
+                backToTopBtn.classList.remove('visible');
+            }
+        });
+
+        document.querySelectorAll('a[href^="#"]').forEach(function(anchor) {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                var target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

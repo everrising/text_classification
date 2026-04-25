@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>互联网内容爬虫与分类系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: #fff;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .header .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            padding: 25px 30px;
+        }
+
+        .card-header h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .card-body {
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #495057;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 1rem;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .form-input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-input::placeholder {
+            color: #adb5bd;
+        }
+
+        .examples {
+            background: #f8f9fa;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .examples-title {
+            font-weight: 600;
+            color: #6c757d;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .examples-list {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .examples-list span {
+            display: inline-block;
+            background: #fff;
+            padding: 4px 12px;
+            border-radius: 20px;
+            margin: 4px 8px 4px 0;
+            border: 1px solid #dee2e6;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .examples-list span:hover {
+            background: #667eea;
+            color: #fff;
+            border-color: #667eea;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #fff;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .log-container {
+            background: #1a1a2e;
+            border-radius: 10px;
+            padding: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        .log-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .log-container::-webkit-scrollbar-track {
+            background: #16213e;
+            border-radius: 4px;
+        }
+
+        .log-container::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 4px;
+        }
+
+        .log-line {
+            color: #e9ecef;
+            padding: 2px 0;
+        }
+
+        .log-line.timestamp {
+            color: #6c757d;
+        }
+
+        .log-line.success {
+            color: #51cf66;
+        }
+
+        .log-line.error {
+            color: #ff6b6b;
+        }
+
+        .log-line.warning {
+            color: #ffd43b;
+        }
+
+        .log-line.info {
+            color: #74c0fc;
+        }
+
+        .result-card {
+            display: none;
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            border-left: 4px solid #28a745;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .result-card.show {
+            display: block;
+        }
+
+        .result-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #155724;
+            margin-bottom: 15px;
+        }
+
+        .result-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .result-item {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 12px 15px;
+            border-radius: 8px;
+        }
+
+        .result-item-label {
+            font-size: 0.8rem;
+            color: #6c757d;
+            margin-bottom: 4px;
+        }
+
+        .result-item-value {
+            font-weight: 600;
+            color: #155724;
+        }
+
+        .view-report-btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: #fff;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .view-report-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(40, 167, 69, 0.4);
+        }
+
+        .error-card {
+            display: none;
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            border-left: 4px solid #dc3545;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .error-card.show {
+            display: block;
+        }
+
+        .error-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #721c24;
+            margin-bottom: 10px;
+        }
+
+        .error-message {
+            color: #721c24;
+            line-height: 1.6;
+        }
+
+        .footer {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.7);
+            margin-top: 30px;
+            font-size: 0.9rem;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+            color: #fff;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .card-body {
+                padding: 20px;
+            }
+
+            .result-info {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📰 互联网内容爬虫与分类系统</h1>
+            <p class="subtitle">智能抓取 · 自动分类 · 可视化展示</p>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2>🎯 输入目标网站</h2>
+            </div>
+            <div class="card-body">
+                <form id="crawlerForm">
+                    <div class="form-group">
+                        <label class="form-label" for="websiteInput">网站名或网址</label>
+                        <input 
+                            type="text" 
+                            id="websiteInput" 
+                            class="form-input" 
+                            placeholder="请输入网站名或网址，例如：新华网、人民网、https://www.baidu.com"
+                            autocomplete="off"
+                        >
+                        <div class="examples">
+                            <div class="examples-title">示例输入（点击可快速填入）：</div>
+                            <div class="examples-list">
+                                <span data-value="新华网">新华网</span>
+                                <span data-value="人民网">人民网</span>
+                                <span data-value="腾讯新闻">腾讯新闻</span>
+                                <span data-value="https://www.baidu.com">https://www.baidu.com</span>
+                                <span data-value="科技新闻网站">科技新闻网站</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" id="startBtn" class="btn">
+                        <span class="btn-text">🚀 开始爬取</span>
+                    </button>
+                </form>
+
+                <div id="logSection" style="display: none; margin-top: 25px;">
+                    <div class="card-header" style="border-radius: 10px 10px 0 0; margin: -30px -30px 20px -30px;">
+                        <h2>📋 运行日志</h2>
+                    </div>
+                    <div class="log-container" id="logContainer">
+                        <div class="log-line">等待任务开始...</div>
+                    </div>
+                </div>
+
+                <div id="resultCard" class="result-card">
+                    <div class="result-title">✅ 任务完成！</div>
+                    <div class="result-info" id="resultInfo">
+                    </div>
+                    <a href="/report/news_report.html" target="_blank" class="view-report-btn">
+                        📊 查看详细报告
+                    </a>
+                </div>
+
+                <div id="errorCard" class="error-card">
+                    <div class="error-title">❌ 任务失败</div>
+                    <div class="error-message" id="errorMessage"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>🤖 由互联网内容爬虫与智能分类系统提供支持</p>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('crawlerForm');
+        const websiteInput = document.getElementById('websiteInput');
+        const startBtn = document.getElementById('startBtn');
+        const logSection = document.getElementById('logSection');
+        const logContainer = document.getElementById('logContainer');
+        const resultCard = document.getElementById('resultCard');
+        const errorCard = document.getElementById('errorCard');
+        const resultInfo = document.getElementById('resultInfo');
+        const errorMessage = document.getElementById('errorMessage');
+
+        let pollingInterval = null;
+        let lastMessageCount = 0;
+
+        document.querySelectorAll('.examples-list span').forEach(span => {
+            span.addEventListener('click', function() {
+                websiteInput.value = this.dataset.value;
+                websiteInput.focus();
+            });
+        });
+
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const website = websiteInput.value.trim();
+            if (!website) {
+                alert('请输入网站名或网址');
+                return;
+            }
+
+            startTask(website);
+        });
+
+        async function startTask(website) {
+            setLoading(true);
+            hideResults();
+            clearLog();
+            showLogSection();
+
+            try {
+                const response = await fetch('/api/start', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ website: website })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    addLog('任务已启动，正在执行...', 'info');
+                    startPolling();
+                } else {
+                    addLog(data.message, 'error');
+                    showError(data.message);
+                    setLoading(false);
+                }
+            } catch (error) {
+                addLog('网络错误: ' + error.message, 'error');
+                showError('网络错误，请稍后重试');
+                setLoading(false);
+            }
+        }
+
+        function startPolling() {
+            lastMessageCount = 0;
+            pollingInterval = setInterval(async () => {
+                try {
+                    const response = await fetch('/api/status');
+                    const status = await response.json();
+                    
+                    updateLog(status.messages);
+                    
+                    if (!status.running) {
+                        clearInterval(pollingInterval);
+                        setLoading(false);
+                        
+                        if (status.error) {
+                            addLog('任务失败: ' + status.error, 'error');
+                            showError(status.error);
+                        } else if (status.result) {
+                            addLog('任务完成！', 'success');
+                            showResult(status.result);
+                        }
+                    }
+                } catch (error) {
+                    console.error('Polling error:', error);
+                }
+            }, 1000);
+        }
+
+        function updateLog(messages) {
+            if (messages.length > lastMessageCount) {
+                for (let i = lastMessageCount; i < messages.length; i++) {
+                    addLog(messages[i], detectLogType(messages[i]));
+                }
+                lastMessageCount = messages.length;
+            }
+        }
+
+        function detectLogType(message) {
+            const lower = message.toLowerCase();
+            if (lower.includes('错误') || lower.includes('失败') || lower.includes('error') || lower.includes('fail')) {
+                return 'error';
+            }
+            if (lower.includes('警告') || lower.includes('warning')) {
+                return 'warning';
+            }
+            if (lower.includes('成功') || lower.includes('完成') || lower.includes('success') || lower.includes('done')) {
+                return 'success';
+            }
+            if (lower.includes('步骤') || lower.includes('正在') || lower.includes('info')) {
+                return 'info';
+            }
+            return 'normal';
+        }
+
+        function addLog(message, type = 'normal') {
+            const line = document.createElement('div');
+            line.className = `log-line ${type}`;
+            line.textContent = message;
+            logContainer.appendChild(line);
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+
+        function clearLog() {
+            logContainer.innerHTML = '';
+            lastMessageCount = 0;
+        }
+
+        function setLoading(loading) {
+            if (loading) {
+                startBtn.disabled = true;
+                startBtn.innerHTML = '<span class="spinner"></span><span class="btn-text">执行中...</span>';
+                websiteInput.disabled = true;
+            } else {
+                startBtn.disabled = false;
+                startBtn.innerHTML = '<span class="btn-text">🚀 开始爬取</span>';
+                websiteInput.disabled = false;
+            }
+        }
+
+        function showLogSection() {
+            logSection.style.display = 'block';
+        }
+
+        function hideResults() {
+            resultCard.classList.remove('show');
+            errorCard.classList.remove('show');
+        }
+
+        function showResult(result) {
+            resultInfo.innerHTML = `
+                <div class="result-item">
+                    <div class="result-item-label">网站名称</div>
+                    <div class="result-item-value">${result.website_name || '-'}</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-item-label">网站URL</div>
+                    <div class="result-item-value">${result.website_url || '-'}</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-item-label">文章数量</div>
+                    <div class="result-item-value">${result.article_count || 0} 篇</div>
+                </div>
+            `;
+            resultCard.classList.add('show');
+        }
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorCard.classList.add('show');
+        }
+    </script>
+</body>
+</html>
