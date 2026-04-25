@@ -324,6 +324,53 @@ def serve_report(filename):
     """提供报告文件"""
     return send_from_directory(os.path.dirname(__file__), filename)
 
+@app.route('/deep-explore')
+def deep_explore_page():
+    """深度探索页面"""
+    article_url = request.args.get('url', '')
+    article_title = request.args.get('title', '')
+    
+    if not article_title:
+        return render_template('deep_explore_error.html', 
+                             title="参数错误", 
+                             message="缺少文章标题参数")
+    
+    print("\n" + "="*60)
+    print("  深度探索页面请求")
+    print("="*60)
+    print(f"文章标题: {article_title}")
+    print(f"文章URL: {article_url}")
+    print("="*60 + "\n")
+    
+    try:
+        explorer = DeepExplorer()
+    except ValueError as e:
+        return render_template('deep_explore_error.html',
+                             title="API配置错误",
+                             message=str(e))
+    
+    related_articles = explorer.search_related_articles(
+        article_url=article_url,
+        article_title=article_title,
+        max_articles=5,
+        days_back=5
+    )
+    
+    summary = explorer.generate_development_summary(
+        related_articles=related_articles,
+        original_title=article_title
+    )
+    
+    print("\n[深度探索] 完成!")
+    print(f"  找到相关文章: {len(related_articles)} 篇")
+    print(f"  生成发展脉络分析: {'是' if summary else '否'}")
+    
+    return render_template('deep_explore.html',
+                         original_title=article_title,
+                         original_url=article_url,
+                         related_articles=related_articles,
+                         summary=summary)
+
 @app.route('/api/deep-explore', methods=['POST'])
 def deep_explore():
     """深度探索API - 搜索相关新闻并生成发展脉络分析"""

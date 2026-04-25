@@ -268,228 +268,6 @@ class HTMLOutputter:
             transform: none;
         }
 
-        .modal-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0, 0, 0, 0.6);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 2000;
-            padding: 20px;
-        }
-
-        .modal-overlay.active {
-            display: flex;
-        }
-
-        .modal-container {
-            background: #fff;
-            border-radius: 16px;
-            max-width: 900px;
-            width: 100%;
-            max-height: 90vh;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-        }
-
-        .modal-header {
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-            color: #fff;
-            padding: 20px 25px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .modal-title {
-            font-size: 1.3rem;
-            font-weight: 600;
-        }
-
-        .modal-close-btn {
-            background: rgba(255, 255, 255, 0.1);
-            border: none;
-            color: #fff;
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            cursor: pointer;
-            font-size: 1.2rem;
-            transition: background 0.3s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .modal-close-btn:hover {
-            background: rgba(255, 255, 255, 0.2);
-        }
-
-        .modal-body {
-            padding: 25px;
-            overflow-y: auto;
-            flex: 1;
-        }
-
-        .modal-loading {
-            text-align: center;
-            padding: 40px;
-        }
-
-        .modal-loading .spinner {
-            width: 48px;
-            height: 48px;
-            border: 3px solid rgba(102, 126, 234, 0.2);
-            border-top-color: #667eea;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-            margin: 0 auto 20px;
-        }
-
-        .modal-loading p {
-            color: #667eea;
-            font-size: 1rem;
-            font-weight: 500;
-        }
-
-        .timeline-section {
-            margin-bottom: 30px;
-        }
-
-        .timeline-header {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 20px;
-            padding-bottom: 10px;
-            border-bottom: 2px solid #667eea;
-        }
-
-        .timeline-title {
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: #1a1a2e;
-        }
-
-        .timeline-count {
-            background: #e9ecef;
-            padding: 4px 12px;
-            border-radius: 15px;
-            font-size: 0.85rem;
-            color: #495057;
-        }
-
-        .timeline-items {
-            position: relative;
-            padding-left: 30px;
-        }
-
-        .timeline-items::before {
-            content: '';
-            position: absolute;
-            left: 8px;
-            top: 5px;
-            bottom: 5px;
-            width: 2px;
-            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
-        }
-
-        .timeline-item {
-            position: relative;
-            margin-bottom: 25px;
-            padding: 15px;
-            background: #f8f9fa;
-            border-radius: 10px;
-            border-left: 3px solid #667eea;
-        }
-
-        .timeline-item::before {
-            content: '';
-            position: absolute;
-            left: -34px;
-            top: 20px;
-            width: 14px;
-            height: 14px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            border-radius: 50%;
-            border: 3px solid #fff;
-            box-shadow: 0 0 0 2px #667eea;
-        }
-
-        .timeline-date {
-            font-size: 0.8rem;
-            color: #667eea;
-            font-weight: 600;
-            margin-bottom: 8px;
-        }
-
-        .timeline-title-item {
-            font-size: 0.95rem;
-            font-weight: 600;
-            color: #1a1a2e;
-            margin-bottom: 8px;
-        }
-
-        .timeline-title-item a {
-            color: #1a1a2e;
-            text-decoration: none;
-            transition: color 0.3s ease;
-        }
-
-        .timeline-title-item a:hover {
-            color: #667eea;
-        }
-
-        .timeline-preview {
-            font-size: 0.85rem;
-            color: #6c757d;
-            line-height: 1.5;
-        }
-
-        .summary-container {
-            background: linear-gradient(135deg, #fff5f5 0%, #fff0f6 100%);
-            border-radius: 12px;
-            padding: 20px;
-            border-left: 4px solid #e91e63;
-            margin-top: 20px;
-        }
-
-        .summary-label {
-            font-size: 0.9rem;
-            font-weight: 600;
-            color: #e91e63;
-            margin-bottom: 10px;
-        }
-
-        .summary-content {
-            font-size: 0.9rem;
-            line-height: 1.7;
-            color: #333;
-            white-space: pre-wrap;
-        }
-
-        .error-container {
-            text-align: center;
-            padding: 40px;
-            color: #dc3545;
-        }
-
-        .error-container .error-icon {
-            font-size: 3rem;
-            margin-bottom: 15px;
-        }
-
-        .error-container .error-message {
-            font-size: 1rem;
-            line-height: 1.6;
-        }
-
         .summary-section {
             margin-bottom: 40px;
             background: linear-gradient(135deg, #fff5f5 0%, #fff0f6 100%);
@@ -627,204 +405,29 @@ class HTMLOutputter:
         ↑
     </button>
 
-    <div class="modal-overlay" id="deepExploreModal">
-        <div class="modal-container">
-            <div class="modal-header">
-                <span class="modal-title">🔍 深度探索 - 发展脉络分析</span>
-                <button class="modal-close-btn" onclick="closeDeepExploreModal()">&times;</button>
-            </div>
-            <div class="modal-body" id="modalBody">
-            </div>
-        </div>
-    </div>
-
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const backToTopBtn = document.querySelector('.back-to-top');
-            
-            window.addEventListener('scroll', function() {
-                if (window.scrollY > 300) {
-                    backToTopBtn.classList.add('visible');
-                } else {
-                    backToTopBtn.classList.remove('visible');
-                }
-            });
-
-            document.querySelectorAll('a[href^="#"]').forEach(function(anchor) {
-                anchor.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    var target = document.querySelector(this.getAttribute('href'));
-                    if (target) {
-                        target.scrollIntoView({
-                            behavior: 'smooth',
-                            block: 'start'
-                        });
-                    }
-                });
-            });
-
-            document.addEventListener('click', function(e) {
-                const button = e.target.closest('.deep-explore-btn');
-                if (button) {
-                    const url = button.getAttribute('data-url');
-                    const title = button.getAttribute('data-title');
-                    openDeepExploreModal(url, title);
-                }
-            });
-
-            const modalOverlay = document.getElementById('deepExploreModal');
-            if (modalOverlay) {
-                modalOverlay.addEventListener('click', function(e) {
-                    if (e.target === this) {
-                        closeDeepExploreModal();
-                    }
-                });
-            }
-
-            const closeBtn = modalOverlay ? modalOverlay.querySelector('.modal-close-btn') : null;
-            if (closeBtn) {
-                closeBtn.addEventListener('click', closeDeepExploreModal);
+        const backToTopBtn = document.querySelector('.back-to-top');
+        
+        window.addEventListener('scroll', function() {
+            if (window.scrollY > 300) {
+                backToTopBtn.classList.add('visible');
+            } else {
+                backToTopBtn.classList.remove('visible');
             }
         });
 
-        function openDeepExploreModal(url, title) {
-            const modal = document.getElementById('deepExploreModal');
-            const modalBody = document.getElementById('modalBody');
-            
-            if (!modal || !modalBody) {
-                console.error('Modal elements not found');
-                return;
-            }
-            
-            modal.classList.add('active');
-            
-            modalBody.innerHTML = `
-                <div class="modal-loading">
-                    <div class="spinner"></div>
-                    <p>正在搜索近五天的相关新闻...</p>
-                    <p style="font-size: 0.85rem; color: #6c757d; margin-top: 10px;">
-                        文章标题: ${title}
-                    </p>
-                </div>
-            `;
-            
-            fetchDeepExploreData(url, title);
-        }
-
-        function closeDeepExploreModal() {
-            const modal = document.getElementById('deepExploreModal');
-            if (modal) {
-                modal.classList.remove('active');
-            }
-        }
-
-        async function fetchDeepExploreData(url, title) {
-            const modalBody = document.getElementById('modalBody');
-            
-            if (!modalBody) {
-                console.error('Modal body not found');
-                return;
-            }
-            
-            try {
-                const response = await fetch('/api/deep-explore', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({
-                        article_url: url,
-                        article_title: title
-                    })
-                });
-                
-                const data = await response.json();
-                
-                if (data.success) {
-                    renderDeepExploreResult(data);
-                } else {
-                    renderDeepExploreError(data.message || '深度探索失败');
+        document.querySelectorAll('a[href^="#"]').forEach(function(anchor) {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                var target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
                 }
-            } catch (error) {
-                console.error('Deep explore error:', error);
-                renderDeepExploreError('网络错误，请稍后重试');
-            }
-        }
-
-        function renderDeepExploreResult(data) {
-            const modalBody = document.getElementById('modalBody');
-            const relatedArticles = data.related_articles || [];
-            const summary = data.summary;
-            
-            let html = '';
-            
-            if (relatedArticles.length > 0) {
-                html += `
-                    <div class="timeline-section">
-                        <div class="timeline-header">
-                            <span class="timeline-title">📰 近五天相关新闻</span>
-                            <span class="timeline-count">${relatedArticles.length} 篇</span>
-                        </div>
-                        <div class="timeline-items">
-                `;
-                
-                const sortedArticles = relatedArticles.sort((a, b) => {
-                    return new Date(b.publish_time || 0) - new Date(a.publish_time || 0);
-                });
-                
-                for (const article of sortedArticles) {
-                    const publishTime = article.publish_time || '未知时间';
-                    const articleUrl = article.url || '#';
-                    const articleTitle = article.title || '无标题';
-                    const preview = article.preview || '';
-                    
-                    html += `
-                        <div class="timeline-item">
-                            <div class="timeline-date">${publishTime}</div>
-                            <div class="timeline-title-item">
-                                <a href="${articleUrl}" target="_blank">${articleTitle}</a>
-                            </div>
-                            ${preview ? `<div class="timeline-preview">${preview}</div>` : ''}
-                        </div>
-                    `;
-                }
-                
-                html += `
-                        </div>
-                    </div>
-                `;
-            }
-            
-            if (summary) {
-                html += `
-                    <div class="summary-container">
-                        <div class="summary-label">🤖 AI发展脉络分析</div>
-                        <div class="summary-content">${summary.replace(/\n/g, '<br>')}</div>
-                    </div>
-                `;
-            }
-            
-            if (!relatedArticles.length && !summary) {
-                html = `
-                    <div class="error-container">
-                        <div class="error-icon">😔</div>
-                        <div class="error-message">未找到相关的新闻报道</div>
-                    </div>
-                `;
-            }
-            
-            modalBody.innerHTML = html;
-        }
-
-        function renderDeepExploreError(message) {
-            const modalBody = document.getElementById('modalBody');
-            modalBody.innerHTML = `
-                <div class="error-container">
-                    <div class="error-icon">⚠️</div>
-                    <div class="error-message">${message}</div>
-                </div>
-            `;
-        }
+            });
+        });
     </script>
 </body>
 </html>
@@ -859,9 +462,9 @@ class HTMLOutputter:
             </div>
             {{preview_content}}
             <div class="article-actions">
-                <button class="deep-explore-btn" data-url="{{url}}" data-title="{{title}}">
+                <a class="deep-explore-btn" href="{{deep_explore_url}}" target="_blank">
                     🔍 深度探索
-                </button>
+                </a>
             </div>
         </div>
     """
@@ -990,6 +593,8 @@ class HTMLOutputter:
                 confidence_percent = f"{confidence:.1%}"
                 confidence_level = cls._get_confidence_level(confidence)
 
+                deep_explore_url = f"/deep-explore?url={quote(article.get('url', ''), safe='')}&title={quote(original_title, safe='')}"
+
                 preview_html = ""
                 cleaned_content = article.get("cleaned_content", "")
                 if cleaned_content:
@@ -1005,7 +610,8 @@ class HTMLOutputter:
                     publish_time=publish_time,
                     confidence=confidence_percent,
                     confidence_level=confidence_level,
-                    preview_content=preview_html
+                    preview_content=preview_html,
+                    deep_explore_url=deep_explore_url
                 )
                 article_cards.append(article_card)
 
