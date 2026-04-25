@@ -639,32 +639,62 @@ class HTMLOutputter:
     </div>
 
     <script>
-        const backToTopBtn = document.querySelector('.back-to-top');
-        
-        window.addEventListener('scroll', function() {
-            if (window.scrollY > 300) {
-                backToTopBtn.classList.add('visible');
-            } else {
-                backToTopBtn.classList.remove('visible');
-            }
-        });
-
-        document.querySelectorAll('a[href^="#"]').forEach(function(anchor) {
-            anchor.addEventListener('click', function(e) {
-                e.preventDefault();
-                var target = document.querySelector(this.getAttribute('href'));
-                if (target) {
-                    target.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start'
-                    });
+        document.addEventListener('DOMContentLoaded', function() {
+            const backToTopBtn = document.querySelector('.back-to-top');
+            
+            window.addEventListener('scroll', function() {
+                if (window.scrollY > 300) {
+                    backToTopBtn.classList.add('visible');
+                } else {
+                    backToTopBtn.classList.remove('visible');
                 }
             });
+
+            document.querySelectorAll('a[href^="#"]').forEach(function(anchor) {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    var target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+
+            document.addEventListener('click', function(e) {
+                const button = e.target.closest('.deep-explore-btn');
+                if (button) {
+                    const url = button.getAttribute('data-url');
+                    const title = button.getAttribute('data-title');
+                    openDeepExploreModal(url, title);
+                }
+            });
+
+            const modalOverlay = document.getElementById('deepExploreModal');
+            if (modalOverlay) {
+                modalOverlay.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        closeDeepExploreModal();
+                    }
+                });
+            }
+
+            const closeBtn = modalOverlay ? modalOverlay.querySelector('.modal-close-btn') : null;
+            if (closeBtn) {
+                closeBtn.addEventListener('click', closeDeepExploreModal);
+            }
         });
 
         function openDeepExploreModal(url, title) {
             const modal = document.getElementById('deepExploreModal');
             const modalBody = document.getElementById('modalBody');
+            
+            if (!modal || !modalBody) {
+                console.error('Modal elements not found');
+                return;
+            }
             
             modal.classList.add('active');
             
@@ -683,17 +713,18 @@ class HTMLOutputter:
 
         function closeDeepExploreModal() {
             const modal = document.getElementById('deepExploreModal');
-            modal.classList.remove('active');
-        }
-
-        document.getElementById('deepExploreModal').addEventListener('click', function(e) {
-            if (e.target === this) {
-                closeDeepExploreModal();
+            if (modal) {
+                modal.classList.remove('active');
             }
-        });
+        }
 
         async function fetchDeepExploreData(url, title) {
             const modalBody = document.getElementById('modalBody');
+            
+            if (!modalBody) {
+                console.error('Modal body not found');
+                return;
+            }
             
             try {
                 const response = await fetch('/api/deep-explore', {
@@ -703,7 +734,7 @@ class HTMLOutputter:
                     },
                     body: JSON.stringify({
                         article_url: url,
-                        article_title: decodeURIComponent(title)
+                        article_title: title
                     })
                 });
                 
@@ -828,7 +859,7 @@ class HTMLOutputter:
             </div>
             {{preview_content}}
             <div class="article-actions">
-                <button class="deep-explore-btn" onclick="openDeepExploreModal('{{url}}', '{{title_encoded}}')">
+                <button class="deep-explore-btn" data-url="{{url}}" data-title="{{title}}">
                     🔍 深度探索
                 </button>
             </div>
@@ -958,7 +989,6 @@ class HTMLOutputter:
                 confidence = article.get("confidence", 0.0)
                 confidence_percent = f"{confidence:.1%}"
                 confidence_level = cls._get_confidence_level(confidence)
-                title_encoded = quote(original_title, safe="")
 
                 preview_html = ""
                 cleaned_content = article.get("cleaned_content", "")
@@ -975,8 +1005,7 @@ class HTMLOutputter:
                     publish_time=publish_time,
                     confidence=confidence_percent,
                     confidence_level=confidence_level,
-                    preview_content=preview_html,
-                    title_encoded=title_encoded
+                    preview_content=preview_html
                 )
                 article_cards.append(article_card)
 

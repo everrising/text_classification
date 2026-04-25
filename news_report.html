@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>人民网今日文章分类汇总</title>
+    <title>新华网今日文章分类汇总</title>
     <style>
         * {
             margin: 0;
@@ -228,6 +228,260 @@
             overflow: hidden;
         }
 
+        .article-actions {
+            margin-top: 15px;
+            padding-top: 12px;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .deep-explore-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border: none;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .deep-explore-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .deep-explore-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-container {
+            background: #fff;
+            border-radius: 16px;
+            max-width: 900px;
+            width: 100%;
+            max-height: 90vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            padding: 20px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .modal-close-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: #fff;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: background 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .modal-body {
+            padding: 25px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .modal-loading {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .modal-loading .spinner {
+            width: 48px;
+            height: 48px;
+            border: 3px solid rgba(102, 126, 234, 0.2);
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        .modal-loading p {
+            color: #667eea;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .timeline-section {
+            margin-bottom: 30px;
+        }
+
+        .timeline-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .timeline-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1a1a2e;
+        }
+
+        .timeline-count {
+            background: #e9ecef;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            color: #495057;
+        }
+
+        .timeline-items {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .timeline-items::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 5px;
+            bottom: 5px;
+            width: 2px;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 25px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 3px solid #667eea;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -34px;
+            top: 20px;
+            width: 14px;
+            height: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            border: 3px solid #fff;
+            box-shadow: 0 0 0 2px #667eea;
+        }
+
+        .timeline-date {
+            font-size: 0.8rem;
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .timeline-title-item {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #1a1a2e;
+            margin-bottom: 8px;
+        }
+
+        .timeline-title-item a {
+            color: #1a1a2e;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .timeline-title-item a:hover {
+            color: #667eea;
+        }
+
+        .timeline-preview {
+            font-size: 0.85rem;
+            color: #6c757d;
+            line-height: 1.5;
+        }
+
+        .summary-container {
+            background: linear-gradient(135deg, #fff5f5 0%, #fff0f6 100%);
+            border-radius: 12px;
+            padding: 20px;
+            border-left: 4px solid #e91e63;
+            margin-top: 20px;
+        }
+
+        .summary-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #e91e63;
+            margin-bottom: 10px;
+        }
+
+        .summary-content {
+            font-size: 0.9rem;
+            line-height: 1.7;
+            color: #333;
+            white-space: pre-wrap;
+        }
+
+        .error-container {
+            text-align: center;
+            padding: 40px;
+            color: #dc3545;
+        }
+
+        .error-container .error-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .error-container .error-message {
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
         .summary-section {
             margin-bottom: 40px;
             background: linear-gradient(135deg, #fff5f5 0%, #fff0f6 100%);
@@ -334,61 +588,76 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>📰 人民网今日文章分类汇总</h1>
-            <div class="subtitle">中国共产党中央委员会机关报</div>
+            <h1>📰 新华网今日文章分类汇总</h1>
+            <div class="subtitle">中国国家级重点新闻网站</div>
             <div class="stats">
-                <span>📅 统计时间: 2026-04-25 15:38:33</span>
+                <span>📅 统计时间: 2026-04-25 19:33:00</span>
                 <span style="margin-left: 20px;">📄 共 15 篇文章</span>
-                <span style="margin-left: 20px;">🏷️ 7 个分类</span>
+                <span style="margin-left: 20px;">🏷️ 6 个分类</span>
             </div>
         </div>
 
         <div class="nav-section">
             <div class="nav-title">📑 分类导航（点击快速跳转）</div>
             <div class="nav-links">
-                <a href="#summary" class="nav-link" style="background: linear-gradient(135deg, #e91e63, #9c27b0); color: #fff; border-color: #e91e63;">📋 新闻简报</a>
-<a href="#category-0" class="nav-link">国际</a>
-<a href="#category-1" class="nav-link">政治</a>
-<a href="#category-2" class="nav-link">教育</a>
+                <a href="#category-0" class="nav-link">军事</a>
+<a href="#category-1" class="nav-link">国际</a>
+<a href="#category-2" class="nav-link">政治</a>
 <a href="#category-3" class="nav-link">文化</a>
 <a href="#category-4" class="nav-link">社会</a>
-<a href="#category-5" class="nav-link">科技</a>
-<a href="#category-6" class="nav-link">经济</a>
+<a href="#category-5" class="nav-link">经济</a>
+<a href="#summary" class="nav-link" style="background: linear-gradient(135deg, #e91e63, #9c27b0); color: #fff; border-color: #e91e63;">📋 新闻简报</a>
             </div>
         </div>
 
         <div class="content">
             
-        <div class="summary-section" id="summary">
-            <div class="summary-header">
-                <span class="summary-badge">📋 新闻简报</span>
-            </div>
-            <div class="summary-content">
-                # 新闻简报<br><br>**2026年4月25日**<br><br>**【政治·反腐】**<br>二十届中央纪委五次全会部署深挖细查新型腐败和隐性腐败，要求紧盯预期收益、约定代持、政商“旋转门”等新形态，提高反腐败穿透力，让新型不“新”、隐性难“隐”。<br><br>**【经济·区域发展】**<br>- **京津冀协同**：三地党政主要领导在京召开工作座谈会，共商区域协同发展大计。<br>- **天津“精”益求精**：天津聚焦技术突破，民营航天企业实现火箭整流罩减重20%—25%；海洋装备智能工厂将误差缩小至0.01毫米；汽车产线84秒完成下线，展现“精”字产业逻辑。<br>- **宁夏数字经济**：宁夏加力发展数字经济，为“十五五”开好局起好步。<br>- **一季度经济**：从一季报看，我国经济实现质的有效提升和量的合理增长。<br><br>**【科技·航天】**<br>- **商业航天加速**：天津爱思达新材料助力力箭二号火箭成功发射，其全碳纤维整流罩减重显著，已护航超40次火箭发射。<br>- **深空探索**：专家科普星际航行与深空探测，强调携手迈向深空。<br><br>**【社会·基建】**<br>浙江宁波甬江特大桥建设正酣，该桥是杭甬复线关键枢纽，建成后将串联镇海、北仑港区及杭州湾南岸产业带，助力宁波舟山港集疏运和长三角一体化。<br><br>**【国际】**<br>美国宣布延长“船禁”豁免90天，以应对供应短缺问题。<br><br>**【外交】**<br>泰国总理阿努廷会见中共中央政治局委员、外交部长王毅，双方就双边关系交换意见。
-            </div>
-        </div>
-    
-            
         <div class="category-section" id="category-0">
             <div class="category-header">
-                <span class="category-badge">国际</span>
-                <span class="category-count">1 篇文章</span>
+                <span class="category-badge">军事</span>
+                <span class="category-count">2 篇文章</span>
             </div>
             <div class="articles-grid">
                 
         <div class="article-card">
             <div class="article-title">
-                <a href="http://world.people.com.cn/n1/2026/0425/c1002-40708384.html" target="_blank" title="点击打开原文">
-                    美国延长“船禁”豁免90天以应对供应短缺--国际--人民网
+                <a href="https://www.xinhuanet.com/20260425/94752b374862492386614f75fc4381f2/c.html" target="_blank" title="点击打开原文">
+                    美军称在东太平洋打击“贩毒船”致2人死亡
                 </a>
             </div>
             <div class="article-meta">
-                <span class="meta-badge">🕐 4070-83-84 00:00</span>
+                <span class="meta-badge">🕐 2026-04-25 00:00</span>
                 <span class="meta-badge confidence-high">
                     🎯 置信度: 95.0%
                 </span>
             </div>
-            <div class="article-preview">点击播报本文，约</div>
+            <div class="article-preview">新华社华盛顿4月24日电 美军南方司令部24日在社交媒体上发表声明称，美军当天在东太平洋对一艘“贩毒船”发动打击，打死船上2人。 声明说，根据美军南方司令部司令弗朗西斯·多诺万的命令，美军“南方之矛”联合特遣部队24日对一艘由“被认定的恐怖组织”运营的船只实施打击，打死船上2名男性“毒品恐怖分子”。...</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-url="https://www.xinhuanet.com/20260425/94752b374862492386614f75fc4381f2/c.html" data-title="美军称在东太平洋打击“贩毒船”致2人死亡">
+                    🔍 深度探索
+                </button>
+            </div>
+        </div>
+    
+
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://www.xinhuanet.com/20260425/95ad7826754d4e5681062a2db4800758/c.html" target="_blank" title="点击打开原文">
+                    德防长说将向地中海派遣一艘扫雷舰
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 2026-04-25 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 95.0%
+                </span>
+            </div>
+            <div class="article-preview">新华社柏林4月25日电（记者张毅荣 李超）据德国媒体25日报道，德国国防部长皮斯托里乌斯表示，德国将向地中海派遣一艘扫雷舰并为其配备一艘指挥补给舰，为可能在霍尔木兹海峡执行任务做准备。 皮斯托里乌斯对德国《莱茵邮报》表示，只有获得联邦议院授权，德国才能在该地区开展行动。为了节省时间，德国决定提前将部...</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-url="https://www.xinhuanet.com/20260425/95ad7826754d4e5681062a2db4800758/c.html" data-title="德防长说将向地中海派遣一艘扫雷舰">
+                    🔍 深度探索
+                </button>
+            </div>
         </div>
     
             </div>
@@ -397,88 +666,176 @@
 
         <div class="category-section" id="category-1">
             <div class="category-header">
-                <span class="category-badge">政治</span>
-                <span class="category-count">5 篇文章</span>
+                <span class="category-badge">国际</span>
+                <span class="category-count">8 篇文章</span>
             </div>
             <div class="articles-grid">
                 
         <div class="article-card">
             <div class="article-title">
-                <a href="http://bbs1.people.com.cn/board/1.html" target="_blank" title="点击打开原文">
-                    强国社区强国论坛
+                <a href="https://www.xinhuanet.com/20260425/72793ca94d99455090b2cdfee3c5262f/c.html" target="_blank" title="点击打开原文">
+                    七国集团环境部长会议倡议生态保护相关融资
                 </a>
             </div>
             <div class="article-meta">
-                <span class="meta-badge">🕐 None</span>
-                <span class="meta-badge confidence-high">
-                    🎯 置信度: 85.0%
-                </span>
-            </div>
-            <div class="article-preview">强国社区强国论坛</div>
-        </div>
-    
-
-        <div class="article-card">
-            <div class="article-title">
-                <a href="http://politics.people.com.cn/n1/2026/0425/c1001-40708432.html" target="_blank" title="点击打开原文">
-                    泰国总理阿努廷会见王毅 --时政--人民网
-                </a>
-            </div>
-            <div class="article-meta">
-                <span class="meta-badge">🕐 4070-84-32 00:00</span>
+                <span class="meta-badge">🕐 2026-04-25 00:00</span>
                 <span class="meta-badge confidence-high">
                     🎯 置信度: 95.0%
                 </span>
             </div>
-            <div class="article-preview">点击播报本文，约</div>
+            <div class="article-preview">新华社巴黎4月25日电（记者罗毓）七国集团环境部长会议24日在法国巴黎闭幕。为期两天的会议通过多项文件，旨在加速在生态保护相关融资、海洋保护、应对水污染和土地退化等领域的行动。 法国生态转型与国土协调部24日在官网介绍，法国作为轮值主席国发起了两项倡议，一项旨在帮助协调并加强对自然保护、保育和生态修...</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-url="https://www.xinhuanet.com/20260425/72793ca94d99455090b2cdfee3c5262f/c.html" data-title="七国集团环境部长会议倡议生态保护相关融资">
+                    🔍 深度探索
+                </button>
+            </div>
         </div>
     
 
         <div class="article-card">
             <div class="article-title">
-                <a href="http://cpc.people.com.cn/n1/2026/0425/c164113-40708604.html" target="_blank" title="点击打开原文">
-                    人民之心丨小试点闯出大天地
+                <a href="https://www.xinhuanet.com/20260425/35a68683cf014540b9fd60b584b9a7b6/c.html" target="_blank" title="点击打开原文">
+                    伊朗处决一名受以色列指使的特工
                 </a>
             </div>
             <div class="article-meta">
-                <span class="meta-badge">🕐 4070-86-04 00:00</span>
-                <span class="meta-badge confidence-high">
-                    🎯 置信度: 85.0%
-                </span>
-            </div>
-            <div class="article-preview">2026年04月25日09:35 人民日报社概况|关于人民网|报社招聘|招聘英才|广告服务|合作加盟|供稿服务|数据服务|网站声明|网站律师|信息保护|联系我们 人民日报违法和不良信息举报电话：010-65363263 举报邮箱：jubao@people.cn 人民网服务邮箱：kf@people.c...</div>
-        </div>
-    
-
-        <div class="article-card">
-            <div class="article-title">
-                <a href="http://fanfu.people.com.cn/n1/2026/0425/c64371-40708595.html" target="_blank" title="点击打开原文">
-                    深度关注丨深挖细查新型腐败和隐性腐败
-                </a>
-            </div>
-            <div class="article-meta">
-                <span class="meta-badge">🕐 4070-85-95 00:00</span>
+                <span class="meta-badge">🕐 2026-04-25 00:00</span>
                 <span class="meta-badge confidence-high">
                     🎯 置信度: 95.0%
                 </span>
             </div>
-            <div class="article-preview">2026年04月25日09:14 坚决惩治新型腐败和隐性腐败，是铲除腐败滋生土壤和条件、纵深推进反腐败斗争的必然要求。二十届中央纪委五次全会作出部署，突出政治问题和经济问题交织这个重点问题，严肃查处政商勾连、权力为资本提供保护、资本向政治领域渗透等问题，深挖细查预期收益、约定代持、政商“旋转门”等新...</div>
+            <div class="article-preview">新华社德黑兰4月25日电 据伊朗伊斯兰共和国通讯社25日报道，伊朗当天上午对一名受以色列情报和特勤局（摩萨德）指使的特工处以绞刑。 报道援引伊朗司法部门的消息报道说，这名特工名为伊尔凡·基亚尼，在近期发生在伊斯法罕的骚乱中受摩萨德指使，在城内实施恐怖活动，破坏并焚烧公共及私人财产，并犯有谋杀罪。经最...</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-url="https://www.xinhuanet.com/20260425/35a68683cf014540b9fd60b584b9a7b6/c.html" data-title="伊朗处决一名受以色列指使的特工">
+                    🔍 深度探索
+                </button>
+            </div>
         </div>
     
 
         <div class="article-card">
             <div class="article-title">
-                <a href="http://politics.people.com.cn/n1/2026/0425/c461001-40708418.html" target="_blank" title="点击打开原文">
-                    京津冀党政主要领导在京召开工作座谈会 --时政--人民网
+                <a href="https://www.xinhuanet.com/20260425/1d8a456b5c7d4d8c82f36ef30832cc31/c.html" target="_blank" title="点击打开原文">
+                    中国向加蓬捐赠应对气候变化南南合作援助物资
                 </a>
             </div>
             <div class="article-meta">
-                <span class="meta-badge">🕐 4070-84-18 00:00</span>
+                <span class="meta-badge">🕐 2026-04-25 00:00</span>
                 <span class="meta-badge confidence-high">
                     🎯 置信度: 95.0%
                 </span>
             </div>
-            <div class="article-preview">点击播报本文，约</div>
+            <div class="article-preview">新华社布拉柴维尔4月24日电（记者郑扬子）利伯维尔消息：中国驻加蓬大使馆24日在利伯维尔向加蓬水、森林、环境、气候和解决人与自然冲突部交接应对气候变化南南合作援助物资。 加蓬水、森林、环境、气候和解决人与自然冲突部部长莫里斯·恩托叙·阿洛戈在交接仪式上致辞，感谢中方捐赠，表示发展清洁能源是加蓬国家战...</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-url="https://www.xinhuanet.com/20260425/1d8a456b5c7d4d8c82f36ef30832cc31/c.html" data-title="中国向加蓬捐赠应对气候变化南南合作援助物资">
+                    🔍 深度探索
+                </button>
+            </div>
+        </div>
+    
+
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://www.xinhuanet.com/20260425/daec16975a6041e18f6ec469ea34277a/c.html" target="_blank" title="点击打开原文">
+                    伊朗驻俄大使：伊朗最高领袖或与普京在里海峰会期间首次会晤
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 2026-04-25 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 95.0%
+                </span>
+            </div>
+            <div class="article-preview">新华社符拉迪沃斯托克4月25日电（记者孙萍）据俄新社25日报道，伊朗驻俄罗斯大使卡齐姆·贾拉利说，伊朗最高领袖穆杰塔巴·哈梅内伊和俄罗斯总统普京的首次会晤可能会在里海峰会期间举行。 贾拉利对俄新社说，伊朗并未取消计划今年在德黑兰举行的里海峰会。如果条件允许，峰会将会举行，穆杰塔巴和普京或将在峰会期间...</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-url="https://www.xinhuanet.com/20260425/daec16975a6041e18f6ec469ea34277a/c.html" data-title="伊朗驻俄大使：伊朗最高领袖或与普京在里海峰会期间首次会晤">
+                    🔍 深度探索
+                </button>
+            </div>
+        </div>
+    
+
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://www.xinhuanet.com/20260425/68f0e7182e104b0197ebaf3cff1a64a6/c.html" target="_blank" title="点击打开原文">
+                    埃及与巴基斯坦外长通话讨论美伊重回外交轨道
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 2026-04-25 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 95.0%
+                </span>
+            </div>
+            <div class="article-preview">新华社开罗4月25日电（记者徐皓夫 姚兵）埃及外长阿卜杜勒阿提24日与巴基斯坦副总理兼外交部长达尔通电话，双方就推动美国和伊朗重回外交轨道交换意见。 据埃及外交部25日发表的声明，两国外长在通话中围绕地区最新事态及降低地区紧张局势的途径进行了磋商。双方强调，对话与谈判仍是化解当前危机的最佳出路，并期...</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-url="https://www.xinhuanet.com/20260425/68f0e7182e104b0197ebaf3cff1a64a6/c.html" data-title="埃及与巴基斯坦外长通话讨论美伊重回外交轨道">
+                    🔍 深度探索
+                </button>
+            </div>
+        </div>
+    
+
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://www.xinhuanet.com/20260425/460ea63286014d5ca593da61ed7d8e01/c.html" target="_blank" title="点击打开原文">
+                    伊朗议长称以色列防长“胡言乱语”
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 2026-04-25 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 95.0%
+                </span>
+            </div>
+            <div class="article-preview">新华社德黑兰4月25日电 针对以色列国防部长卡茨日前“彻底清除伊朗政权”的言论，伊朗伊斯兰议会议长卡利巴夫24日晚在社交媒体上发文称卡茨“胡言乱语”。 卡利巴夫说：“他们之所以愤怒，那个罪犯部长之所以胡言乱语，正是因为我们团结一致地拥护在领导层周围，这使他们的阴谋彻底破产。” 卡茨23日在一段视频声...</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-url="https://www.xinhuanet.com/20260425/460ea63286014d5ca593da61ed7d8e01/c.html" data-title="伊朗议长称以色列防长“胡言乱语”">
+                    🔍 深度探索
+                </button>
+            </div>
+        </div>
+    
+
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://www.xinhuanet.com/20260425/92342c71cc904f11a94e6a1988a55266/c.html" target="_blank" title="点击打开原文">
+                    委内瑞拉和哥伦比亚就打击边境犯罪活动达成共识
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 2026-04-25 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 95.0%
+                </span>
+            </div>
+            <div class="article-preview">新华社加拉加斯4月25日电（记者田睿）委内瑞拉代总统德尔西·罗德里格斯和哥伦比亚总统佩特罗24日举行会晤，双方同意共同制定军事计划，以打击在两国边境沿线活动的犯罪组织。 据当地媒体报道，当天，在委内瑞拉总统府举行的两国睦邻和双边一体化委员会第三次会议闭门会议后，罗德里格斯表示，她同佩特罗讨论了两国立...</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-url="https://www.xinhuanet.com/20260425/92342c71cc904f11a94e6a1988a55266/c.html" data-title="委内瑞拉和哥伦比亚就打击边境犯罪活动达成共识">
+                    🔍 深度探索
+                </button>
+            </div>
+        </div>
+    
+
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://www.xinhuanet.com/20260425/340c9f7640f94a619dd9ec4d647cc832/c.html" target="_blank" title="点击打开原文">
+                    巴基斯坦陆军参谋长与伊朗外长会谈
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 2026-04-25 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 95.0%
+                </span>
+            </div>
+            <div class="article-preview">新华社伊斯兰堡4月25日电（记者赵曼君 杨恺）据伊朗多家媒体25日报道，巴基斯坦陆军参谋长穆尼尔同伊朗外长阿拉格齐在伊斯兰堡会谈。伊朗塔斯尼姆通讯社等媒体发布了穆尼尔与阿拉格齐会谈的视频和图片。 巴基斯坦ARY新闻频道等多家当地媒体25日报道，阿拉格齐当天还将会见巴基斯坦总理夏巴兹。 阿拉格齐于当地...</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-url="https://www.xinhuanet.com/20260425/340c9f7640f94a619dd9ec4d647cc832/c.html" data-title="巴基斯坦陆军参谋长与伊朗外长会谈">
+                    🔍 深度探索
+                </button>
+            </div>
         </div>
     
             </div>
@@ -487,24 +844,50 @@
 
         <div class="category-section" id="category-2">
             <div class="category-header">
-                <span class="category-badge">教育</span>
-                <span class="category-count">1 篇文章</span>
+                <span class="category-badge">政治</span>
+                <span class="category-count">2 篇文章</span>
             </div>
             <div class="articles-grid">
                 
         <div class="article-card">
             <div class="article-title">
-                <a href="http://politics.people.com.cn/n1/2026/0425/c461001-40708416.html" target="_blank" title="点击打开原文">
-                    努力在创建世界一流大学方面走在前列 --时政--人民网
+                <a href="https://www.xinhuanet.com/20260425/d12275f957694a97b88ff2f2ade046f7/c.html" target="_blank" title="点击打开原文">
+                    中国科学院科技创新发展中心党委副书记、主任伍浩接受审查调查
                 </a>
             </div>
             <div class="article-meta">
-                <span class="meta-badge">🕐 4070-84-16 00:00</span>
+                <span class="meta-badge">🕐 2026-04-25 00:00</span>
                 <span class="meta-badge confidence-high">
                     🎯 置信度: 95.0%
                 </span>
             </div>
-            <div class="article-preview">点击播报本文，约</div>
+            <div class="article-preview">新华社北京4月25日电 中国科学院科技创新发展中心党委副书记、主任伍浩涉嫌严重违纪违法，目前正接受中央纪委国家监委纪律审查和监察调查。</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-url="https://www.xinhuanet.com/20260425/d12275f957694a97b88ff2f2ade046f7/c.html" data-title="中国科学院科技创新发展中心党委副书记、主任伍浩接受审查调查">
+                    🔍 深度探索
+                </button>
+            </div>
+        </div>
+    
+
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://www.xinhuanet.com/20260425/4c672eab063e46b4aa207ebfe003e50e/c.html" target="_blank" title="点击打开原文">
+                    刚果（布）公布新政府成员名单
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 2026-04-25 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 98.0%
+                </span>
+            </div>
+            <div class="article-preview">新华社布拉柴维尔4月25日电（记者郑扬子）刚果（布）总统府24日晚在国家电视台发布公告，宣布新一届政府成员名单。 根据公告，除此前再次获得总统萨苏任命的总理马科索外，新政府还包括1名副总理、3名国务部长和37名部长。其中，前领土整治和大型工程国务部长让-雅克·布亚被任命为副总理，负责协调、发展基础设...</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-url="https://www.xinhuanet.com/20260425/4c672eab063e46b4aa207ebfe003e50e/c.html" data-title="刚果（布）公布新政府成员名单">
+                    🔍 深度探索
+                </button>
+            </div>
         </div>
     
             </div>
@@ -520,17 +903,22 @@
                 
         <div class="article-card">
             <div class="article-title">
-                <a href="http://ent.people.com.cn/n1/2026/0423/c1012-40706757.html" target="_blank" title="点击打开原文">
-                    从有到优的“诗和远方” --文旅·体育--人民网
+                <a href="https://www.xinhuanet.com/20260425/6ca859c82a404ca5a381de425d674c78/c.html" target="_blank" title="点击打开原文">
+                    中韩联合制作歌剧《弄臣》在韩首演
                 </a>
             </div>
             <div class="article-meta">
-                <span class="meta-badge">🕐 4070-67-57 00:00</span>
+                <span class="meta-badge">🕐 2026-04-25 00:00</span>
                 <span class="meta-badge confidence-high">
-                    🎯 置信度: 85.0%
+                    🎯 置信度: 95.0%
                 </span>
             </div>
-            <div class="article-preview">点击播报本文，约</div>
+            <div class="article-preview">新华社韩国大邱4月25日电（记者黄莹莹 朱辉）由中韩两国联合制作的威尔第歌剧《弄臣》24日晚在韩国大邱歌剧院首演。 该剧由韩国大邱歌剧院与中国国家大剧院共同制作与发行。据大邱歌剧院介绍，这是韩中两国首次联合制作歌剧作品。 中国国家大剧院副院长王斑向新华社记者介绍说，2025年，国家大剧院与大邱歌剧院...</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-url="https://www.xinhuanet.com/20260425/6ca859c82a404ca5a381de425d674c78/c.html" data-title="中韩联合制作歌剧《弄臣》在韩首演">
+                    🔍 深度探索
+                </button>
+            </div>
         </div>
     
             </div>
@@ -546,17 +934,22 @@
                 
         <div class="article-card">
             <div class="article-title">
-                <a href="http://pic.people.com.cn/n1/2026/0425/c1016-40708618.html" target="_blank" title="点击打开原文">
-                    浙江宁波：甬江特大桥建设正酣
+                <a href="https://www.xinhuanet.com/20260425/fa8d867491bd4f90abbe39c78d646292/c.html" target="_blank" title="点击打开原文">
+                    贵州安盘高速关键性工程冬瓜山大桥贯通
                 </a>
             </div>
             <div class="article-meta">
-                <span class="meta-badge">🕐 4070-86-18 00:00</span>
+                <span class="meta-badge">🕐 2026-04-25 00:00</span>
                 <span class="meta-badge confidence-high">
-                    🎯 置信度: 90.0%
+                    🎯 置信度: 95.0%
                 </span>
             </div>
-            <div class="article-preview">2026年4月24日，浙江省宁波市杭甬复线宁波三期项目甬江特大桥施工现场，工人正在吊装钢箱梁。 甬江特大桥作为杭甬复线的重要组成部分，建成后将串联镇海、北仑港区及杭州湾南岸产业带，成为宁波舟山港集疏运关键枢纽，对提升环杭州湾通道运输能力、助力浙江建设世界一流强港、融入长三角一体化发展意义重大。胡学军...</div>
+            <div class="article-preview">新华社北京4月25日电（记者樊曦）记者从中铁十六局集团了解到，25日，随着建设者将最后一片箱梁精准架设到位，贵州安盘高速关键性工程冬瓜山大桥实现全桥贯通，为全线建成通车奠定了坚实基础。 安盘高速起于贵州省安顺市，止于盘州市云贵两省交界，为设计时速100公里、双向六车道高速公路，是贵州省重点交通建设项...</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-url="https://www.xinhuanet.com/20260425/fa8d867491bd4f90abbe39c78d646292/c.html" data-title="贵州安盘高速关键性工程冬瓜山大桥贯通">
+                    🔍 深度探索
+                </button>
+            </div>
         </div>
     
             </div>
@@ -565,116 +958,41 @@
 
         <div class="category-section" id="category-5">
             <div class="category-header">
-                <span class="category-badge">科技</span>
-                <span class="category-count">3 篇文章</span>
-            </div>
-            <div class="articles-grid">
-                
-        <div class="article-card">
-            <div class="article-title">
-                <a href="http://finance.people.com.cn/n1/2026/0425/c1004-40708451.html" target="_blank" title="点击打开原文">
-                    遥远星河中，我们在“巡”找什么 --经济·科技--人民网
-                </a>
-            </div>
-            <div class="article-meta">
-                <span class="meta-badge">🕐 4070-84-51 00:00</span>
-                <span class="meta-badge confidence-high">
-                    🎯 置信度: 95.0%
-                </span>
-            </div>
-            <div class="article-preview">点击播报本文，约</div>
-        </div>
-    
-
-        <div class="article-card">
-            <div class="article-title">
-                <a href="http://finance.people.com.cn/n1/2026/0425/c1004-40708450.html" target="_blank" title="点击打开原文">
-                    星际航行，携手迈向深空（院士讲科普）--经济·科技--人民网
-                </a>
-            </div>
-            <div class="article-meta">
-                <span class="meta-badge">🕐 4070-84-50 00:00</span>
-                <span class="meta-badge confidence-high">
-                    🎯 置信度: 95.0%
-                </span>
-            </div>
-            <div class="article-preview">点击播报本文，约</div>
-        </div>
-    
-
-        <div class="article-card">
-            <div class="article-title">
-                <a href="http://finance.people.com.cn/n1/2026/0424/c1004-40707569.html" target="_blank" title="点击打开原文">
-                    商业航天，加速“飞天”（大数据观察·航天日特别报道） --经济·科技--人民网
-                </a>
-            </div>
-            <div class="article-meta">
-                <span class="meta-badge">🕐 4070-75-69 00:00</span>
-                <span class="meta-badge confidence-high">
-                    🎯 置信度: 95.0%
-                </span>
-            </div>
-            <div class="article-preview">点击播报本文，约</div>
-        </div>
-    
-            </div>
-        </div>
-    
-
-        <div class="category-section" id="category-6">
-            <div class="category-header">
                 <span class="category-badge">经济</span>
-                <span class="category-count">3 篇文章</span>
+                <span class="category-count">1 篇文章</span>
             </div>
             <div class="articles-grid">
                 
         <div class="article-card">
             <div class="article-title">
-                <a href="http://finance.people.com.cn/n1/2026/0425/c1004-40708414.html" target="_blank" title="点击打开原文">
-                    宁夏加力发展数字经济（“十五五”开好局起好步） --经济·科技--人民网
+                <a href="https://www.xinhuanet.com/20260425/66771cb2ed244550be9808cb78bfd767/c.html" target="_blank" title="点击打开原文">
+                    越南延长电动汽车特别消费税优惠政策
                 </a>
             </div>
             <div class="article-meta">
-                <span class="meta-badge">🕐 4070-84-14 00:00</span>
+                <span class="meta-badge">🕐 2026-04-25 00:00</span>
                 <span class="meta-badge confidence-high">
                     🎯 置信度: 95.0%
                 </span>
             </div>
-            <div class="article-preview">点击播报本文，约</div>
+            <div class="article-preview">新华社河内4月25日电（记者胡佳丽 刘颍）越南国会24日通过关于修改和补充《特别消费税法》等若干条款的法律，决定将24座以下电动汽车特别消费税优惠政策延长至2030年底，电动汽车税率将继续享受所有车辆类别中的最低税率。 越南曾于2022年3月1日将电动汽车特别消费税降至1%至3%，原定2027年3月...</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-url="https://www.xinhuanet.com/20260425/66771cb2ed244550be9808cb78bfd767/c.html" data-title="越南延长电动汽车特别消费税优惠政策">
+                    🔍 深度探索
+                </button>
+            </div>
         </div>
     
-
-        <div class="article-card">
-            <div class="article-title">
-                <a href="http://finance.people.com.cn/n1/2026/0425/c1004-40708412.html" target="_blank" title="点击打开原文">
-                    从一季报看质的有效提升和量的合理增长（读者点题·共同关注） --经济·科技--人民网
-                </a>
             </div>
-            <div class="article-meta">
-                <span class="meta-badge">🕐 4070-84-12 00:00</span>
-                <span class="meta-badge confidence-high">
-                    🎯 置信度: 95.0%
-                </span>
-            </div>
-            <div class="article-preview">点击播报本文，约</div>
         </div>
     
-
-        <div class="article-card">
-            <div class="article-title">
-                <a href="http://tj.people.com.cn/n2/2026/0425/c375366-41562893.html" target="_blank" title="点击打开原文">
-                    天津，“津”益求精
-                </a>
+            
+        <div class="summary-section" id="summary">
+            <div class="summary-header">
+                <span class="summary-badge">📋 新闻简报</span>
             </div>
-            <div class="article-meta">
-                <span class="meta-badge">🕐 4156-28-93 00:00</span>
-                <span class="meta-badge confidence-high">
-                    🎯 置信度: 95.0%
-                </span>
-            </div>
-            <div class="article-preview">“减重20%—25%”“误差缩小至0.01毫米”“84秒完成下线”……这三个数字，一个关乎重量，一个关乎精度，一个关乎速度。它们分别来自天津的一家民营航天企业、一座海洋装备智能工厂、一条汽车超级产线，体现的是天津的“精”字诀：精在毫厘之间的技术突破，精在产业链条的环环相扣，更精在长期主义的战略定力。...</div>
-        </div>
-    
+            <div class="summary-content">
+                # 新闻简报<br><br>## 国际与政治<br><br>**七国集团环境部长会议聚焦生态融资**：七国集团环境部长会议在巴黎闭幕，通过多项文件，重点推动生态保护融资、海洋保护及应对水污染和土地退化。法国发起两项倡议，旨在协调自然保护融资并加强技术协同，减少自然灾害风险。<br><br>**伊朗处决以色列特工**：伊朗处决一名受摩萨德指使的特工，该特工被控在伊斯法罕骚乱中实施恐怖活动、破坏财产及谋杀。<br><br>**中东局势持续紧张**：伊朗议长斥责以色列防长“彻底清除伊朗政权”的言论为“胡言乱语”。埃及与巴基斯坦外长通话，呼吁美伊重回外交轨道。伊朗驻俄大使透露，伊朗最高领袖或与普京在里海峰会期间首次会晤。<br><br>**委内瑞拉与哥伦比亚联手打击边境犯罪**：委内瑞拉代总统与哥伦比亚总统会晤，同意共同制定军事计划，打击边境犯罪组织，并建立信息共享机制。<br><br>**巴基斯坦陆军参谋长与伊朗外长会谈**：双方在伊斯兰堡举行会谈，伊朗外长还将会见巴基斯坦总理。<br><br>## 军事<br><br>**美军在东太平洋打击“贩毒船”致2死**：美军南方司令部称，在东太平洋对一艘由“恐怖组织”运营的船只实施打击，打死2人。美方未公布涉毒证据。<br><br>**德国拟向地中海派遣扫雷舰**：德国防长表示，将向地中海派遣扫雷舰及指挥补给舰，为可能在霍尔木兹海峡执行任务做准备，前提是战事结束并获得议会授权。<br><br>## 经济与社会<br><br>**越南延长电动汽车税收优惠**：越南国会决定将24座以下电动汽车特别消费税优惠政策延长至2030年底，以稳定消费预期并促进产业发展。<br><br>**贵州安盘高速关键工程贯通**：安盘高速冬瓜山大桥实现全桥贯通，为全线通车奠定基础。该高速将加密贵州西部路网，带动沿线旅游和经济发展。<br><br>## 其他<br><br>**中韩联合制作歌剧《弄臣》在韩首演**：由中国国家大剧院与韩国大邱歌剧院联合制作的威尔第歌剧《弄臣》在韩首演，系两国首次联合制作歌剧。<br><br>**刚果（布）公布新政府名单**：总统萨苏任命新政府，包括1名副总理、3名国务部长和37名部长。<br><br>**中国科学院一官员接受审查调查**：中国科学院科技创新发展中心党委副书记、主任伍浩涉嫌严重违纪违法，正接受调查。<br><br>**中国向加蓬捐赠太阳能设备**：中方捐赠太阳能发电装置，助力加蓬发展清洁能源、应对气候变化。
             </div>
         </div>
     
@@ -682,7 +1000,7 @@
 
         <div class="footer">
             <p>🤖 由互联网内容爬虫与智能分类系统自动生成</p>
-            <p style="margin-top: 5px;">数据来源: 人民网 (https://www.people.com.cn)</p>
+            <p style="margin-top: 5px;">数据来源: 新华网 (https://www.xinhuanet.com)</p>
         </div>
     </div>
 
@@ -690,29 +1008,205 @@
         ↑
     </button>
 
+    <div class="modal-overlay" id="deepExploreModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <span class="modal-title">🔍 深度探索 - 发展脉络分析</span>
+                <button class="modal-close-btn" onclick="closeDeepExploreModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+            </div>
+        </div>
+    </div>
+
     <script>
-        const backToTopBtn = document.querySelector('.back-to-top');
-        
-        window.addEventListener('scroll', function() {
-            if (window.scrollY > 300) {
-                backToTopBtn.classList.add('visible');
-            } else {
-                backToTopBtn.classList.remove('visible');
+        document.addEventListener('DOMContentLoaded', function() {
+            const backToTopBtn = document.querySelector('.back-to-top');
+            
+            window.addEventListener('scroll', function() {
+                if (window.scrollY > 300) {
+                    backToTopBtn.classList.add('visible');
+                } else {
+                    backToTopBtn.classList.remove('visible');
+                }
+            });
+
+            document.querySelectorAll('a[href^="#"]').forEach(function(anchor) {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    var target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+
+            document.addEventListener('click', function(e) {
+                const button = e.target.closest('.deep-explore-btn');
+                if (button) {
+                    const url = button.getAttribute('data-url');
+                    const title = button.getAttribute('data-title');
+                    openDeepExploreModal(url, title);
+                }
+            });
+
+            const modalOverlay = document.getElementById('deepExploreModal');
+            if (modalOverlay) {
+                modalOverlay.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        closeDeepExploreModal();
+                    }
+                });
+            }
+
+            const closeBtn = modalOverlay ? modalOverlay.querySelector('.modal-close-btn') : null;
+            if (closeBtn) {
+                closeBtn.addEventListener('click', closeDeepExploreModal);
             }
         });
 
-        document.querySelectorAll('a[href^="#"]').forEach(function(anchor) {
-            anchor.addEventListener('click', function(e) {
-                e.preventDefault();
-                var target = document.querySelector(this.getAttribute('href'));
-                if (target) {
-                    target.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start'
-                    });
+        function openDeepExploreModal(url, title) {
+            const modal = document.getElementById('deepExploreModal');
+            const modalBody = document.getElementById('modalBody');
+            
+            if (!modal || !modalBody) {
+                console.error('Modal elements not found');
+                return;
+            }
+            
+            modal.classList.add('active');
+            
+            modalBody.innerHTML = `
+                <div class="modal-loading">
+                    <div class="spinner"></div>
+                    <p>正在搜索近五天的相关新闻...</p>
+                    <p style="font-size: 0.85rem; color: #6c757d; margin-top: 10px;">
+                        文章标题: ${title}
+                    </p>
+                </div>
+            `;
+            
+            fetchDeepExploreData(url, title);
+        }
+
+        function closeDeepExploreModal() {
+            const modal = document.getElementById('deepExploreModal');
+            if (modal) {
+                modal.classList.remove('active');
+            }
+        }
+
+        async function fetchDeepExploreData(url, title) {
+            const modalBody = document.getElementById('modalBody');
+            
+            if (!modalBody) {
+                console.error('Modal body not found');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/deep-explore', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        article_url: url,
+                        article_title: title
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    renderDeepExploreResult(data);
+                } else {
+                    renderDeepExploreError(data.message || '深度探索失败');
                 }
-            });
-        });
+            } catch (error) {
+                console.error('Deep explore error:', error);
+                renderDeepExploreError('网络错误，请稍后重试');
+            }
+        }
+
+        function renderDeepExploreResult(data) {
+            const modalBody = document.getElementById('modalBody');
+            const relatedArticles = data.related_articles || [];
+            const summary = data.summary;
+            
+            let html = '';
+            
+            if (relatedArticles.length > 0) {
+                html += `
+                    <div class="timeline-section">
+                        <div class="timeline-header">
+                            <span class="timeline-title">📰 近五天相关新闻</span>
+                            <span class="timeline-count">${relatedArticles.length} 篇</span>
+                        </div>
+                        <div class="timeline-items">
+                `;
+                
+                const sortedArticles = relatedArticles.sort((a, b) => {
+                    return new Date(b.publish_time || 0) - new Date(a.publish_time || 0);
+                });
+                
+                for (const article of sortedArticles) {
+                    const publishTime = article.publish_time || '未知时间';
+                    const articleUrl = article.url || '#';
+                    const articleTitle = article.title || '无标题';
+                    const preview = article.preview || '';
+                    
+                    html += `
+                        <div class="timeline-item">
+                            <div class="timeline-date">${publishTime}</div>
+                            <div class="timeline-title-item">
+                                <a href="${articleUrl}" target="_blank">${articleTitle}</a>
+                            </div>
+                            ${preview ? `<div class="timeline-preview">${preview}</div>` : ''}
+                        </div>
+                    `;
+                }
+                
+                html += `
+                        </div>
+                    </div>
+                `;
+            }
+            
+            if (summary) {
+                html += `
+                    <div class="summary-container">
+                        <div class="summary-label">🤖 AI发展脉络分析</div>
+                        <div class="summary-content">${summary.replace(/
+/g, '<br>')}</div>
+                    </div>
+                `;
+            }
+            
+            if (!relatedArticles.length && !summary) {
+                html = `
+                    <div class="error-container">
+                        <div class="error-icon">😔</div>
+                        <div class="error-message">未找到相关的新闻报道</div>
+                    </div>
+                `;
+            }
+            
+            modalBody.innerHTML = html;
+        }
+
+        function renderDeepExploreError(message) {
+            const modalBody = document.getElementById('modalBody');
+            modalBody.innerHTML = `
+                <div class="error-container">
+                    <div class="error-icon">⚠️</div>
+                    <div class="error-message">${message}</div>
+                </div>
+            `;
+        }
     </script>
 </body>
 </html>
