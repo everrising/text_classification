@@ -134,7 +134,11 @@ def run_crawler_for_website(website_info: Dict, gui: CrawlerGUI = None) -> List[
     log_message("\n[步骤 1/5] 初始化模块...")
     try:
         cleaner = DataCleaner()
-        classifier = TextClassifier()
+        classifier = TextClassifier(
+            max_retries=3,
+            retry_delay=2.0,
+            timeout=90
+        )
     except ValueError as e:
         log_message(f"错误: {e}")
         log_message("\n请按以下步骤配置 API:")
@@ -145,22 +149,36 @@ def run_crawler_for_website(website_info: Dict, gui: CrawlerGUI = None) -> List[
 
     log_message(f"\n[步骤 2/5] 抓取网站文章...")
     log_message(f"目标网站: {website_name} ({website_url})")
+    log_message(f"提示: 为确保分类失败时有足够的备用文章，将抓取更多文章...")
+
+    TARGET_ARTICLES = 15
+    SPARE_RATIO = 2.0
+    articles_to_crawl = int(TARGET_ARTICLES * SPARE_RATIO)
 
     crawler = UniversalCrawler(base_url=website_url)
-    articles = crawler.crawl_articles(website_url, max_articles=15, filter_today=True)
+    all_articles = crawler.crawl_articles(website_url, max_articles=articles_to_crawl, filter_today=True)
 
-    if not articles:
+    if not all_articles:
         log_message("\n警告: 未抓取到今日文章，请检查网络连接或稍后重试。")
         log_message("系统将使用示例数据进行测试...")
-        articles = get_sample_articles()
+        all_articles = get_sample_articles()
 
     log_message(f"\n[步骤 3/5] 清洗数据...")
-    cleaned_articles = cleaner.clean_articles(articles)
+    cleaned_articles = cleaner.clean_articles(all_articles)
     log_message(f"成功清洗 {len(cleaned_articles)} 篇文章")
 
     log_message(f"\n[步骤 4/5] 文本分类...")
     log_message(f"可用分类: {', '.join(DEFAULT_CATEGORIES)}")
-    classified_articles = classifier.classify_batch(cleaned_articles, delay=0.5)
+    log_message(f"目标: 成功分类 {TARGET_ARTICLES} 篇文章")
+    log_message(f"策略: 如果分类失败，将自动从备用文章中替换...")
+
+    classified_articles = classify_with_replacement(
+        classifier,
+        cleaned_articles,
+        target_count=TARGET_ARTICLES,
+        delay=0.5,
+        log_func=log_message
+    )
 
     log_message(f"\n[步骤 5/5] 输出结果...")
 
@@ -191,6 +209,107 @@ def run_crawler_for_website(website_info: Dict, gui: CrawlerGUI = None) -> List[
     log_message("\n" + "="*60)
     log_message("  执行完成!")
     log_message("="*60)
+
+    return classified_articles
+
+
+def classify_with_replacement(
+    classifier: TextClassifier,
+    articles: List[Dict],
+    target_count: int = 15,
+    delay: float = 0.5,
+    log_func: Callable = None
+) -> List[Dict]:
+    """
+    智能分类文章，支持分类失败时自动替换
+
+    Args:
+        classifier: 文本分类器实例
+        articles: 文章列表（包含备用文章）
+        target_count: 目标成功分类数量
+        delay: 分类间隔时间
+        log_func: 日志输出函数
+
+    Returns:
+        成功分类的文章列表
+    """
+    def log(message):
+        if log_func:
+            log_func(message)
+        print(message)
+
+    classified_articles = []
+    failed_articles = []
+    article_pool = articles.copy()
+    processed_urls = set()
+
+    total_available = len(article_pool)
+    log(f"\n开始智能分类流程...")
+    log(f"文章池大小: {total_available} 篇")
+    log(f"目标成功分类: {target_count} 篇")
+
+    attempt_count = 0
+    max_attempts = min(total_available, target_count * 3)
+
+    while len(classified_articles) < target_count and attempt_count < max_attempts and article_pool:
+        article = article_pool.pop(0)
+        url = article.get("url", "")
+
+        if url in processed_urls:
+            continue
+
+        processed_urls.add(url)
+        attempt_count += 1
+
+        current_target = len(classified_articles) + 1
+        log(f"\n[尝试 {attempt_count}/{max_attempts}] 分类第 {current_target} 篇文章...")
+        log(f"  标题: {article.get('title', '无标题')[:40]}...")
+
+        text = article.get("combined_text", "")
+        classification = classifier.classify(text)
+
+        if classification:
+            article_with_category = article.copy()
+            article_with_category.update({
+                "category": classification.get("category"),
+                "confidence": classification.get("confidence"),
+                "category_reason": classification.get("reason"),
+            })
+            classified_articles.append(article_with_category)
+            log(f"  [成功] 分类为: {classification.get('category')} (置信度: {classification.get('confidence'):.2%})")
+        else:
+            failed_articles.append(article)
+            log(f"  [失败] 分类失败，将从备用文章中替换...")
+
+        if len(classified_articles) < target_count and article_pool:
+            time.sleep(delay)
+
+    log(f"\n{'='*60}")
+    log(f"  智能分类结果统计")
+    log(f"{'='*60}")
+    log(f"总尝试次数: {attempt_count}")
+    log(f"成功分类: {len(classified_articles)} 篇")
+    log(f"分类失败: {len(failed_articles)} 篇")
+
+    if len(classified_articles) < target_count:
+        log(f"\n警告: 未能达到目标分类数量 ({len(classified_articles)}/{target_count})")
+        log(f"可能的原因:")
+        log(f"1. API服务不稳定或超时")
+        log(f"2. 备用文章数量不足")
+        log(f"3. 文章内容不适合分类")
+
+        if failed_articles:
+            log(f"\n将 {len(failed_articles)} 篇分类失败的文章标记为'未分类'...")
+            for article in failed_articles:
+                if len(classified_articles) >= target_count:
+                    break
+                article_with_category = article.copy()
+                article_with_category.update({
+                    "category": "未分类",
+                    "confidence": 0.0,
+                    "category_reason": "分类失败",
+                })
+                classified_articles.append(article_with_category)
 
     return classified_articles
 

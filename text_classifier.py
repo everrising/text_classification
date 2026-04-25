@@ -33,13 +33,30 @@ CLASSIFICATION_PROMPT = """你是一位专业的新闻内容分类专家。请�
 class TextClassifier:
     """文本分类器类"""
 
-    def __init__(self, categories: List[str] = None):
+    DEFAULT_MAX_RETRIES = 3
+    DEFAULT_RETRY_DELAY = 2.0
+    DEFAULT_TIMEOUT = 90
+
+    def __init__(self, categories: List[str] = None, max_retries: int = None, retry_delay: float = None, timeout: int = None):
+        """
+        初始化文本分类器
+
+        Args:
+            categories: 分类列表
+            max_retries: API调用最大重试次数
+            retry_delay: 重试间隔时间（秒）
+            timeout: API调用超时时间（秒）
+        """
         self.config = get_model_config()
         self.categories = categories or DEFAULT_CATEGORIES
         self.api_key = self.config.get("api_key", "")
         self.model_name = self.config.get("model_name", "")
         self.base_url = self.config.get("base_url", "")
         self.provider = self.config.get("provider", "deepseek")
+
+        self.max_retries = max_retries if max_retries is not None else self.DEFAULT_MAX_RETRIES
+        self.retry_delay = retry_delay if retry_delay is not None else self.DEFAULT_RETRY_DELAY
+        self.timeout = timeout if timeout is not None else self.DEFAULT_TIMEOUT
 
         if not self.api_key:
             raise ValueError("API Key 未配置，请在 .env 文件中设置 API_KEY")
@@ -71,7 +88,7 @@ class TextClassifier:
         )
 
     def _call_api(self, prompt: str) -> Optional[str]:
-        """调用API"""
+        """调用API，包含重试机制"""
         headers = {
             "Content-Type": "application/json",
             "Authorization": f"Bearer {self.api_key}",
@@ -95,20 +112,36 @@ class TextClassifier:
 
         url = f"{self.base_url.rstrip('/')}/chat/completions"
 
-        try:
-            response = requests.post(
-                url,
-                headers=headers,
-                json=payload,
-                timeout=60
-            )
-            response.raise_for_status()
-            return response.text
-        except requests.exceptions.RequestException as e:
-            print(f"API调用失败: {e}")
-            if hasattr(e, 'response') and e.response:
-                print(f"响应内容: {e.response.text[:500]}")
-            return None
+        last_exception = None
+        for attempt in range(self.max_retries):
+            try:
+                print(f"  [API调用] 尝试 {attempt + 1}/{self.max_retries}...")
+                response = requests.post(
+                    url,
+                    headers=headers,
+                    json=payload,
+                    timeout=self.timeout
+                )
+                response.raise_for_status()
+                return response.text
+            except requests.exceptions.Timeout as e:
+                last_exception = e
+                print(f"  [API超时] 第 {attempt + 1} 次调用超时: {e}")
+                if attempt < self.max_retries - 1:
+                    print(f"  [等待重试] {self.retry_delay} 秒后重试...")
+                    time.sleep(self.retry_delay)
+            except requests.exceptions.RequestException as e:
+                last_exception = e
+                print(f"  [API失败] 第 {attempt + 1} 次调用失败: {e}")
+                if hasattr(e, 'response') and e.response:
+                    print(f"  [响应内容] {e.response.text[:500]}")
+                if attempt < self.max_retries - 1:
+                    print(f"  [等待重试] {self.retry_delay} 秒后重试...")
+                    time.sleep(self.retry_delay)
+
+        print(f"  [API最终失败] 所有 {self.max_retries} 次尝试均失败")
+        print(f"  [错误信息] {last_exception}")
+        return None
 
     def _parse_response(self, response_text: str) -> Optional[dict]:
         """解析API响应"""
