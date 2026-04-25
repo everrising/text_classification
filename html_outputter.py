@@ -6,7 +6,7 @@ from urllib.parse import quote
 class HTMLOutputter:
     """HTML输出器"""
 
-    HTML_TEMPLATE = """<!DOCTYPE html>
+    HTML_TEMPLATE = '''<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
@@ -578,47 +578,6 @@ class HTMLOutputter:
             opacity: 0.8;
         }
 
-        .summary-section {
-            margin-bottom: 40px;
-            background: linear-gradient(135deg, #fff5f5 0%, #fff0f6 100%);
-            border-radius: 12px;
-            padding: 25px;
-            border-left: 4px solid #e91e63;
-        }
-
-        .summary-header {
-            display: flex;
-            align-items: center;
-            margin-bottom: 15px;
-        }
-
-        .summary-badge {
-            background: linear-gradient(135deg, #e91e63 0%, #9c27b0 100%);
-            color: #fff;
-            padding: 8px 16px;
-            border-radius: 20px;
-            font-size: 1.1rem;
-            font-weight: 600;
-            margin-right: 15px;
-        }
-
-        .summary-content {
-            font-size: 0.95rem;
-            line-height: 1.8;
-            color: #333;
-            white-space: pre-wrap;
-            background: rgba(255, 255, 255, 0.6);
-            padding: 20px;
-            border-radius: 8px;
-        }
-
-        .summary-empty {
-            color: #999;
-            font-style: italic;
-            text-align: center;
-            padding: 20px;
-        }
-
         .footer {
             background: #f8f9fa;
             padding: 20px;
@@ -783,7 +742,7 @@ class HTMLOutputter:
                 return null;
             }
             var path = window.location.pathname;
-            if (path.includes('/report/')) {
+            if (path && path.includes('/report/')) {
                 return '..';
             }
             return '';
@@ -800,13 +759,13 @@ class HTMLOutputter:
 
             modalSubtitle.textContent = articleTitle;
 
-            modalBody.innerHTML = '''
+            modalBody.innerHTML = `
                 <div class="modal-loading" id="modalLoading">
                     <div class="spinner"></div>
                     <div class="modal-loading-text">正在进行深度探索分析...</div>
                     <div class="modal-loading-subtitle">请稍候，AI正在分析相关新闻并生成发展脉络</div>
                 </div>
-            ''';
+            `;
 
             modal.classList.add('visible');
             document.body.style.overflow = 'hidden';
@@ -825,7 +784,7 @@ class HTMLOutputter:
                 return;
             }
 
-            var apiUrl = apiBase + '/api/deep-explore';
+            var apiUrl = (apiBase ? apiBase + '/' : '') + 'api/deep-explore';
 
             fetch(apiUrl, {
                 method: 'POST',
@@ -866,14 +825,14 @@ class HTMLOutputter:
             var html = '';
 
             if (relatedArticles.length > 0) {
-                html += '''
+                html += `
                     <div class="modal-section">
                         <div class="modal-section-header">
                             <span class="modal-section-title">📰 近五天相关新闻</span>
-                            <span class="modal-section-count">''' + relatedArticles.length + ''' 篇</span>
+                            <span class="modal-section-count">` + relatedArticles.length + ` 篇</span>
                         </div>
                         <div class="timeline-items">
-                ''';
+                `;
 
                 var sortedArticles = relatedArticles.slice().sort(function(a, b) {
                     var dateA = a.publish_time || '';
@@ -888,13 +847,13 @@ class HTMLOutputter:
                     var publishTime = article.publish_time || '未知时间';
                     var preview = article.preview || '';
 
-                    html += '''
+                    html += `
                         <div class="timeline-item">
-                            <div class="timeline-date">''' + escapeHtml(publishTime) + '''</div>
+                            <div class="timeline-date">` + escapeHtml(publishTime) + `</div>
                             <div class="timeline-title-item">
-                                <a href="''' + escapeHtml(url) + '''" target="_blank">''' + escapeHtml(title) + '''</a>
+                                <a href="` + escapeHtml(url) + `" target="_blank">` + escapeHtml(title) + `</a>
                             </div>
-                    ''';
+                    `;
 
                     if (preview) {
                         html += '<div class="timeline-preview">' + escapeHtml(preview) + '</div>';
@@ -903,12 +862,12 @@ class HTMLOutputter:
                     html += '</div>';
                 }
 
-                html += '''
+                html += `
                         </div>
                     </div>
-                ''';
+                `;
             } else {
-                html += '''
+                html += `
                     <div class="modal-section">
                         <div class="modal-section-header">
                             <span class="modal-section-title">📰 近五天相关新闻</span>
@@ -921,23 +880,23 @@ class HTMLOutputter:
                             </div>
                         </div>
                     </div>
-                ''';
+                `;
             }
 
             if (summary) {
-                html += '''
+                html += `
                     <div class="modal-section">
                         <div class="modal-section-header">
                             <span class="modal-section-title">🤖 AI发展脉络分析</span>
                         </div>
                         <div class="summary-container">
                             <div class="summary-label">📋 分析结果</div>
-                            <div class="summary-content">''' + escapeHtml(summary) + '''</div>
+                            <div class="summary-content">` + escapeHtml(summary) + `</div>
                         </div>
                     </div>
-                ''';
+                `;
             } else {
-                html += '''
+                html += `
                     <div class="modal-section">
                         <div class="modal-section-header">
                             <span class="modal-section-title">🤖 AI发展脉络分析</span>
@@ -950,7 +909,7 @@ class HTMLOutputter:
                             </div>
                         </div>
                     </div>
-                ''';
+                `;
             }
 
             modalBody.innerHTML = html;
@@ -959,13 +918,13 @@ class HTMLOutputter:
         function showDeepExploreError(title, message) {
             var modalBody = document.getElementById('modalBody');
 
-            modalBody.innerHTML = '''
+            modalBody.innerHTML = `
                 <div class="error-state">
                     <div class="error-icon">⚠️</div>
-                    <div class="error-text">''' + escapeHtml(title) + '''</div>
-                    <div class="error-details">''' + escapeHtml(message) + '''</div>
+                    <div class="error-text">` + escapeHtml(title) + `</div>
+                    <div class="error-details">` + escapeHtml(message) + `</div>
                 </div>
-            ''';
+            `;
         }
 
         function closeDeepExploreModal() {
@@ -1033,11 +992,11 @@ class HTMLOutputter:
     </script>
 </body>
 </html>
-"""
+'''
 
     CATEGORY_NAV_LINK_TEMPLATE = '<a href="#{{category_id}}" class="nav-link">{{category_name}}</a>'
 
-    CATEGORY_SECTION_TEMPLATE = """
+    CATEGORY_SECTION_TEMPLATE = '''
         <div class="category-section" id="{{category_id}}">
             <div class="category-header">
                 <span class="category-badge">{{category_name}}</span>
@@ -1047,9 +1006,9 @@ class HTMLOutputter:
                 {{article_cards}}
             </div>
         </div>
-    """
+    '''
 
-    ARTICLE_CARD_TEMPLATE = """
+    ARTICLE_CARD_TEMPLATE = '''
         <div class="article-card">
             <div class="article-title">
                 <a href="{{url}}" target="_blank" title="点击打开原文">
@@ -1069,11 +1028,11 @@ class HTMLOutputter:
                 </button>
             </div>
         </div>
-    """
+    '''
 
     SUMMARY_NAV_LINK = '<a href="#summary" class="nav-link" style="background: linear-gradient(135deg, #e91e63, #9c27b0); color: #fff; border-color: #e91e63;">📋 新闻简报</a>'
 
-    SUMMARY_SECTION_TEMPLATE = """
+    SUMMARY_SECTION_TEMPLATE = '''
         <div class="summary-section" id="summary">
             <div class="summary-header">
                 <span class="summary-badge">📋 新闻简报</span>
@@ -1082,9 +1041,9 @@ class HTMLOutputter:
                 {{summary_content}}
             </div>
         </div>
-    """
+    '''
 
-    SUMMARY_EMPTY_TEMPLATE = """
+    SUMMARY_EMPTY_TEMPLATE = '''
         <div class="summary-section" id="summary">
             <div class="summary-header">
                 <span class="summary-badge">📋 新闻简报</span>
@@ -1093,7 +1052,7 @@ class HTMLOutputter:
                 暂无新闻简报（API调用失败或未配置API密钥）
             </div>
         </div>
-    """
+    '''
 
     @staticmethod
     def _generate_category_id(category_name):
