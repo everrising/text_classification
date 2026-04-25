@@ -11,7 +11,7 @@ class HTMLOutputter:
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>新华网今日文章分类汇总</title>
+    <title>{{website_name}}今日文章分类汇总</title>
     <style>
         * {
             margin: 0;
@@ -236,6 +236,47 @@ class HTMLOutputter:
             overflow: hidden;
         }
 
+        .summary-section {
+            margin-bottom: 40px;
+            background: linear-gradient(135deg, #fff5f5 0%, #fff0f6 100%);
+            border-radius: 12px;
+            padding: 25px;
+            border-left: 4px solid #e91e63;
+        }
+
+        .summary-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .summary-badge {
+            background: linear-gradient(135deg, #e91e63 0%, #9c27b0 100%);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-right: 15px;
+        }
+
+        .summary-content {
+            font-size: 0.95rem;
+            line-height: 1.8;
+            color: #333;
+            white-space: pre-wrap;
+            background: rgba(255, 255, 255, 0.6);
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .summary-empty {
+            color: #999;
+            font-style: italic;
+            text-align: center;
+            padding: 20px;
+        }
+
         .footer {
             background: #f8f9fa;
             padding: 20px;
@@ -301,8 +342,8 @@ class HTMLOutputter:
 <body>
     <div class="container">
         <div class="header">
-            <h1>📰 新华网今日文章分类汇总</h1>
-            <div class="subtitle">自动抓取与智能分类</div>
+            <h1>📰 {{website_name}}今日文章分类汇总</h1>
+            <div class="subtitle">{{website_description}}</div>
             <div class="stats">
                 <span>📅 统计时间: {{generate_time}}</span>
                 <span style="margin-left: 20px;">📄 共 {{total_count}} 篇文章</span>
@@ -318,12 +359,13 @@ class HTMLOutputter:
         </div>
 
         <div class="content">
+            {{summary_section}}
             {{category_sections}}
         </div>
 
         <div class="footer">
-            <p>🤖 由新华网爬虫与智能分类系统自动生成</p>
-            <p style="margin-top: 5px;">数据来源: 新华网 (www.xinhuanet.com, www.news.cn)</p>
+            <p>🤖 由互联网内容爬虫与智能分类系统自动生成</p>
+            <p style="margin-top: 5px;">数据来源: {{website_name}} ({{website_url}})</p>
         </div>
     </div>
 
@@ -390,6 +432,30 @@ class HTMLOutputter:
         </div>
     """
 
+    SUMMARY_NAV_LINK = '<a href="#summary" class="nav-link" style="background: linear-gradient(135deg, #e91e63, #9c27b0); color: #fff; border-color: #e91e63;">📋 新闻简报</a>'
+
+    SUMMARY_SECTION_TEMPLATE = """
+        <div class="summary-section" id="summary">
+            <div class="summary-header">
+                <span class="summary-badge">📋 新闻简报</span>
+            </div>
+            <div class="summary-content">
+                {{summary_content}}
+            </div>
+        </div>
+    """
+
+    SUMMARY_EMPTY_TEMPLATE = """
+        <div class="summary-section" id="summary">
+            <div class="summary-header">
+                <span class="summary-badge">📋 新闻简报</span>
+            </div>
+            <div class="summary-empty">
+                暂无新闻简报（API调用失败或未配置API密钥）
+            </div>
+        </div>
+    """
+
     @staticmethod
     def _generate_category_id(category_name):
         """生成分类的ID（用于锚点）"""
@@ -427,13 +493,17 @@ class HTMLOutputter:
         return result
 
     @classmethod
-    def generate_html(cls, articles, output_path=None):
+    def generate_html(cls, articles, output_path=None, website_name="未知网站", website_url="", website_description="自动抓取与智能分类", news_summary=None):
         """
         生成HTML文件
 
         Args:
             articles: 文章列表
             output_path: 输出文件路径，如果为None则返回HTML字符串
+            website_name: 网站名称
+            website_url: 网站URL
+            website_description: 网站描述
+            news_summary: 新闻简报文本
 
         Returns:
             如果output_path为None，返回HTML字符串；否则返回文件路径
@@ -450,7 +520,7 @@ class HTMLOutputter:
 
         sorted_categories = sorted(articles_by_category.keys())
 
-        category_nav_links = []
+        category_nav_links = [cls.SUMMARY_NAV_LINK]
         for idx, category in enumerate(sorted_categories):
             category_id = f"category-{idx}"
             category_nav_links.append(
@@ -461,6 +531,14 @@ class HTMLOutputter:
                 )
             )
         category_nav_links_html = "\n".join(category_nav_links)
+
+        if news_summary:
+            summary_section = cls._render_template(
+                cls.SUMMARY_SECTION_TEMPLATE,
+                summary_content=cls._escape_html(news_summary).replace("\n", "<br>")
+            )
+        else:
+            summary_section = cls.SUMMARY_EMPTY_TEMPLATE
 
         category_sections = []
         for idx, category in enumerate(sorted_categories):
@@ -512,10 +590,14 @@ class HTMLOutputter:
 
         html = cls._render_template(
             cls.HTML_TEMPLATE,
+            website_name=cls._escape_html(website_name),
+            website_url=cls._escape_html(website_url),
+            website_description=cls._escape_html(website_description),
             generate_time=generate_time,
             total_count=total_count,
             category_count=category_count,
             category_nav_links=category_nav_links_html,
+            summary_section=summary_section,
             category_sections=category_sections_html
         )
 

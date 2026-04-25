@@ -29,6 +29,21 @@ CLASSIFICATION_PROMPT = """你是一位专业的新闻内容分类专家。请�
 4. 输出必须是有效的JSON格式，不要包含markdown代码块标记
 """
 
+SUMMARY_PROMPT = """你是一位专业的新闻编辑。请根据以下多篇新闻文章的内容，生成一份简洁的新闻简报。
+
+新闻文章列表：
+{articles_content}
+
+请生成一份新闻简报，要求：
+1. 汇总所有文章的主要内容，提炼关键信息
+2. 按重要性或主题进行组织
+3. 语言简洁明了，适合快速阅读
+4. 字数控制在300-500字左右
+5. 不要重复相同的信息
+
+请直接输出新闻简报内容，不需要JSON格式。
+"""
+
 
 class TextClassifier:
     """文本分类器类"""
@@ -223,3 +238,93 @@ class TextClassifier:
                 time.sleep(delay)
 
         return results
+
+    def summarize(self, articles: List[dict]) -> Optional[str]:
+        """
+        对多篇文章进行摘要，生成新闻简报
+
+        Args:
+            articles: 文章列表
+
+        Returns:
+            新闻简报文本，如果失败返回None
+        """
+        if not articles:
+            return None
+
+        articles_content = []
+        for i, article in enumerate(articles, 1):
+            title = article.get("title", "无标题")
+            content = article.get("cleaned_content", article.get("content", ""))
+            category = article.get("category", "未分类")
+            articles_content.append(f"【第{i}篇 - {category}】\n标题: {title}\n内容: {content[:500]}\n")
+
+        prompt = SUMMARY_PROMPT.format(articles_content="\n".join(articles_content))
+
+        try:
+            print("\n[生成新闻简报] 正在调用API...")
+            response = self._call_api_for_summary(prompt)
+            if response:
+                return response.strip()
+        except Exception as e:
+            print(f"生成摘要失败: {e}")
+
+        return None
+
+    def _call_api_for_summary(self, prompt: str) -> Optional[str]:
+        """调用API生成摘要"""
+        headers = {
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {self.api_key}",
+        }
+
+        payload = {
+            "model": self.model_name,
+            "messages": [
+                {
+                    "role": "system",
+                    "content": "你是一位专业的新闻编辑，擅长将多篇新闻汇总成简洁的新闻简报。"
+                },
+                {
+                    "role": "user",
+                    "content": prompt
+                }
+            ],
+            "temperature": 0.3,
+            "max_tokens": 800,
+        }
+
+        url = f"{self.base_url.rstrip('/')}/chat/completions"
+
+        last_exception = None
+        for attempt in range(self.max_retries):
+            try:
+                print(f"  [API调用] 摘要生成 尝试 {attempt + 1}/{self.max_retries}...")
+                response = requests.post(
+                    url,
+                    headers=headers,
+                    json=payload,
+                    timeout=self.timeout
+                )
+                response.raise_for_status()
+                response_data = response.json()
+                if "choices" in response_data and len(response_data["choices"]) > 0:
+                    return response_data["choices"][0]["message"]["content"]
+            except requests.exceptions.Timeout as e:
+                last_exception = e
+                print(f"  [API超时] 第 {attempt + 1} 次调用超时: {e}")
+                if attempt < self.max_retries - 1:
+                    print(f"  [等待重试] {self.retry_delay} 秒后重试...")
+                    time.sleep(self.retry_delay)
+            except requests.exceptions.RequestException as e:
+                last_exception = e
+                print(f"  [API失败] 第 {attempt + 1} 次调用失败: {e}")
+                if hasattr(e, 'response') and e.response:
+                    print(f"  [响应内容] {e.response.text[:500]}")
+                if attempt < self.max_retries - 1:
+                    print(f"  [等待重试] {self.retry_delay} 秒后重试...")
+                    time.sleep(self.retry_delay)
+
+        print(f"  [API最终失败] 所有 {self.max_retries} 次尝试均失败")
+        print(f"  [错误信息] {last_exception}")
+        return None

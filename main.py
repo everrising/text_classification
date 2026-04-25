@@ -1,7 +1,8 @@
 import os
 import sys
+import time
 from datetime import datetime
-from typing import List, Dict, Optional
+from typing import List, Dict, Optional, Callable
 
 from config import DEFAULT_CATEGORIES
 from crawler import XinhuaCrawler
@@ -58,11 +59,11 @@ class OutputFormatter:
         return "\n".join(lines)
 
     @staticmethod
-    def format_summary(articles):
+    def format_summary(articles, website_name="未知网站"):
         """格式化汇总输出"""
         lines = []
         lines.append(f"\n{'#'*60}")
-        lines.append(f"# 新华网今日文章分类汇总")
+        lines.append(f"# {website_name}今日文章分类汇总")
         lines.append(f"# 统计时间: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
         lines.append(f"# 共处理 {len(articles)} 篇文章")
         lines.append(f"{'#'*60}")
@@ -180,7 +181,18 @@ def run_crawler_for_website(website_info: Dict, gui: CrawlerGUI = None) -> List[
         log_func=log_message
     )
 
-    log_message(f"\n[步骤 5/5] 输出结果...")
+    log_message(f"\n[步骤 5/6] 生成新闻简报...")
+    news_summary = classifier.summarize(classified_articles)
+    
+    if news_summary:
+        log_message("\n" + "="*60)
+        log_message("  📋 新闻简报")
+        log_message("="*60)
+        log_message(news_summary)
+    else:
+        log_message("  新闻简报生成失败（API调用失败或未配置API密钥）")
+
+    log_message(f"\n[步骤 6/6] 输出结果...")
 
     log_message("\n" + "="*60)
     log_message("  详细文章信息")
@@ -192,14 +204,22 @@ def run_crawler_for_website(website_info: Dict, gui: CrawlerGUI = None) -> List[
     log_message("\n" + "="*60)
     log_message("  分类汇总")
     log_message("="*60)
-    log_message(OutputFormatter.format_summary(classified_articles))
+    log_message(OutputFormatter.format_summary(classified_articles, website_name))
 
     log_message("\n" + "="*60)
     log_message("  生成可视化HTML报告...")
     log_message("="*60)
 
     html_output_path = os.path.join(os.path.dirname(__file__), "news_report.html")
-    HTMLOutputter.generate_html(classified_articles, html_output_path)
+    website_description = website_info.get("description", "自动抓取与智能分类")
+    HTMLOutputter.generate_html(
+        classified_articles, 
+        html_output_path,
+        website_name=website_name,
+        website_url=website_url,
+        website_description=website_description,
+        news_summary=news_summary
+    )
     log_message(f"HTML报告已生成: {html_output_path}")
 
     log_message("\n正在浏览器中打开报告...")
