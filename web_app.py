@@ -13,6 +13,7 @@ from html_outputter import HTMLOutputter
 from text_classifier import TextClassifier
 from website_analyzer import WebsiteAnalyzer
 from universal_crawler import UniversalCrawler
+from deep_explorer import DeepExplorer
 
 app = Flask(__name__)
 
@@ -322,6 +323,76 @@ def clear_status():
 def serve_report(filename):
     """提供报告文件"""
     return send_from_directory(os.path.dirname(__file__), filename)
+
+@app.route('/api/deep-explore', methods=['POST'])
+def deep_explore():
+    """深度探索API - 搜索相关新闻并生成发展脉络分析"""
+    try:
+        data = request.get_json()
+        article_url = data.get('article_url', '')
+        article_title = data.get('article_title', '')
+        
+        if not article_title:
+            return jsonify({
+                'success': False,
+                'message': '缺少文章标题'
+            })
+        
+        print("\n" + "="*60)
+        print("  深度探索请求")
+        print("="*60)
+        print(f"文章标题: {article_title}")
+        print(f"文章URL: {article_url}")
+        print("="*60 + "\n")
+        
+        try:
+            explorer = DeepExplorer()
+        except ValueError as e:
+            return jsonify({
+                'success': False,
+                'message': f'API配置错误: {e}'
+            })
+        
+        related_articles = explorer.search_related_articles(
+            article_url=article_url,
+            article_title=article_title,
+            max_articles=5,
+            days_back=5
+        )
+        
+        articles_for_response = []
+        for article in related_articles:
+            articles_for_response.append({
+                'url': article.get('url', ''),
+                'title': article.get('title', ''),
+                'preview': article.get('preview', ''),
+                'publish_time': article.get('publish_time', ''),
+                'relevance': article.get('relevance', 0)
+            })
+        
+        summary = explorer.generate_development_summary(
+            related_articles=related_articles,
+            original_title=article_title
+        )
+        
+        print("\n[深度探索] 完成!")
+        print(f"  找到相关文章: {len(related_articles)} 篇")
+        print(f"  生成发展脉络分析: {'是' if summary else '否'}")
+        
+        return jsonify({
+            'success': True,
+            'related_articles': articles_for_response,
+            'summary': summary
+        })
+        
+    except Exception as e:
+        import traceback
+        print(f"深度探索出错: {e}")
+        print(traceback.format_exc())
+        return jsonify({
+            'success': False,
+            'message': f'深度探索失败: {str(e)}'
+        })
 
 if __name__ == '__main__':
     import socket
