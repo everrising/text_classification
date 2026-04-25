@@ -1,0 +1,536 @@
+import os
+from datetime import datetime
+from urllib.parse import quote
+
+
+class HTMLOutputter:
+    """HTML输出器"""
+
+    HTML_TEMPLATE = """<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新华网今日文章分类汇总</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .header .subtitle {
+            font-size: 0.95rem;
+            opacity: 0.8;
+        }
+
+        .header .stats {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .nav-section {
+            background: #f8f9fa;
+            padding: 20px 30px;
+            border-bottom: 1px solid #e9ecef;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 12px;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .nav-link {
+            padding: 8px 16px;
+            background: #fff;
+            border: 1px solid #dee2e6;
+            border-radius: 20px;
+            color: #495057;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .nav-link:hover {
+            background: #667eea;
+            color: #fff;
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .category-section {
+            margin-bottom: 40px;
+        }
+
+        .category-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .category-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-right: 15px;
+        }
+
+        .category-count {
+            background: #e9ecef;
+            color: #495057;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+        }
+
+        .articles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .article-card {
+            background: #fff;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .article-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .article-card:hover {
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            transform: translateY(-3px);
+            border-color: #667eea;
+        }
+
+        .article-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .article-title a {
+            color: #1a1a2e;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .article-title a:hover {
+            color: #667eea;
+        }
+
+        .article-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 0.8rem;
+            color: #6c757d;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .meta-badge {
+            background: #f8f9fa;
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+
+        .confidence-high {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .confidence-medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .confidence-low {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .article-preview {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px dashed #e9ecef;
+            font-size: 0.85rem;
+            color: #6c757d;
+            line-height: 1.6;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #6c757d;
+            font-size: 0.85rem;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .back-to-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .back-to-top:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .articles-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-links {
+                gap: 8px;
+            }
+
+            .nav-link {
+                padding: 6px 12px;
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📰 新华网今日文章分类汇总</h1>
+            <div class="subtitle">自动抓取与智能分类</div>
+            <div class="stats">
+                <span>📅 统计时间: {{generate_time}}</span>
+                <span style="margin-left: 20px;">📄 共 {{total_count}} 篇文章</span>
+                <span style="margin-left: 20px;">🏷️ {{category_count}} 个分类</span>
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-title">📑 分类导航（点击快速跳转）</div>
+            <div class="nav-links">
+                {{category_nav_links}}
+            </div>
+        </div>
+
+        <div class="content">
+            {{category_sections}}
+        </div>
+
+        <div class="footer">
+            <p>🤖 由新华网爬虫与智能分类系统自动生成</p>
+            <p style="margin-top: 5px;">数据来源: 新华网 (www.xinhuanet.com, www.news.cn)</p>
+        </div>
+    </div>
+
+    <button class="back-to-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+        ↑
+    </button>
+
+    <script>
+        const backToTopBtn = document.querySelector('.back-to-top');
+        
+        window.addEventListener('scroll', function() {
+            if (window.scrollY > 300) {
+                backToTopBtn.classList.add('visible');
+            } else {
+                backToTopBtn.classList.remove('visible');
+            }
+        });
+
+        document.querySelectorAll('a[href^="#"]').forEach(function(anchor) {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                var target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+"""
+
+    CATEGORY_NAV_LINK_TEMPLATE = '<a href="#{{category_id}}" class="nav-link">{{category_name}}</a>'
+
+    CATEGORY_SECTION_TEMPLATE = """
+        <div class="category-section" id="{{category_id}}">
+            <div class="category-header">
+                <span class="category-badge">{{category_name}}</span>
+                <span class="category-count">{{article_count}} 篇文章</span>
+            </div>
+            <div class="articles-grid">
+                {{article_cards}}
+            </div>
+        </div>
+    """
+
+    ARTICLE_CARD_TEMPLATE = """
+        <div class="article-card">
+            <div class="article-title">
+                <a href="{{url}}" target="_blank" title="点击打开原文">
+                    {{title}}
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 {{publish_time}}</span>
+                <span class="meta-badge confidence-{{confidence_level}}">
+                    🎯 置信度: {{confidence}}
+                </span>
+            </div>
+            {{preview_content}}
+        </div>
+    """
+
+    @staticmethod
+    def _generate_category_id(category_name):
+        """生成分类的ID（用于锚点）"""
+        return "category-" + quote(category_name, safe="")
+
+    @staticmethod
+    def _get_confidence_level(confidence):
+        """根据置信度返回级别"""
+        if confidence >= 0.8:
+            return "high"
+        elif confidence >= 0.5:
+            return "medium"
+        else:
+            return "low"
+
+    @staticmethod
+    def _escape_html(text):
+        """转义HTML特殊字符"""
+        if not text:
+            return ""
+        return (
+            text.replace("&", "&amp;")
+            .replace("<", "&lt;")
+            .replace(">", "&gt;")
+            .replace('"', "&quot;")
+            .replace("'", "&#039;")
+        )
+
+    @staticmethod
+    def _render_template(template, **kwargs):
+        """使用 {{variable}} 语法渲染模板"""
+        result = template
+        for key, value in kwargs.items():
+            result = result.replace("{{" + key + "}}", str(value))
+        return result
+
+    @classmethod
+    def generate_html(cls, articles, output_path=None):
+        """
+        生成HTML文件
+
+        Args:
+            articles: 文章列表
+            output_path: 输出文件路径，如果为None则返回HTML字符串
+
+        Returns:
+            如果output_path为None，返回HTML字符串；否则返回文件路径
+        """
+        if not articles:
+            articles = []
+
+        articles_by_category = {}
+        for article in articles:
+            category = article.get("category", "未分类")
+            if category not in articles_by_category:
+                articles_by_category[category] = []
+            articles_by_category[category].append(article)
+
+        sorted_categories = sorted(articles_by_category.keys())
+
+        category_nav_links = []
+        for category in sorted_categories:
+            category_id = cls._generate_category_id(category)
+            category_nav_links.append(
+                cls._render_template(
+                    cls.CATEGORY_NAV_LINK_TEMPLATE,
+                    category_id=category_id,
+                    category_name=cls._escape_html(category)
+                )
+            )
+        category_nav_links_html = "\n".join(category_nav_links)
+
+        category_sections = []
+        for category in sorted_categories:
+            category_id = cls._generate_category_id(category)
+            category_articles = articles_by_category[category]
+
+            article_cards = []
+            for article in category_articles:
+                title = cls._escape_html(article.get("title", "无标题"))
+                url = cls._escape_html(article.get("url", "#"))
+                publish_time = article.get("publish_time", "未知")
+                confidence = article.get("confidence", 0.0)
+                confidence_percent = f"{confidence:.1%}"
+                confidence_level = cls._get_confidence_level(confidence)
+
+                preview_html = ""
+                cleaned_content = article.get("cleaned_content", "")
+                if cleaned_content:
+                    preview = cleaned_content[:150]
+                    if len(cleaned_content) > 150:
+                        preview += "..."
+                    preview_html = f'<div class="article-preview">{cls._escape_html(preview)}</div>'
+
+                article_card = cls._render_template(
+                    cls.ARTICLE_CARD_TEMPLATE,
+                    title=title,
+                    url=url,
+                    publish_time=publish_time,
+                    confidence=confidence_percent,
+                    confidence_level=confidence_level,
+                    preview_content=preview_html
+                )
+                article_cards.append(article_card)
+
+            category_section = cls._render_template(
+                cls.CATEGORY_SECTION_TEMPLATE,
+                category_id=category_id,
+                category_name=cls._escape_html(category),
+                article_count=len(category_articles),
+                article_cards="\n".join(article_cards)
+            )
+            category_sections.append(category_section)
+
+        category_sections_html = "\n".join(category_sections)
+
+        generate_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        total_count = len(articles)
+        category_count = len(sorted_categories)
+
+        html = cls._render_template(
+            cls.HTML_TEMPLATE,
+            generate_time=generate_time,
+            total_count=total_count,
+            category_count=category_count,
+            category_nav_links=category_nav_links_html,
+            category_sections=category_sections_html
+        )
+
+        if output_path:
+            with open(output_path, "w", encoding="utf-8") as f:
+                f.write(html)
+            return output_path
+        else:
+            return html
+
+    @classmethod
+    def open_in_browser(cls, file_path):
+        """在浏览器中打开HTML文件"""
+        import webbrowser
+        absolute_path = os.path.abspath(file_path)
+        file_url = "file://" + absolute_path.replace("\\", "/")
+        webbrowser.open(file_url)
+        return file_url

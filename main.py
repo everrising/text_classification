@@ -1,9 +1,11 @@
+import os
 import sys
 from datetime import datetime
 
 from config import DEFAULT_CATEGORIES
 from crawler import XinhuaCrawler
 from data_cleaner import DataCleaner
+from html_outputter import HTMLOutputter
 from text_classifier import TextClassifier
 
 
@@ -144,6 +146,18 @@ def main():
     print("  分类汇总")
     print("="*60)
     print(OutputFormatter.format_summary(classified_articles))
+
+    print("\n" + "="*60)
+    print("  生成可视化HTML报告...")
+    print("="*60)
+
+    html_output_path = os.path.join(os.path.dirname(__file__), "news_report.html")
+    HTMLOutputter.generate_html(classified_articles, html_output_path)
+    print(f"HTML报告已生成: {html_output_path}")
+
+    print("\n正在浏览器中打开报告...")
+    file_url = HTMLOutputter.open_in_browser(html_output_path)
+    print(f"报告地址: {file_url}")
 
     print("\n" + "="*60)
     print("  执行完成!")
