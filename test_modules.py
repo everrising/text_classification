@@ -160,8 +160,8 @@ def test_crawler_basic():
         
         test_urls = [
             "https://www.xinhuanet.com/politics/2026-04-25/c_123456789.htm",
-            "https://www.xinhuanet.com/2026-04-25/test-article.html",
-            "https://news.xinhuanet.com/politics/2026-04/25/c_1234567890_12345678.htm",
+            "https://www.news.cn/tech/20260425/63fd408ee9a048e4956d6cd65dc8ca12/c.html",
+            "https://www.news.cn/fortune/20260425/fd25b95fae6e42e39688b07abbcf4ddc/c.html",
         ]
         
         invalid_urls = [
@@ -177,10 +177,12 @@ def test_crawler_basic():
             assert not crawler._is_valid_article_url(url), f"无效URL应被过滤: {url}"
         
         today_str = datetime.now().strftime("%Y-%m-%d")
+        today_short = datetime.now().strftime("%Y%m%d")
         
         test_date = today_str + " 10:00"
         normalized = crawler._normalize_time(test_date)
-        is_today = crawler._is_today_article(normalized)
+        test_url = f"https://www.news.cn/tech/{today_short}/abc123/c.html"
+        is_today = crawler._is_today_article(normalized, test_url)
         assert is_today == True, f"今日日期应被识别"
         
         print("  [OK] 爬虫基础功能测试通过")
