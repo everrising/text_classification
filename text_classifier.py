@@ -1,0 +1,192 @@
+import json
+import time
+from typing import List, Optional
+
+import requests
+
+from config import get_model_config, DEFAULT_CATEGORIES
+
+
+CLASSIFICATION_PROMPT = """你是一位专业的新闻内容分类专家。请根据以下文章内容，将其归类到最合适的一个分类中。
+
+可选分类列表：
+{categories}
+
+文章内容：
+{article_text}
+
+请严格按照以下JSON格式输出，不要添加任何其他内容：
+{{
+    "category": "分类名称",
+    "confidence": 0.95,
+    "reason": "简要说明为什么选择这个分类"
+}}
+
+要求：
+1. 必须从给定的分类列表中选择一个最合适的分类
+2. confidence 是0到1之间的浮数字，表示你对这个分类的确信程度
+3. reason 用1-2句话简要说明分类理由
+4. 输出必须是有效的JSON格式，不要包含markdown代码块标记
+"""
+
+
+class TextClassifier:
+    """文本分类器类"""
+
+    def __init__(self, categories: List[str] = None):
+        self.config = get_model_config()
+        self.categories = categories or DEFAULT_CATEGORIES
+        self.api_key = self.config.get("api_key", "")
+        self.model_name = self.config.get("model_name", "")
+        self.base_url = self.config.get("base_url", "")
+        self.provider = self.config.get("provider", "deepseek")
+
+        if not self.api_key:
+            raise ValueError("API Key 未配置，请在 .env 文件中设置 API_KEY")
+
+    def classify(self, text: str) -> Optional[dict]:
+        """对单篇文本进行分类"""
+        if not text or len(text.strip()) < 10:
+            return None
+
+        prompt = self._build_prompt(text)
+
+        try:
+            response = self._call_api(prompt)
+            if response:
+                result = self._parse_response(response)
+                if result:
+                    return result
+        except Exception as e:
+            print(f"分类失败: {e}")
+
+        return None
+
+    def _build_prompt(self, text: str) -> str:
+        """构建分类提示词"""
+        categories_str = "\n".join([f"- {cat}" for cat in self.categories])
+        return CLASSIFICATION_PROMPT.format(
+            categories=categories_str,
+            article_text=text
+        )
+
+    def _call_api(self, prompt: str) -> Optional[str]:
+        """调用API"""
+        headers = {
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {self.api_key}",
+        }
+
+        payload = {
+            "model": self.model_name,
+            "messages": [
+                {
+                    "role": "system",
+                    "content": "你是一位专业的新闻分类专家，擅长根据文章内容进行准确分类。"
+                },
+                {
+                    "role": "user",
+                    "content": prompt
+                }
+            ],
+            "temperature": 0.1,
+            "max_tokens": 500,
+        }
+
+        url = f"{self.base_url.rstrip('/')}/chat/completions"
+
+        try:
+            response = requests.post(
+                url,
+                headers=headers,
+                json=payload,
+                timeout=60
+            )
+            response.raise_for_status()
+            return response.text
+        except requests.exceptions.RequestException as e:
+            print(f"API调用失败: {e}")
+            if hasattr(e, 'response') and e.response:
+                print(f"响应内容: {e.response.text[:500]}")
+            return None
+
+    def _parse_response(self, response_text: str) -> Optional[dict]:
+        """解析API响应"""
+        try:
+            response_data = json.loads(response_text)
+
+            if "choices" in response_data and len(response_data["choices"]) > 0:
+                content = response_data["choices"][0]["message"]["content"]
+
+                json_str = self._extract_json(content)
+                if json_str:
+                    result = json.loads(json_str)
+
+                    category = result.get("category", "")
+                    if category and category in self.categories:
+                        return {
+                            "category": category,
+                            "confidence": result.get("confidence", 0.0),
+                            "reason": result.get("reason", ""),
+                        }
+                    elif category:
+                        for cat in self.categories:
+                            if cat in category or category in cat:
+                                return {
+                                    "category": cat,
+                                    "confidence": result.get("confidence", 0.0),
+                                    "reason": result.get("reason", ""),
+                                }
+
+        except json.JSONDecodeError as e:
+            print(f"JSON解析失败: {e}")
+        except Exception as e:
+            print(f"响应解析失败: {e}")
+
+        return None
+
+    def _extract_json(self, text: str) -> Optional[str]:
+        """从文本中提取JSON字符串"""
+        text = text.strip()
+
+        json_start = text.find('{')
+        json_end = text.rfind('}')
+
+        if json_start != -1 and json_end != -1 and json_end > json_start:
+            json_str = text[json_start:json_end + 1]
+            return json_str
+
+        return None
+
+    def classify_batch(self, articles: List[dict], delay: float = 1.0) -> List[dict]:
+        """批量分类文章"""
+        results = []
+        total = len(articles)
+
+        for i, article in enumerate(articles, 1):
+            print(f"正在分类第 {i}/{total} 篇文章...")
+
+            text = article.get("combined_text", "")
+            classification = self.classify(text)
+
+            if classification:
+                article_with_category = article.copy()
+                article_with_category.update({
+                    "category": classification.get("category"),
+                    "confidence": classification.get("confidence"),
+                    "category_reason": classification.get("reason"),
+                })
+                results.append(article_with_category)
+            else:
+                article_with_category = article.copy()
+                article_with_category.update({
+                    "category": "未分类",
+                    "confidence": 0.0,
+                    "category_reason": "分类失败",
+                })
+                results.append(article_with_category)
+
+            if i < total:
+                time.sleep(delay)
+
+        return results
