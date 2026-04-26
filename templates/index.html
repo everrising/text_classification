@@ -518,6 +518,179 @@
                 font-size: 0.85rem;
             }
         }
+
+        .security-warning {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeeba 100%);
+            border-left: 4px solid #ffc107;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+
+        .security-warning .warning-title {
+            font-weight: 600;
+            color: #856404;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .security-warning .warning-content {
+            color: #856404;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .config-section {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border: 1px solid #e9ecef;
+        }
+
+        .config-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .config-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #495057;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .config-toggle {
+            background: none;
+            border: none;
+            color: #667eea;
+            cursor: pointer;
+            font-size: 0.9rem;
+            padding: 5px 10px;
+            border-radius: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .config-toggle:hover {
+            background: #f0f4ff;
+        }
+
+        .config-form {
+            display: none;
+        }
+
+        .config-form.show {
+            display: block;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 12px 15px;
+            font-size: 1rem;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            outline: none;
+            font-family: inherit;
+            background: #fff;
+        }
+
+        .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .password-input-wrapper {
+            position: relative;
+        }
+
+        .password-input-wrapper .form-input {
+            padding-right: 50px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #6c757d;
+            font-size: 1rem;
+            padding: 5px;
+        }
+
+        .config-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+
+        .api-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .api-status.configured {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .api-status.not-configured {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .provider-info {
+            background: #e7f5ff;
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: #495057;
+        }
+
+        .provider-info a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .provider-info a:hover {
+            text-decoration: underline;
+        }
     </style>
 </head>
 <body>
@@ -529,6 +702,101 @@
                 <span>🌐 支持任意新闻网站</span>
                 <span style="margin-left: 20px;">🤖 AI智能分类</span>
                 <span style="margin-left: 20px;">📊 生成可视化报告</span>
+            </div>
+        </div>
+
+        <div class="content" style="padding-bottom: 0;">
+            <div class="security-warning">
+                <div class="warning-title">
+                    ⚠️ 重要安全提醒
+                </div>
+                <div class="warning-content">
+                    <strong>API密钥是您的敏感信息，请妥善保管！</strong><br>
+                    1. 不要将API密钥提交到公开的代码仓库（如GitHub）<br>
+                    2. 不要将API密钥分享给他人<br>
+                    3. 定期检查API使用情况，如发现异常请立即更换密钥<br>
+                    4. 建议在各平台控制台设置API使用额度限制
+                </div>
+            </div>
+
+            <div class="config-section">
+                <div class="config-header">
+                    <span class="config-title">
+                        🔧 API配置
+                        <span id="apiStatus" class="api-status not-configured">
+                            <span id="statusIcon">❌</span>
+                            <span id="statusText">未配置</span>
+                        </span>
+                    </span>
+                    <button type="button" class="config-toggle" id="configToggle">
+                        展开配置 ▼
+                    </button>
+                </div>
+                
+                <div class="config-form" id="configForm">
+                    <form id="apiConfigForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label" for="modelProvider">模型提供商</label>
+                                <select id="modelProvider" class="form-select">
+                                    <option value="deepseek">DeepSeek（推荐）</option>
+                                    <option value="zhipu">智谱AI</option>
+                                    <option value="siliconflow">硅基流动</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="apiKey">API密钥</label>
+                                <div class="password-input-wrapper">
+                                    <input 
+                                        type="password" 
+                                        id="apiKey" 
+                                        class="form-input" 
+                                        placeholder="请输入您的API密钥"
+                                        autocomplete="off"
+                                    >
+                                    <button type="button" class="toggle-password" id="togglePassword">👁️</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label" for="modelName">模型名称（可选，使用默认模型可不填）</label>
+                                <input 
+                                    type="text" 
+                                    id="modelName" 
+                                    class="form-input" 
+                                    placeholder="例如：deepseek-chat, glm-4-flash"
+                                    autocomplete="off"
+                                >
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="apiBaseUrl">API基础地址（可选，使用默认地址可不填）</label>
+                                <input 
+                                    type="text" 
+                                    id="apiBaseUrl" 
+                                    class="form-input" 
+                                    placeholder="例如：https://api.deepseek.com/v1"
+                                    autocomplete="off"
+                                >
+                            </div>
+                        </div>
+                        
+                        <div class="provider-info" id="providerInfo">
+                            <strong>DeepSeek（推荐）：</strong>免费额度充足，适合测试使用<br>
+                            <strong>获取地址：</strong><a href="https://platform.deepseek.com/" target="_blank">https://platform.deepseek.com/</a><br>
+                            <strong>默认模型：</strong>deepseek-chat
+                        </div>
+                        
+                        <div class="config-buttons">
+                            <button type="submit" class="btn" id="saveConfigBtn">
+                                💾 保存配置
+                            </button>
+                            <button type="button" class="btn btn-success" id="testConfigBtn">
+                                ✅ 测试配置
+                            </button>
+                        </div>
+                    </form>
+                </div>
             </div>
         </div>
 
@@ -686,8 +954,208 @@
         const navLog = document.getElementById('nav-log');
         const navResult = document.getElementById('nav-result');
 
+        const configToggle = document.getElementById('configToggle');
+        const configForm = document.getElementById('configForm');
+        const apiConfigForm = document.getElementById('apiConfigForm');
+        const modelProvider = document.getElementById('modelProvider');
+        const apiKey = document.getElementById('apiKey');
+        const modelName = document.getElementById('modelName');
+        const apiBaseUrl = document.getElementById('apiBaseUrl');
+        const providerInfo = document.getElementById('providerInfo');
+        const togglePassword = document.getElementById('togglePassword');
+        const saveConfigBtn = document.getElementById('saveConfigBtn');
+        const testConfigBtn = document.getElementById('testConfigBtn');
+        const apiStatus = document.getElementById('apiStatus');
+        const statusIcon = document.getElementById('statusIcon');
+        const statusText = document.getElementById('statusText');
+
+        let providerInfoData = {};
+
         let pollingInterval = null;
         let lastMessageCount = 0;
+
+        document.addEventListener('DOMContentLoaded', async function() {
+            await loadConfig();
+            initConfigEvents();
+        });
+
+        async function loadConfig() {
+            try {
+                const response = await fetch('/api/config');
+                const data = await response.json();
+                
+                if (data.success) {
+                    providerInfoData = data.provider_info;
+                    
+                    if (data.model_provider) {
+                        modelProvider.value = data.model_provider;
+                    }
+                    
+                    if (data.model_name) {
+                        modelName.value = data.model_name;
+                    }
+                    
+                    if (data.api_base_url) {
+                        apiBaseUrl.value = data.api_base_url;
+                    }
+                    
+                    updateProviderInfo(data.model_provider);
+                    updateApiStatus(data.api_key_configured);
+                }
+            } catch (error) {
+                console.error('加载配置失败:', error);
+            }
+        }
+
+        function initConfigEvents() {
+            configToggle.addEventListener('click', function() {
+                if (configForm.classList.contains('show')) {
+                    configForm.classList.remove('show');
+                    configToggle.textContent = '展开配置 ▼';
+                } else {
+                    configForm.classList.add('show');
+                    configToggle.textContent = '收起配置 ▲';
+                }
+            });
+
+            togglePassword.addEventListener('click', function() {
+                if (apiKey.type === 'password') {
+                    apiKey.type = 'text';
+                    togglePassword.textContent = '🙈';
+                } else {
+                    apiKey.type = 'password';
+                    togglePassword.textContent = '👁️';
+                }
+            });
+
+            modelProvider.addEventListener('change', function() {
+                updateProviderInfo(this.value);
+            });
+
+            apiConfigForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                await saveConfig();
+            });
+
+            testConfigBtn.addEventListener('click', async function() {
+                await testConfig();
+            });
+        }
+
+        function updateProviderInfo(provider) {
+            const info = providerInfoData[provider];
+            if (!info) return;
+
+            let html = '';
+            
+            switch(provider) {
+                case 'deepseek':
+                    html = `<strong>DeepSeek（推荐）：</strong>免费额度充足，适合测试使用<br>
+                        <strong>获取地址：</strong><a href="https://platform.deepseek.com/" target="_blank">https://platform.deepseek.com/</a><br>
+                        <strong>默认模型：</strong>${info.default_model}`;
+                    break;
+                case 'zhipu':
+                    html = `<strong>智谱AI：</strong>提供免费额度的API调用<br>
+                        <strong>获取地址：</strong><a href="https://open.bigmodel.cn/" target="_blank">https://open.bigmodel.cn/</a><br>
+                        <strong>默认模型：</strong>${info.default_model}`;
+                    break;
+                case 'siliconflow':
+                    html = `<strong>硅基流动：</strong>提供大量免费模型的API调用<br>
+                        <strong>获取地址：</strong><a href="https://cloud.siliconflow.cn/" target="_blank">https://cloud.siliconflow.cn/</a><br>
+                        <strong>默认模型：</strong>${info.default_model}`;
+                    break;
+            }
+
+            providerInfo.innerHTML = html;
+        }
+
+        function updateApiStatus(configured) {
+            if (configured) {
+                apiStatus.classList.remove('not-configured');
+                apiStatus.classList.add('configured');
+                statusIcon.textContent = '✅';
+                statusText.textContent = '已配置';
+            } else {
+                apiStatus.classList.remove('configured');
+                apiStatus.classList.add('not-configured');
+                statusIcon.textContent = '❌';
+                statusText.textContent = '未配置';
+            }
+        }
+
+        async function saveConfig() {
+            const originalText = saveConfigBtn.innerHTML;
+            saveConfigBtn.innerHTML = '<span class="spinner"></span><span class="btn-text">保存中...</span>';
+            saveConfigBtn.disabled = true;
+
+            try {
+                const response = await fetch('/api/config/save', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        model_provider: modelProvider.value,
+                        api_key: apiKey.value,
+                        model_name: modelName.value,
+                        api_base_url: apiBaseUrl.value
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('配置已保存！');
+                    updateApiStatus(!!apiKey.value);
+                } else {
+                    alert('保存失败: ' + data.message);
+                }
+            } catch (error) {
+                alert('保存失败: ' + error.message);
+            } finally {
+                saveConfigBtn.innerHTML = originalText;
+                saveConfigBtn.disabled = false;
+            }
+        }
+
+        async function testConfig() {
+            if (!apiKey.value.trim()) {
+                alert('请先输入API密钥');
+                return;
+            }
+
+            const originalText = testConfigBtn.innerHTML;
+            testConfigBtn.innerHTML = '<span class="spinner"></span><span class="btn-text">测试中...</span>';
+            testConfigBtn.disabled = true;
+
+            try {
+                const response = await fetch('/api/config/test', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        model_provider: modelProvider.value,
+                        api_key: apiKey.value,
+                        model_name: modelName.value,
+                        api_base_url: apiBaseUrl.value
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('✅ ' + data.message);
+                } else {
+                    alert('❌ ' + data.message);
+                }
+            } catch (error) {
+                alert('测试失败: ' + error.message);
+            } finally {
+                testConfigBtn.innerHTML = originalText;
+                testConfigBtn.disabled = false;
+            }
+        }
 
         document.querySelectorAll('.example-tag').forEach(tag => {
             tag.addEventListener('click', function() {

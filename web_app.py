@@ -7,7 +7,7 @@ from flask import Flask, render_template, request, jsonify, send_from_directory
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from config import DEFAULT_CATEGORIES
+from config import DEFAULT_CATEGORIES, MODEL_CONFIGS
 from data_cleaner import DataCleaner
 from html_outputter import HTMLOutputter
 from text_classifier import TextClassifier
@@ -452,6 +452,177 @@ def deep_explore():
         return jsonify({
             'success': False,
             'message': f'深度探索失败: {str(e)}'
+        })
+
+@app.route('/api/config')
+def get_config():
+    """获取当前API配置"""
+    from config import MODEL_PROVIDER, API_KEY, MODEL_NAME, API_BASE_URL
+    
+    config_info = {
+        'success': True,
+        'model_provider': MODEL_PROVIDER,
+        'api_key_configured': bool(API_KEY and API_KEY.strip()),
+        'model_name': MODEL_NAME,
+        'api_base_url': API_BASE_URL,
+        'available_providers': list(MODEL_CONFIGS.keys()),
+        'provider_info': {
+            provider: {
+                'default_model': config['default_model'],
+                'default_base_url': config['default_base_url']
+            }
+            for provider, config in MODEL_CONFIGS.items()
+        }
+    }
+    
+    return jsonify(config_info)
+
+@app.route('/api/config/save', methods=['POST'])
+def save_config():
+    """保存API配置到.env文件"""
+    try:
+        data = request.get_json()
+        model_provider = data.get('model_provider', '').strip()
+        api_key = data.get('api_key', '').strip()
+        model_name = data.get('model_name', '').strip()
+        api_base_url = data.get('api_base_url', '').strip()
+        
+        if not model_provider:
+            return jsonify({
+                'success': False,
+                'message': '请选择模型提供商'
+            })
+        
+        if model_provider not in MODEL_CONFIGS:
+            return jsonify({
+                'success': False,
+                'message': f'不支持的模型提供商: {model_provider}'
+            })
+        
+        env_path = os.path.join(os.path.dirname(__file__), '.env')
+        
+        env_lines = []
+        if os.path.exists(env_path):
+            with open(env_path, 'r', encoding='utf-8') as f:
+                env_lines = f.readlines()
+        
+        updates = {
+            'MODEL_PROVIDER': model_provider,
+        }
+        
+        if api_key:
+            updates['API_KEY'] = api_key
+        
+        if model_name:
+            updates['MODEL_NAME'] = model_name
+        
+        if api_base_url:
+            updates['API_BASE_URL'] = api_base_url
+        
+        result_lines = []
+        updated_keys = set()
+        
+        for line in env_lines:
+            line_stripped = line.strip()
+            if line_stripped and not line_stripped.startswith('#'):
+                if '=' in line_stripped:
+                    key = line_stripped.split('=')[0].strip()
+                    if key in updates:
+                        result_lines.append(f"{key}={updates[key]}\n")
+                        updated_keys.add(key)
+                        continue
+            
+            result_lines.append(line)
+        
+        for key, value in updates.items():
+            if key not in updated_keys:
+                result_lines.append(f"{key}={value}\n")
+        
+        with open(env_path, 'w', encoding='utf-8') as f:
+            f.writelines(result_lines)
+        
+        return jsonify({
+            'success': True,
+            'message': '配置已保存'
+        })
+        
+    except Exception as e:
+        import traceback
+        print(f"保存配置出错: {e}")
+        print(traceback.format_exc())
+        return jsonify({
+            'success': False,
+            'message': f'保存配置失败: {str(e)}'
+        })
+
+@app.route('/api/config/test', methods=['POST'])
+def test_config():
+    """测试API配置是否有效"""
+    try:
+        data = request.get_json()
+        model_provider = data.get('model_provider', '').strip()
+        api_key = data.get('api_key', '').strip()
+        model_name = data.get('model_name', '').strip()
+        api_base_url = data.get('api_base_url', '').strip()
+        
+        if not api_key:
+            return jsonify({
+                'success': False,
+                'message': '请输入API密钥'
+            })
+        
+        if model_provider not in MODEL_CONFIGS:
+            return jsonify({
+                'success': False,
+                'message': f'不支持的模型提供商: {model_provider}'
+            })
+        
+        config = MODEL_CONFIGS[model_provider]
+        base_url = api_base_url or config['default_base_url']
+        model = model_name or config['default_model']
+        
+        import requests
+        
+        headers = {
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {api_key}",
+        }
+        
+        payload = {
+            "model": model,
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "请回复'测试成功'四个字"
+                }
+            ],
+            "max_tokens": 20,
+        }
+        
+        url = f"{base_url.rstrip('/')}/chat/completions"
+        
+        response = requests.post(url, headers=headers, json=payload, timeout=30)
+        
+        if response.status_code == 200:
+            result = response.json()
+            if "choices" in result and len(result["choices"]) > 0:
+                return jsonify({
+                    'success': True,
+                    'message': 'API测试成功，配置有效'
+                })
+        
+        return jsonify({
+            'success': False,
+            'message': f'API测试失败，状态码: {response.status_code}'
+        })
+        
+    except Exception as e:
+        import traceback
+        print(f"测试配置出错: {e}")
+        print(traceback.format_exc())
+        return jsonify({
+            'success': False,
+            'message': f'API测试失败: {str(e)}'
         })
 
 if __name__ == '__main__':

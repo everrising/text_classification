@@ -190,6 +190,17 @@ class DeepExplorer:
 
         return list(set(entities))
 
+    NEWS_WEBSITES = [
+        {"name": "新华网", "url": "https://www.xinhuanet.com", "domain": "xinhuanet.com"},
+        {"name": "人民网", "url": "https://www.people.com.cn", "domain": "people.com.cn"},
+        {"name": "央视网", "url": "https://www.cctv.com", "domain": "cctv.com"},
+        {"name": "腾讯新闻", "url": "https://news.qq.com", "domain": "qq.com"},
+        {"name": "新浪新闻", "url": "https://news.sina.com.cn", "domain": "sina.com.cn"},
+        {"name": "网易新闻", "url": "https://news.163.com", "domain": "163.com"},
+        {"name": "搜狐新闻", "url": "https://news.sohu.com", "domain": "sohu.com"},
+        {"name": "凤凰网", "url": "https://www.ifeng.com", "domain": "ifeng.com"},
+    ]
+
     def search_related_articles(
         self,
         article_url: str,
@@ -199,7 +210,7 @@ class DeepExplorer:
         days_back: int = DEFAULT_DAYS_BACK
     ) -> List[Dict]:
         """
-        搜索相关的新闻文章
+        搜索相关的新闻文章 - 从多个外部网站搜索
 
         Args:
             article_url: 原始文章URL
@@ -221,27 +232,225 @@ class DeepExplorer:
         base_domain = self._extract_base_domain(article_url)
         print(f"  来源域名: {base_domain}")
 
-        related_articles = []
+        all_related_articles = []
 
+        print(f"\n[多源搜索] 开始从多个新闻网站搜索相关文章...")
+        
+        original_domain_articles = []
         try:
-            related_articles = self._search_from_same_domain(
+            original_domain_articles = self._search_from_same_domain(
                 base_domain,
                 article_url,
                 keywords,
-                max_articles,
+                max_articles // 2,
                 days_back
             )
+            print(f"  [原始域名] 找到 {len(original_domain_articles)} 篇相关文章")
+            all_related_articles.extend(original_domain_articles)
         except Exception as e:
-            print(f"  [警告] 从相同域名搜索失败: {e}")
+            print(f"  [警告] 从原始域名搜索失败: {e}")
 
-        if not related_articles:
+        if len(all_related_articles) < max_articles:
+            try:
+                external_articles = self._search_from_external_websites(
+                    keywords,
+                    max_articles - len(all_related_articles),
+                    days_back,
+                    exclude_domain=base_domain
+                )
+                print(f"  [外部网站] 找到 {len(external_articles)} 篇相关文章")
+                all_related_articles.extend(external_articles)
+            except Exception as e:
+                print(f"  [警告] 从外部网站搜索失败: {e}")
+
+        if not all_related_articles:
             print("  [提示] 未找到相关文章，将使用AI进行虚拟分析...")
 
-        related_articles = self._filter_by_relevance(related_articles, keywords, max_articles)
+        all_related_articles = self._filter_by_relevance(all_related_articles, keywords, max_articles)
 
-        print(f"  找到 {len(related_articles)} 篇相关文章")
+        all_related_articles = self._deduplicate_articles(all_related_articles)
 
-        return related_articles
+        print(f"\n[搜索完成] 总共找到 {len(all_related_articles)} 篇相关文章")
+
+        return all_related_articles
+
+    def _search_from_external_websites(
+        self,
+        keywords: List[str],
+        max_articles: int,
+        days_back: int,
+        exclude_domain: str = ""
+    ) -> List[Dict]:
+        """
+        从多个外部新闻网站搜索相关文章
+
+        Args:
+            keywords: 关键词列表
+            max_articles: 最大文章数
+            days_back: 回溯天数
+            exclude_domain: 要排除的域名
+
+        Returns:
+            相关文章列表
+        """
+        articles = []
+        search_query = " ".join(keywords[:3]) if keywords else "新闻"
+        
+        print(f"\n[外部搜索] 搜索关键词: {search_query}")
+        print(f"  将从以下网站搜索: {', '.join([w['name'] for w in self.NEWS_WEBSITES])}")
+
+        for website in self.NEWS_WEBSITES:
+            if len(articles) >= max_articles:
+                break
+            
+            if exclude_domain and exclude_domain in website["domain"]:
+                continue
+            
+            print(f"\n  正在搜索 {website['name']} ({website['url']})...")
+            
+            try:
+                site_articles = self._search_from_single_website(
+                    website,
+                    keywords,
+                    max_articles - len(articles),
+                    days_back
+                )
+                print(f"    从 {website['name']} 找到 {len(site_articles)} 篇文章")
+                articles.extend(site_articles)
+            except Exception as e:
+                print(f"    [警告] 搜索 {website['name']} 失败: {e}")
+                continue
+
+        return articles
+
+    def _search_from_single_website(
+        self,
+        website: Dict,
+        keywords: List[str],
+        max_articles: int,
+        days_back: int
+    ) -> List[Dict]:
+        """
+        从单个新闻网站搜索相关文章
+
+        Args:
+            website: 网站信息字典（包含name, url, domain）
+            keywords: 关键词列表
+            max_articles: 最大文章数
+            days_back: 回溯天数
+
+        Returns:
+            相关文章列表
+        """
+        articles = []
+        
+        common_news_paths = [
+            "",
+            "/politics", "/politics/", 
+            "/world", "/world/",
+            "/tech", "/tech/",
+            "/finance", "/finance/",
+            "/sports", "/sports/",
+            "/entertainment", "/entertainment/",
+            "/society", "/society/",
+            "/culture", "/culture/",
+        ]
+
+        valid_urls = set()
+        base_url = website["url"]
+        domain = website["domain"]
+
+        for path in common_news_paths:
+            if len(valid_urls) >= 100:
+                break
+                
+            try:
+                target_url = base_url + path
+                print(f"    访问 {target_url}...")
+                
+                response = self.session.get(target_url, timeout=10)
+                response.encoding = "utf-8"
+                html = response.text
+
+                soup = BeautifulSoup(html, "lxml")
+
+                all_links = soup.find_all("a", href=True)
+
+                for link in all_links:
+                    href = link.get("href", "")
+                    full_url = self._normalize_url(href, target_url)
+
+                    if full_url:
+                        if domain in full_url:
+                            if self._is_likely_article_url(full_url, domain):
+                                valid_urls.add(full_url)
+                
+                print(f"      找到 {len(valid_urls)} 个可能的文章链接")
+                
+            except Exception as e:
+                print(f"      [警告] 访问失败: {e}")
+                continue
+
+        cutoff_date = datetime.now() - timedelta(days=days_back)
+
+        processed = 0
+        max_to_check = min(len(valid_urls), 50)
+        
+        for url in list(valid_urls)[:max_to_check]:
+            if len(articles) >= max_articles:
+                break
+
+            processed += 1
+
+            try:
+                article = self._fetch_article_simple(url, cutoff_date)
+                if article:
+                    relevance = self._calculate_relevance(article, keywords)
+                    if relevance > 0.03:
+                        article["relevance"] = relevance
+                        article["source_website"] = website["name"]
+                        articles.append(article)
+                        print(f"      [相关] {article.get('title', '')[:30]}... (相关度: {relevance:.1%})")
+            except Exception as e:
+                continue
+
+        return articles
+
+    def _deduplicate_articles(self, articles: List[Dict]) -> List[Dict]:
+        """
+        去重文章列表
+
+        Args:
+            articles: 文章列表
+
+        Returns:
+            去重后的文章列表
+        """
+        if not articles:
+            return articles
+
+        seen_titles = set()
+        seen_urls = set()
+        unique_articles = []
+
+        for article in articles:
+            title = article.get("title", "").strip()
+            url = article.get("url", "").strip()
+
+            if not title or not url:
+                continue
+
+            title_lower = title.lower()
+            if title_lower in seen_titles:
+                continue
+            if url in seen_urls:
+                continue
+
+            seen_titles.add(title_lower)
+            seen_urls.add(url)
+            unique_articles.append(article)
+
+        return unique_articles
 
     def _extract_base_domain(self, url: str) -> str:
         """
