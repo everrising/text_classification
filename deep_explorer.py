@@ -90,9 +90,30 @@ class DeepExplorer:
             "表示", "指出", "认为", "说明", "强调", "提到", "说道", "表示",
             "我们", "他们", "它们", "它", "我", "你", "他", "她",
             "什么", "怎么", "为什么", "哪", "谁", "多少", "几",
+            "进行", "开展", "举行", "举办", "召开", "发布", "发表", "宣布",
+            "可以", "可能", "能够", "需要", "要求", "希望", "愿意", "想要",
+            "开始", "结束", "继续", "停止", "进行中", "正在", "已经", "正在进行",
+            "关于", "对于", "由于", "因为", "所以", "因此", "但是", "然而",
+            "如果", "假如", "即使", "虽然", "尽管", "不仅", "而且",
+            "或者", "以及", "等等", "例如", "比如", "包括", "包含",
+            "以来", "以来的", "以来的", "之间", "之中", "之内", "之外",
+            "自己", "本身", "自身", "这样", "那样", "这些", "那些",
+            "每个", "所有", "全部", "部分", "一些", "许多", "很多",
+            "不同", "相同", "类似", "主要", "重要", "关键", "核心",
+            "方面", "领域", "行业", "产业", "市场", "企业", "公司",
+            "国家", "政府", "部门", "机构", "组织", "单位", "地方",
+            "全国", "全省", "全市", "全县", "全区", "全市", "全省",
+            "中国", "美国", "日本", "韩国", "英国", "法国", "德国",
+            "北京", "上海", "广州", "深圳", "杭州", "南京", "武汉",
+            "记者", "编辑", "编辑", "通讯员", "实习生", "本报", "本刊",
+            "本报讯", "本报讯", "消息", "报道", "新闻", "快讯",
+            "今天", "昨天", "明天", "日前", "近日", "近期", "最近",
+            "上午", "下午", "晚上", "凌晨", "早晨", "傍晚", "深夜",
         }
 
-        combined_text = f"{title} {content[:500] if content else ''}"
+        print(f"\n[关键词提取] 原始标题: {title}")
+
+        combined_text = f"{title} {title} {title} {content[:800] if content else ''}"
 
         words = re.findall(r'[\u4e00-\u9fa5]{2,}|[A-Za-z]+', combined_text)
 
@@ -101,16 +122,30 @@ class DeepExplorer:
             if word not in stop_words and len(word) >= 2:
                 word_freq[word] = word_freq.get(word, 0) + 1
 
+        title_words = re.findall(r'[\u4e00-\u9fa5]{2,}|[A-Za-z]+', title)
+        for word in title_words:
+            if word not in stop_words and len(word) >= 2:
+                word_freq[word] = word_freq.get(word, 0) + 5
+
         sorted_words = sorted(word_freq.items(), key=lambda x: x[1], reverse=True)
 
-        keywords = [word for word, freq in sorted_words[:10]]
+        keywords = [word for word, freq in sorted_words[:15]]
 
         title_important = self._extract_title_entities(title)
         for entity in title_important:
             if entity not in keywords:
                 keywords.insert(0, entity)
 
-        return keywords[:8]
+        single_words = re.findall(r'[\u4e00-\u9fa5]', title)
+        for char in single_words:
+            if char not in stop_words and len(char) == 1:
+                if char not in keywords:
+                    keywords.append(char)
+
+        final_keywords = keywords[:12]
+        print(f"[关键词提取] 提取的关键词: {', '.join(final_keywords)}")
+
+        return final_keywords
 
     def _extract_title_entities(self, title: str) -> List[str]:
         """
@@ -129,6 +164,8 @@ class DeepExplorer:
             r'"([^"]+)"',
             r"'([^']+)'",
             r'【([^】]+)】',
+            r'「([^」]+)」',
+            r'『([^』]+)』',
         ]
 
         for pattern in patterns:
@@ -138,11 +175,18 @@ class DeepExplorer:
         org_patterns = [
             r'([\u4e00-\u9fa5]{2,}(?:公司|集团|企业|机构|组织|协会|学会|联盟|中心|研究院|研究所|大学|学院|银行|证券|保险|基金|医院|学校))',
             r'([\u4e00-\u9fa5]{2,}(?:部|委|办|局|厅|署|会|院|府|社|台|报|网))',
+            r'([\u4e00-\u9fa5]{2,}(?:省|市|县|区|镇|乡|村|街道))',
+            r'([\u4e00-\u9fa5]{2,}(?:科技|技术|工程|项目|产品|服务|系统))',
         ]
 
         for pattern in org_patterns:
             matches = re.findall(pattern, title)
             entities.extend(matches)
+
+        all_title_words = re.findall(r'[\u4e00-\u9fa5]{2,}|[A-Za-z]+', title)
+        for word in all_title_words:
+            if len(word) >= 2:
+                entities.append(word)
 
         return list(set(entities))
 
@@ -301,28 +345,32 @@ class DeepExplorer:
         print(f"  截止日期: {cutoff_date.strftime('%Y-%m-%d')} (近 {days_back} 天)\n")
 
         processed = 0
-        max_to_check = min(len(valid_urls), 100)
+        max_to_check = min(len(valid_urls), 200)
         
         for url in list(valid_urls)[:max_to_check]:
             if len(articles) >= max_articles:
                 break
 
             processed += 1
-            if processed % 10 == 0:
-                print(f"  已检查 {processed}/{max_to_check} 个链接...")
+            if processed % 20 == 0:
+                print(f"  已检查 {processed}/{max_to_check} 个链接，已找到 {len(articles)} 篇相关文章...")
 
             try:
                 article = self._fetch_article_simple(url, cutoff_date)
                 if article:
                     relevance = self._calculate_relevance(article, keywords)
-                    if relevance > 0.2:
+                    print(f"      [相关度检查] 标题: {article.get('title', '')[:40]}..., 相关度: {relevance:.1%}")
+                    if relevance > 0.05:
                         article["relevance"] = relevance
                         articles.append(article)
                         print(f"    [相关] {article.get('title', '')[:40]}... (相关度: {relevance:.1%})")
+                    else:
+                        print(f"    [跳过] 相关度太低: {article.get('title', '')[:40]}... (相关度: {relevance:.1%})")
             except Exception as e:
                 print(f"    [错误] 检查链接失败: {url[:50]}..., 错误: {e}")
                 continue
 
+        print(f"\n  搜索完成！总共检查了 {processed} 个链接，找到 {len(articles)} 篇相关文章")
         return articles
     
     def _is_likely_article_url(self, url: str, domain: str) -> bool:
@@ -438,9 +486,13 @@ class DeepExplorer:
 
             publish_time = self._extract_publish_time_simple(soup, url)
 
-            is_within_days = self._is_date_within_range(publish_time, cutoff_date)
-            if not is_within_days:
-                return None
+            if publish_time:
+                is_within_days = self._is_date_within_range(publish_time, cutoff_date)
+                if not is_within_days:
+                    print(f"      [日期过滤] 文章日期不在范围内，跳过: {title[:40]}...")
+                    return None
+            else:
+                print(f"      [日期跳过] 无法提取日期，默认保留: {title[:40]}...")
 
             content = self._extract_content_simple(soup)
             preview = content[:200] if content else ""
@@ -455,7 +507,8 @@ class DeepExplorer:
                 "publish_time": publish_time,
             }
 
-        except Exception:
+        except Exception as e:
+            print(f"      [获取失败] 无法获取文章: {url[:60]}..., 错误: {e}")
             return None
 
     def _extract_title_simple(self, soup: BeautifulSoup) -> Optional[str]:
@@ -685,26 +738,52 @@ class DeepExplorer:
         title = article.get("title", "")
         content = article.get("content", "")
 
-        combined_text = f"{title} {content[:300] if content else ''}"
+        combined_text = f"{title} {content[:500] if content else ''}"
 
         if not keywords:
-            return 0.5
+            return 0.3
 
-        matches = 0
+        exact_matches = 0
+        partial_matches = 0
+        title_matches = 0
+
         for keyword in keywords:
             if keyword in combined_text:
-                matches += 1
+                exact_matches += 1
+                if keyword in title:
+                    title_matches += 1
+            else:
+                for char in keyword:
+                    if char in combined_text:
+                        partial_matches += 0.1
+                        break
 
-        if matches == 0:
-            return 0.0
+        if exact_matches == 0 and partial_matches == 0:
+            return 0.05
 
-        relevance = matches / len(keywords)
+        base_relevance = 0.0
+        
+        if exact_matches > 0:
+            base_relevance = exact_matches / len(keywords) * 0.7
+        elif partial_matches > 0:
+            base_relevance = min(partial_matches / len(keywords) * 0.3, 0.3)
+        
+        if title_matches > 0:
+            base_relevance += title_matches * 0.1
 
-        for keyword in keywords[:3]:
-            if keyword in title:
-                relevance += 0.1
+        if len(keywords) >= 1:
+            for keyword in keywords[:1]:
+                if keyword in title:
+                    base_relevance += 0.15
 
-        return min(relevance, 1.0)
+        if content and len(content) > 100:
+            base_relevance += 0.05
+
+        final_relevance = min(base_relevance, 1.0)
+        
+        print(f"      [相关度计算] 精确匹配: {exact_matches}/{len(keywords)}, 部分匹配: {partial_matches:.1f}, 标题匹配: {title_matches}, 最终相关度: {final_relevance:.1%}")
+        
+        return final_relevance
 
     def _filter_by_relevance(
         self,
