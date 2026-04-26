@@ -44,6 +44,29 @@ SUMMARY_PROMPT = """你是一位专业的新闻编辑。请根据以下多篇新
 请直接输出新闻简报内容，不需要JSON格式。
 """
 
+SUMMARY_PROMPT_WITH_INTERESTED_CATEGORIES = """你是一位专业的新闻编辑。请根据以下多篇新闻文章的内容，生成一份新闻简报。
+
+【重要说明】
+用户特别感兴趣的领域：{interested_categories}
+请对这些领域的内容进行**详细总结**，其他领域的内容**简略介绍**即可。
+
+新闻文章列表：
+{articles_content}
+
+请生成一份新闻简报，要求：
+1. 对用户感兴趣的领域（{interested_categories}）进行详细总结，包括：
+   - 该领域的主要事件和趋势
+   - 关键数据和重要信息
+   - 相关文章的完整内容概要
+2. 对其他领域进行简要概述，仅保留最核心的信息
+3. 按领域进行组织，感兴趣的领域放在前面并详细展开
+4. 感兴趣领域的内容应占简报的60%以上篇幅
+5. 语言简洁明了，适合快速阅读
+6. 不要重复相同的信息
+
+请直接输出新闻简报内容，不需要JSON格式。
+"""
+
 
 class TextClassifier:
     """文本分类器类"""
@@ -239,18 +262,22 @@ class TextClassifier:
 
         return results
 
-    def summarize(self, articles: List[dict]) -> Optional[str]:
+    def summarize(self, articles: List[dict], interested_categories: List[str] = None) -> Optional[str]:
         """
         对多篇文章进行摘要，生成新闻简报
 
         Args:
             articles: 文章列表
+            interested_categories: 用户感兴趣的领域列表，如果提供则对这些领域详细总结
 
         Returns:
             新闻简报文本，如果失败返回None
         """
         if not articles:
             return None
+        
+        if interested_categories is None:
+            interested_categories = []
 
         articles_content = []
         for i, article in enumerate(articles, 1):
@@ -259,7 +286,17 @@ class TextClassifier:
             category = article.get("category", "未分类")
             articles_content.append(f"【第{i}篇 - {category}】\n标题: {title}\n内容: {content[:500]}\n")
 
-        prompt = SUMMARY_PROMPT.format(articles_content="\n".join(articles_content))
+        if interested_categories:
+            interested_str = "、".join(interested_categories)
+            prompt = SUMMARY_PROMPT_WITH_INTERESTED_CATEGORIES.format(
+                interested_categories=interested_str,
+                articles_content="\n".join(articles_content)
+            )
+            print(f"\n[生成新闻简报] 用户感兴趣的领域: {interested_str}")
+            print("[生成新闻简报] 将对这些领域进行详细总结...")
+        else:
+            prompt = SUMMARY_PROMPT.format(articles_content="\n".join(articles_content))
+            print("\n[生成新闻简报] 未选择感兴趣领域，将生成均衡的新闻简报...")
 
         try:
             print("\n[生成新闻简报] 正在调用API...")

@@ -616,6 +616,44 @@ class HTMLOutputter:
             box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
         }
 
+        .interested-category {
+            margin-bottom: 50px;
+            padding: 20px;
+            background: linear-gradient(135deg, #fff5f5 0%, #fff0f6 100%);
+            border-radius: 16px;
+            border: 2px solid #ff6b6b;
+        }
+
+        .interested-badge {
+            background: linear-gradient(135deg, #ff6b6b 0%, #feca57 100%) !important;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .interested-count {
+            background: linear-gradient(135deg, #ff6b6b 0%, #feca57 100%) !important;
+            color: #fff !important;
+            font-weight: 600;
+        }
+
+        .interested-category .article-preview {
+            -webkit-line-clamp: 6 !important;
+            color: #333 !important;
+        }
+
+        .interested-category .article-card {
+            background: #fff;
+            border: 1px solid #ffcccc;
+        }
+
+        .interested-category .article-card::before {
+            background: linear-gradient(180deg, #ff6b6b 0%, #feca57 100%) !important;
+        }
+
+        .interested-category .article-title a {
+            color: #c0392b;
+            font-weight: 700;
+        }
+
         @media (max-width: 768px) {
             body {
                 padding: 10px;
@@ -995,12 +1033,25 @@ class HTMLOutputter:
 '''
 
     CATEGORY_NAV_LINK_TEMPLATE = '<a href="#{{category_id}}" class="nav-link">{{category_name}}</a>'
+    CATEGORY_NAV_LINK_INTERESTED_TEMPLATE = '<a href="#{{category_id}}" class="nav-link" style="background: linear-gradient(135deg, #ff6b6b, #feca57); color: #fff; border-color: #ff6b6b; font-weight: 600;">⭐ {{category_name}}</a>'
 
     CATEGORY_SECTION_TEMPLATE = '''
         <div class="category-section" id="{{category_id}}">
             <div class="category-header">
                 <span class="category-badge">{{category_name}}</span>
                 <span class="category-count">{{article_count}} 篇文章</span>
+            </div>
+            <div class="articles-grid">
+                {{article_cards}}
+            </div>
+        </div>
+    '''
+
+    CATEGORY_SECTION_INTERESTED_TEMPLATE = '''
+        <div class="category-section interested-category" id="{{category_id}}">
+            <div class="category-header">
+                <span class="category-badge interested-badge">⭐ {{category_name}}</span>
+                <span class="category-count interested-count">{{article_count}} 篇文章 (您感兴趣的领域)</span>
             </div>
             <div class="articles-grid">
                 {{article_cards}}
@@ -1091,7 +1142,7 @@ class HTMLOutputter:
         return result
 
     @classmethod
-    def generate_html(cls, articles, output_path=None, website_name="未知网站", website_url="", website_description="自动抓取与智能分类", news_summary=None):
+    def generate_html(cls, articles, output_path=None, website_name="未知网站", website_url="", website_description="自动抓取与智能分类", news_summary=None, interested_categories: list = None):
         """
         生成HTML文件
 
@@ -1102,12 +1153,16 @@ class HTMLOutputter:
             website_url: 网站URL
             website_description: 网站描述
             news_summary: 新闻简报文本
+            interested_categories: 用户感兴趣的领域列表
 
         Returns:
             如果output_path为None，返回HTML字符串；否则返回文件路径
         """
         if not articles:
             articles = []
+        
+        if interested_categories is None:
+            interested_categories = []
 
         articles_by_category = {}
         for article in articles:
@@ -1116,18 +1171,32 @@ class HTMLOutputter:
                 articles_by_category[category] = []
             articles_by_category[category].append(article)
 
-        sorted_categories = sorted(articles_by_category.keys())
+        interested_set = set(interested_categories)
+        interested_categories_present = [cat for cat in interested_categories if cat in articles_by_category]
+        other_categories = [cat for cat in sorted(articles_by_category.keys()) if cat not in interested_set]
+        sorted_categories = interested_categories_present + other_categories
 
         category_nav_links = []
         for idx, category in enumerate(sorted_categories):
             category_id = f"category-{idx}"
-            category_nav_links.append(
-                cls._render_template(
-                    cls.CATEGORY_NAV_LINK_TEMPLATE,
-                    category_id=category_id,
-                    category_name=cls._escape_html(category)
+            is_interested = category in interested_set
+            
+            if is_interested:
+                category_nav_links.append(
+                    cls._render_template(
+                        cls.CATEGORY_NAV_LINK_INTERESTED_TEMPLATE,
+                        category_id=category_id,
+                        category_name=cls._escape_html(category)
+                    )
                 )
-            )
+            else:
+                category_nav_links.append(
+                    cls._render_template(
+                        cls.CATEGORY_NAV_LINK_TEMPLATE,
+                        category_id=category_id,
+                        category_name=cls._escape_html(category)
+                    )
+                )
         category_nav_links.append(cls.SUMMARY_NAV_LINK)
         category_nav_links_html = "\n".join(category_nav_links)
 
@@ -1143,6 +1212,7 @@ class HTMLOutputter:
         for idx, category in enumerate(sorted_categories):
             category_id = f"category-{idx}"
             category_articles = articles_by_category[category]
+            is_interested = category in interested_set
 
             article_cards = []
             for article in category_articles:
@@ -1157,9 +1227,14 @@ class HTMLOutputter:
                 preview_html = ""
                 cleaned_content = article.get("cleaned_content", "")
                 if cleaned_content:
-                    preview = cleaned_content[:150]
-                    if len(cleaned_content) > 150:
-                        preview += "..."
+                    if is_interested:
+                        preview = cleaned_content[:300]
+                        if len(cleaned_content) > 300:
+                            preview += "..."
+                    else:
+                        preview = cleaned_content[:100]
+                        if len(cleaned_content) > 100:
+                            preview += "..."
                     preview_html = f'<div class="article-preview">{cls._escape_html(preview)}</div>'
 
                 article_card = cls._render_template(
@@ -1175,13 +1250,22 @@ class HTMLOutputter:
                 )
                 article_cards.append(article_card)
 
-            category_section = cls._render_template(
-                cls.CATEGORY_SECTION_TEMPLATE,
-                category_id=category_id,
-                category_name=cls._escape_html(category),
-                article_count=len(category_articles),
-                article_cards="\n".join(article_cards)
-            )
+            if is_interested:
+                category_section = cls._render_template(
+                    cls.CATEGORY_SECTION_INTERESTED_TEMPLATE,
+                    category_id=category_id,
+                    category_name=cls._escape_html(category),
+                    article_count=len(category_articles),
+                    article_cards="\n".join(article_cards)
+                )
+            else:
+                category_section = cls._render_template(
+                    cls.CATEGORY_SECTION_TEMPLATE,
+                    category_id=category_id,
+                    category_name=cls._escape_html(category),
+                    article_count=len(category_articles),
+                    article_cards="\n".join(article_cards)
+                )
             category_sections.append(category_section)
 
         category_sections_html = "\n".join(category_sections)

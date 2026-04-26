@@ -21,7 +21,8 @@ task_status = {
     "running": False,
     "messages": [],
     "result": None,
-    "error": None
+    "error": None,
+    "interested_categories": []
 }
 
 def log_message(message):
@@ -115,13 +116,20 @@ def classify_with_replacement(
 
     return classified_articles
 
-def run_crawler_task(user_input: str):
+def run_crawler_task(user_input: str, interested_categories: list = None):
     """后台执行爬虫任务"""
     global task_status
+    
+    if interested_categories is None:
+        interested_categories = []
     
     try:
         log_message(f"\n正在分析用户输入: {user_input}")
         log_message("="*60)
+        
+        if interested_categories:
+            log_message(f"用户感兴趣的领域: {', '.join(interested_categories)}")
+            log_message("="*60)
 
         analyzer = WebsiteAnalyzer()
         website_info = analyzer.analyze(user_input)
@@ -143,6 +151,8 @@ def run_crawler_task(user_input: str):
         log_message(f"网站URL: {website_url}")
         log_message(f"分析置信度: {confidence:.2%}")
         log_message(f"分析理由: {reason}")
+        if interested_categories:
+            log_message(f"感兴趣领域: {', '.join(interested_categories)}")
         log_message("="*60)
 
         log_message("\n[步骤 1/6] 初始化模块...")
@@ -192,7 +202,7 @@ def run_crawler_task(user_input: str):
         )
 
         log_message(f"\n[步骤 5/6] 生成新闻简报...")
-        news_summary = classifier.summarize(classified_articles)
+        news_summary = classifier.summarize(classified_articles, interested_categories=interested_categories)
         
         if news_summary:
             log_message("\n" + "="*60)
@@ -212,7 +222,8 @@ def run_crawler_task(user_input: str):
             website_name=website_name,
             website_url=website_url,
             website_description=website_description,
-            news_summary=news_summary
+            news_summary=news_summary,
+            interested_categories=interested_categories
         )
         log_message(f"HTML报告已生成: {html_output_path}")
 
@@ -272,6 +283,7 @@ def start_crawler():
     
     data = request.get_json()
     user_input = data.get('website', '').strip()
+    interested_categories = data.get('interested_categories', [])
     
     if not user_input:
         return jsonify({
@@ -289,10 +301,11 @@ def start_crawler():
         'running': True,
         'messages': [],
         'result': None,
-        'error': None
+        'error': None,
+        'interested_categories': interested_categories
     }
     
-    thread = threading.Thread(target=run_crawler_task, args=(user_input,))
+    thread = threading.Thread(target=run_crawler_task, args=(user_input, interested_categories))
     thread.daemon = True
     thread.start()
     
