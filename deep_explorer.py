@@ -247,53 +247,133 @@ class DeepExplorer:
             return articles
 
         base_url = f"https://{domain}"
+        
+        common_news_paths = [
+            "",
+            "/politics", "/politics/", "/politics/index.html",
+            "/world", "/world/", "/world/index.html",
+            "/fortune", "/fortune/", "/fortune/index.html",
+            "/tech", "/tech/", "/tech/index.html",
+            "/sports", "/sports/", "/sports/index.html",
+            "/entertainment", "/entertainment/", "/entertainment/index.html",
+            "/society", "/society/", "/society/index.html",
+            "/culture", "/culture/", "/culture/index.html",
+            "/education", "/education/", "/education/index.html",
+            "/military", "/military/", "/military/index.html",
+        ]
 
-        try:
-            response = self.session.get(base_url, timeout=15)
-            response.encoding = "utf-8"
-            html = response.text
+        valid_urls = set()
+        
+        for path in common_news_paths:
+            if len(valid_urls) >= 200:
+                break
+                
+            try:
+                target_url = base_url + path
+                print(f"  正在从 {target_url} 提取链接...")
+                
+                response = self.session.get(target_url, timeout=15)
+                response.encoding = "utf-8"
+                html = response.text
 
-            soup = BeautifulSoup(html, "lxml")
+                soup = BeautifulSoup(html, "lxml")
 
-            all_links = soup.find_all("a", href=True)
+                all_links = soup.find_all("a", href=True)
 
-            valid_urls = set()
-            for link in all_links:
-                href = link.get("href", "")
-                full_url = self._normalize_url(href, base_url)
+                for link in all_links:
+                    href = link.get("href", "")
+                    full_url = self._normalize_url(href, target_url)
 
-                if full_url and full_url != exclude_url:
-                    if domain in full_url:
-                        valid_urls.add(full_url)
+                    if full_url and full_url != exclude_url:
+                        if domain in full_url:
+                            if self._is_likely_article_url(full_url, domain):
+                                valid_urls.add(full_url)
+                
+                print(f"  从 {target_url} 找到 {len(valid_urls)} 个有效链接")
+                
+            except Exception as e:
+                print(f"  [警告] 从 {target_url} 提取链接失败: {e}")
+                continue
 
-            print(f"  从首页找到 {len(valid_urls)} 个链接")
+        print(f"\n  总共找到 {len(valid_urls)} 个可能的文章链接")
 
-            cutoff_date = datetime.now() - timedelta(days=days_back)
+        cutoff_date = datetime.now() - timedelta(days=days_back)
+        print(f"  截止日期: {cutoff_date.strftime('%Y-%m-%d')} (近 {days_back} 天)\n")
 
-            processed = 0
-            for url in list(valid_urls)[:30]:
-                if len(articles) >= max_articles:
-                    break
+        processed = 0
+        max_to_check = min(len(valid_urls), 100)
+        
+        for url in list(valid_urls)[:max_to_check]:
+            if len(articles) >= max_articles:
+                break
 
-                processed += 1
-                if processed % 5 == 0:
-                    print(f"  已检查 {processed} 个链接...")
+            processed += 1
+            if processed % 10 == 0:
+                print(f"  已检查 {processed}/{max_to_check} 个链接...")
 
-                try:
-                    article = self._fetch_article_simple(url, cutoff_date)
-                    if article:
-                        relevance = self._calculate_relevance(article, keywords)
-                        if relevance > 0.3:
-                            article["relevance"] = relevance
-                            articles.append(article)
-                            print(f"    [相关] {article.get('title', '')[:30]}... (相关度: {relevance:.1%})")
-                except Exception as e:
-                    continue
-
-        except Exception as e:
-            print(f"  [错误] 搜索失败: {e}")
+            try:
+                article = self._fetch_article_simple(url, cutoff_date)
+                if article:
+                    relevance = self._calculate_relevance(article, keywords)
+                    if relevance > 0.2:
+                        article["relevance"] = relevance
+                        articles.append(article)
+                        print(f"    [相关] {article.get('title', '')[:40]}... (相关度: {relevance:.1%})")
+            except Exception as e:
+                print(f"    [错误] 检查链接失败: {url[:50]}..., 错误: {e}")
+                continue
 
         return articles
+    
+    def _is_likely_article_url(self, url: str, domain: str) -> bool:
+        """
+        检查URL是否可能是文章URL
+
+        Args:
+            url: URL
+            domain: 域名
+
+        Returns:
+            是否可能是文章URL
+        """
+        if not url:
+            return False
+        
+        exclude_patterns = [
+            r"/index\.(html?|htm)$",
+            r"/$",
+            r"#",
+            r"\.css$", r"\.js$", r"\.jpg$", r"\.png$", r"\.gif$",
+            r"\.pdf$", r"\.doc$", r"\.xls$", r"\.zip$",
+            r"/photo/", r"/video/", r"/slide/", r"/live/",
+            r"/special/", r"/zt/", r"/zt_",
+            r"/downloads/",
+        ]
+        
+        for pattern in exclude_patterns:
+            if re.search(pattern, url, re.IGNORECASE):
+                return False
+        
+        article_patterns = [
+            r'/\d{4}-\d{2}-\d{2}/',
+            r'/\d{8}/',
+            r'/\d{4}-\d{2}/\d{1,2}/',
+            r'/c_[a-f0-9-]+/',
+            r'/c_\d+_\d+\.html?$',
+            r'/content_\d+\.html?$',
+            r'_[a-f0-9]{32}/',
+        ]
+        
+        for pattern in article_patterns:
+            if re.search(pattern, url, re.IGNORECASE):
+                return True
+        
+        if re.search(r'\.html?$', url, re.IGNORECASE):
+            path_parts = urlparse(url).path.split('/')
+            if len(path_parts) >= 3:
+                return True
+        
+        return False
 
     def _normalize_url(self, href: str, base_url: str) -> Optional[str]:
         """
@@ -309,17 +389,30 @@ class DeepExplorer:
         if not href:
             return None
 
+        href = href.strip()
+
         if href.startswith("http://") or href.startswith("https://"):
             return href
 
         if href.startswith("//"):
             return "https:" + href
 
-        if href.startswith("/"):
-            parsed = urlparse(base_url)
-            return f"{parsed.scheme}://{parsed.netloc}{href}"
+        if href.startswith("javascript:"):
+            return None
 
-        return None
+        if href.startswith("mailto:"):
+            return None
+
+        if href.startswith("tel:"):
+            return None
+
+        try:
+            from urllib.parse import urljoin
+            full_url = urljoin(base_url, href)
+            return full_url
+        except Exception as e:
+            print(f"    [URL标准化警告] 无法标准化URL: {href}, 错误: {e}")
+            return None
 
     def _fetch_article_simple(self, url: str, cutoff_date: datetime) -> Optional[Dict]:
         """
@@ -422,13 +515,27 @@ class DeepExplorer:
             r"\d{4}\.\d{1,2}\.\d{1,2}",
         ]
 
-        meta_time = soup.find("meta", property="article:published_time")
-        if meta_time and meta_time.get("content"):
-            time_str = meta_time["content"]
-            for pattern in time_patterns:
-                match = re.search(pattern, time_str)
-                if match:
-                    return self._normalize_time(match.group())
+        meta_selectors = [
+            ("meta", {"property": "article:published_time"}, "content"),
+            ("meta", {"name": "publishdate"}, "content"),
+            ("meta", {"name": "pubdate"}, "content"),
+            ("meta", {"name": "date"}, "content"),
+            ("meta", {"property": "og:published_time"}, "content"),
+        ]
+
+        for tag, attrs, attr_name in meta_selectors:
+            try:
+                meta_time = soup.find(tag, attrs)
+                if meta_time and meta_time.get(attr_name):
+                    time_str = meta_time[attr_name]
+                    for pattern in time_patterns:
+                        match = re.search(pattern, time_str)
+                        if match:
+                            normalized = self._normalize_time(match.group())
+                            print(f"      [时间提取] 从Meta标签提取到时间: {normalized}")
+                            return normalized
+            except Exception:
+                continue
 
         url_patterns = [
             (r'(\d{4})-(\d{2})-(\d{2})', r'\1-\2-\3'),
@@ -441,16 +548,43 @@ class DeepExplorer:
             if match:
                 try:
                     date_str = re.sub(pattern, replacement, match.group())
+                    print(f"      [时间提取] 从URL提取到时间: {date_str}")
                     return date_str
                 except Exception:
                     continue
+
+        time_selectors = [
+            ".pub-time", ".publish-time", ".pubtime", ".publish-time",
+            ".article-time", ".news-time", ".time",
+            "#pubtime", "#publishTime", "#article-time",
+            "[class*='pub-time']", "[class*='publish-time']",
+            "[class*='date']", "[id*='date']",
+        ]
+
+        for selector in time_selectors:
+            try:
+                elements = soup.select(selector)
+                for elem in elements:
+                    text = elem.get_text(strip=True)
+                    if text:
+                        for pattern in time_patterns:
+                            match = re.search(pattern, text)
+                            if match:
+                                normalized = self._normalize_time(match.group())
+                                print(f"      [时间提取] 从元素 '{selector}' 提取到时间: {normalized}")
+                                return normalized
+            except Exception:
+                continue
 
         page_text = soup.get_text()
         for pattern in time_patterns:
             match = re.search(pattern, page_text)
             if match:
-                return self._normalize_time(match.group())
+                normalized = self._normalize_time(match.group())
+                print(f"      [时间提取] 从页面文本提取到时间: {normalized}")
+                return normalized
 
+        print(f"      [时间提取] 未能提取到时间，URL: {url[:60]}...")
         return None
 
     def _normalize_time(self, time_str: str) -> str:
@@ -479,6 +613,7 @@ class DeepExplorer:
             是否在范围内
         """
         if not date_str:
+            print(f"    [日期检查] 日期为空，跳过")
             return False
 
         try:
@@ -488,9 +623,12 @@ class DeepExplorer:
                 date_part = date_str[:10]
 
             article_date = datetime.strptime(date_part, "%Y-%m-%d")
-            return article_date >= cutoff_date
-        except ValueError:
-            return True
+            is_within = article_date >= cutoff_date
+            print(f"    [日期检查] 文章日期: {date_part}, 截止日期: {cutoff_date.strftime('%Y-%m-%d')}, 是否在范围内: {is_within}")
+            return is_within
+        except ValueError as e:
+            print(f"    [日期检查] 日期解析失败: {date_str}, 错误: {e}")
+            return False
 
     def _extract_content_simple(self, soup: BeautifulSoup) -> str:
         """
