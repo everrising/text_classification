@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新华网今日文章分类汇总</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .header .subtitle {
+            font-size: 0.95rem;
+            opacity: 0.8;
+        }
+
+        .header .stats {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .nav-section {
+            background: #f8f9fa;
+            padding: 20px 30px;
+            border-bottom: 1px solid #e9ecef;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 12px;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .nav-link {
+            padding: 8px 16px;
+            background: #fff;
+            border: 1px solid #dee2e6;
+            border-radius: 20px;
+            color: #495057;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .nav-link:hover {
+            background: #667eea;
+            color: #fff;
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .category-section {
+            margin-bottom: 40px;
+        }
+
+        .category-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .category-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-right: 15px;
+        }
+
+        .category-count {
+            background: #e9ecef;
+            color: #495057;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+        }
+
+        .articles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .article-card {
+            background: #fff;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .article-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .article-card:hover {
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            transform: translateY(-3px);
+            border-color: #667eea;
+        }
+
+        .article-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .article-title a {
+            color: #1a1a2e;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .article-title a:hover {
+            color: #667eea;
+        }
+
+        .article-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 0.8rem;
+            color: #6c757d;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .meta-badge {
+            background: #f8f9fa;
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+
+        .confidence-high {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .confidence-medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .confidence-low {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .article-preview {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px dashed #e9ecef;
+            font-size: 0.85rem;
+            color: #6c757d;
+            line-height: 1.6;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .article-actions {
+            margin-top: 15px;
+            padding-top: 12px;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .deep-explore-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border: none;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .deep-explore-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .deep-explore-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .deep-explore-btn .spinner {
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            padding: 20px;
+        }
+
+        .modal-overlay.visible {
+            display: flex;
+        }
+
+        .modal-container {
+            max-width: 1000px;
+            width: 100%;
+            max-height: 90vh;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            animation: modalIn 0.3s ease;
+        }
+
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .modal-header-content {
+            flex: 1;
+        }
+
+        .modal-header h2 {
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .modal-subtitle {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            word-break: break-word;
+        }
+
+        .modal-close-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: #fff;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .modal-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+        }
+
+        .modal-loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+
+        .modal-loading .spinner {
+            width: 48px;
+            height: 48px;
+            border: 3px solid rgba(102, 126, 234, 0.2);
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        .modal-loading-text {
+            font-size: 1rem;
+        }
+
+        .modal-loading-subtitle {
+            font-size: 0.85rem;
+            margin-top: 8px;
+            opacity: 0.7;
+        }
+
+        .modal-section {
+            margin-bottom: 30px;
+        }
+
+        .modal-section-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .modal-section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1a1a2e;
+        }
+
+        .modal-section-count {
+            background: #e9ecef;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            color: #495057;
+        }
+
+        .timeline-items {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .timeline-items::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 5px;
+            bottom: 5px;
+            width: 2px;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 3px solid #667eea;
+            transition: all 0.3s ease;
+        }
+
+        .timeline-item:hover {
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transform: translateX(5px);
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -34px;
+            top: 20px;
+            width: 14px;
+            height: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            border: 3px solid #fff;
+            box-shadow: 0 0 0 2px #667eea;
+        }
+
+        .timeline-date {
+            font-size: 0.8rem;
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .timeline-title-item {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #1a1a2e;
+            margin-bottom: 8px;
+        }
+
+        .timeline-title-item a {
+            color: #1a1a2e;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .timeline-title-item a:hover {
+            color: #667eea;
+        }
+
+        .timeline-preview {
+            font-size: 0.85rem;
+            color: #6c757d;
+            line-height: 1.5;
+        }
+
+        .summary-container {
+            background: linear-gradient(135deg, #fff5f5 0%, #fff0f6 100%);
+            border-radius: 12px;
+            padding: 25px;
+            border-left: 4px solid #e91e63;
+        }
+
+        .summary-label {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #e91e63;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .summary-content {
+            font-size: 0.95rem;
+            line-height: 1.8;
+            color: #333;
+            white-space: pre-wrap;
+            background: rgba(255, 255, 255, 0.6);
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border: 2px dashed #dee2e6;
+        }
+
+        .empty-state .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .empty-state .empty-text {
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .error-state {
+            text-align: center;
+            padding: 40px;
+            color: #721c24;
+            background: #f8d7da;
+            border-radius: 10px;
+            border: 1px solid #f5c6cb;
+        }
+
+        .error-state .error-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .error-state .error-text {
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .error-state .error-details {
+            font-size: 0.85rem;
+            margin-top: 10px;
+            opacity: 0.8;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #6c757d;
+            font-size: 0.85rem;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .back-to-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .back-to-top:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .interested-category {
+            margin-bottom: 50px;
+            padding: 20px;
+            background: linear-gradient(135deg, #fff5f5 0%, #fff0f6 100%);
+            border-radius: 16px;
+            border: 2px solid #ff6b6b;
+        }
+
+        .interested-badge {
+            background: linear-gradient(135deg, #ff6b6b 0%, #feca57 100%) !important;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .interested-count {
+            background: linear-gradient(135deg, #ff6b6b 0%, #feca57 100%) !important;
+            color: #fff !important;
+            font-weight: 600;
+        }
+
+        .interested-category .article-preview {
+            -webkit-line-clamp: 6 !important;
+            color: #333 !important;
+        }
+
+        .interested-category .article-card {
+            background: #fff;
+            border: 1px solid #ffcccc;
+        }
+
+        .interested-category .article-card::before {
+            background: linear-gradient(180deg, #ff6b6b 0%, #feca57 100%) !important;
+        }
+
+        .interested-category .article-title a {
+            color: #c0392b;
+            font-weight: 700;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .articles-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-links {
+                gap: 8px;
+            }
+
+            .nav-link {
+                padding: 6px 12px;
+                font-size: 0.85rem;
+            }
+
+            .modal-container {
+                max-height: 95vh;
+            }
+
+            .modal-header {
+                padding: 15px 20px;
+            }
+
+            .modal-header h2 {
+                font-size: 1.1rem;
+            }
+
+            .modal-body {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📰 新华网今日文章分类汇总</h1>
+            <div class="subtitle">中国国家级重点新闻网站</div>
+            <div class="stats">
+                <span>📅 统计时间: 2026-04-27 02:02:02</span>
+                <span style="margin-left: 20px;">📄 共 15 篇文章</span>
+                <span style="margin-left: 20px;">🏷️ 7 个分类</span>
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-title">📑 分类导航（点击快速跳转）</div>
+            <div class="nav-links">
+                <a href="#category-0" class="nav-link" style="background: linear-gradient(135deg, #ff6b6b, #feca57); color: #fff; border-color: #ff6b6b; font-weight: 600;">⭐ 政治</a>
+<a href="#category-1" class="nav-link">体育</a>
+<a href="#category-2" class="nav-link">军事</a>
+<a href="#category-3" class="nav-link">国际</a>
+<a href="#category-4" class="nav-link">文化</a>
+<a href="#category-5" class="nav-link">社会</a>
+<a href="#category-6" class="nav-link">科技</a>
+<a href="#summary" class="nav-link" style="background: linear-gradient(135deg, #e91e63, #9c27b0); color: #fff; border-color: #e91e63;">📋 新闻简报</a>
+            </div>
+        </div>
+
+        <div class="content">
+            
+        <div class="category-section interested-category" id="category-0">
+            <div class="category-header">
+                <span class="category-badge interested-badge">⭐ 政治</span>
+                <span class="category-count interested-count">1 篇文章 (您感兴趣的领域)</span>
+            </div>
+            <div class="articles-grid">
+                
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://www.xinhuanet.com/20260427/56b26e9657a344aea7e341f7e09537c2/c.html" target="_blank" title="点击打开原文">
+                    特朗普：枪击案嫌疑人留下呼吁袭击政府官员的字条
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 2026-04-27 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 95.0%
+                </span>
+            </div>
+            <div class="article-preview">新华社华盛顿4月26日电 美国总统特朗普26日表示，白宫记者协会晚宴枪击案的嫌疑人留下写有呼吁袭击政府官员的字条。 特朗普接受福克斯新闻采访时表示，枪击案嫌疑人被执法部门当场制服，他并未接近举办晚宴的宴会厅。该嫌疑人留下了呼吁袭击政府官员的字条，并持有“反基督教”观点。 特朗普表示，嫌疑人是“一个非常麻烦的人”，其家庭成员在枪击案发生前曾向警方表达了对嫌疑人的担忧。</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-title="特朗普：枪击案嫌疑人留下呼吁袭击政府官员的字条" data-url="https://www.xinhuanet.com/20260427/56b26e9657a344aea7e341f7e09537c2/c.html">
+                    🔍 深度探索
+                </button>
+            </div>
+        </div>
+    
+            </div>
+        </div>
+    
+
+        <div class="category-section" id="category-1">
+            <div class="category-header">
+                <span class="category-badge">体育</span>
+                <span class="category-count">1 篇文章</span>
+            </div>
+            <div class="articles-grid">
+                
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://www.xinhuanet.com/20260426/71ae51b2b0a94b8cbcb459e172bac206/c.html" target="_blank" title="点击打开原文">
+                    2026全国“村跑”首站安徽徽州开跑
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 2026-04-26 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 90.0%
+                </span>
+            </div>
+            <div class="article-preview">新华网合肥4月26日电 2026年全国和美乡村健康跑（村跑）黄山徽州站26日在安徽黄山市徽州区西溪南村开跑，来自全国26个省区市的5000名“村跑”爱好者涌入这座千年古村。 作为2026年全国“村跑”...</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-title="2026全国“村跑”首站安徽徽州开跑" data-url="https://www.xinhuanet.com/20260426/71ae51b2b0a94b8cbcb459e172bac206/c.html">
+                    🔍 深度探索
+                </button>
+            </div>
+        </div>
+    
+            </div>
+        </div>
+    
+
+        <div class="category-section" id="category-2">
+            <div class="category-header">
+                <span class="category-badge">军事</span>
+                <span class="category-count">1 篇文章</span>
+            </div>
+            <div class="articles-grid">
+                
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://www.xinhuanet.com/20260426/3815009ada824be891b88c38d2f023f3/c.html" target="_blank" title="点击打开原文">
+                    伊朗说战事致3468人死亡 逾四成为平民
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 2026-04-26 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 95.0%
+                </span>
+            </div>
+            <div class="article-preview">新华社德黑兰4月26日电 伊朗伊斯兰共和国通讯社26日报道说，美国和以色列对伊朗采取军事行动以来，已有3468人丧生，平民占比超过40%。 报道援引伊朗烈士和退伍军人事务基金会的统计数据说，战事已造成...</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-title="伊朗说战事致3468人死亡 逾四成为平民" data-url="https://www.xinhuanet.com/20260426/3815009ada824be891b88c38d2f023f3/c.html">
+                    🔍 深度探索
+                </button>
+            </div>
+        </div>
+    
+            </div>
+        </div>
+    
+
+        <div class="category-section" id="category-3">
+            <div class="category-header">
+                <span class="category-badge">国际</span>
+                <span class="category-count">6 篇文章</span>
+            </div>
+            <div class="articles-grid">
+                
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://www.xinhuanet.com/20260426/2b48e578ec2842d793a1d44e2db8fd81/c.html" target="_blank" title="点击打开原文">
+                    美国印第安纳州发生枪击事件致9人受伤
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 2026-04-26 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 95.0%
+                </span>
+            </div>
+            <div class="article-preview">新华社纽约4月26日电（记者施春）据警方消息，美国印第安纳州布卢明顿市印第安纳大学附近26日凌晨发生枪击事件，造成9人受伤。目前嫌犯仍然在逃。</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-title="美国印第安纳州发生枪击事件致9人受伤" data-url="https://www.xinhuanet.com/20260426/2b48e578ec2842d793a1d44e2db8fd81/c.html">
+                    🔍 深度探索
+                </button>
+            </div>
+        </div>
+    
+
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://www.xinhuanet.com/20260426/54876aac43c7466ab4347cef3a22eb7b/c.html" target="_blank" title="点击打开原文">
+                    伊朗外长抵达巴基斯坦
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 2026-04-26 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 95.0%
+                </span>
+            </div>
+            <div class="article-preview">新华社伊斯兰堡4月26日电（记者邹学冕 杨恺）伊朗外交部长阿拉格齐所乘飞机于26日傍晚抵达位于巴首都伊斯兰堡附近的努尔汗空军基地。 巴基斯坦消息人士告诉新华社记者，阿拉格齐将于当晚与巴方高级别官员举行...</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-title="伊朗外长抵达巴基斯坦" data-url="https://www.xinhuanet.com/20260426/54876aac43c7466ab4347cef3a22eb7b/c.html">
+                    🔍 深度探索
+                </button>
+            </div>
+        </div>
+    
+
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://www.xinhuanet.com/20260426/d6d0df65a1d640aeab6854a55e0f6c54/c.html" target="_blank" title="点击打开原文">
+                    伊朗议会要员：所有通过霍尔木兹海峡的船只必须缴纳通行费
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 2026-04-26 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 95.0%
+                </span>
+            </div>
+            <div class="article-preview">新华社德黑兰4月26日电 伊朗伊斯兰议会国家安全和外交政策委员会主席易卜拉欣·阿齐兹26日说，所有通过霍尔木兹海峡的船只必须缴纳通行费。 阿齐兹当天在社交媒体上发文说：“47年的热情好客时代已结束，所...</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-title="伊朗议会要员：所有通过霍尔木兹海峡的船只必须缴纳通行费" data-url="https://www.xinhuanet.com/20260426/d6d0df65a1d640aeab6854a55e0f6c54/c.html">
+                    🔍 深度探索
+                </button>
+            </div>
+        </div>
+    
+
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://www.xinhuanet.com/20260426/441c189fc61846a88e2fbdd2908be29c/c.html" target="_blank" title="点击打开原文">
+                    伊朗外长向巴基斯坦递交停战条件
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 2026-04-26 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 95.0%
+                </span>
+            </div>
+            <div class="article-preview">新华社德黑兰4月26日电 据伊朗塔斯尼姆通讯社26日报道，伊朗外长阿拉格齐当天前往巴基斯坦展开磋商。除双边关系会谈外，阿拉格齐将伊朗结束战事的条件转交给巴基斯坦，条件包括在霍尔木兹海峡实施新的法律制度...</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-title="伊朗外长向巴基斯坦递交停战条件" data-url="https://www.xinhuanet.com/20260426/441c189fc61846a88e2fbdd2908be29c/c.html">
+                    🔍 深度探索
+                </button>
+            </div>
+        </div>
+    
+
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://www.xinhuanet.com/20260426/32e2b7b8d50f4dfa838bfe4a26ea3b86/c.html" target="_blank" title="点击打开原文">
+                    英美领导人通话讨论霍尔木兹海峡通航紧迫性
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 2026-04-26 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 95.0%
+                </span>
+            </div>
+            <div class="article-preview">新华社伦敦4月26日电（记者于艾岑）据英国首相府26日发布的声明，英国首相斯塔默当天下午与美国总统特朗普通话。双方认为，霍尔木兹海峡事态对全球经济和全世界人民的生活成本造成严重影响，海峡通航需求紧迫。...</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-title="英美领导人通话讨论霍尔木兹海峡通航紧迫性" data-url="https://www.xinhuanet.com/20260426/32e2b7b8d50f4dfa838bfe4a26ea3b86/c.html">
+                    🔍 深度探索
+                </button>
+            </div>
+        </div>
+    
+
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://www.xinhuanet.com/20260426/5d77a899cdca48d9b6c57e8edaa45950/c.html" target="_blank" title="点击打开原文">
+                    普京：俄罗斯人民铭记俄朝士兵并肩作战的英勇事迹
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 2026-04-26 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 95.0%
+                </span>
+            </div>
+            <div class="article-preview">新华社莫斯科4月26日电（记者黄河）俄罗斯总统普京26日在致朝鲜海外军事作战功勋纪念馆开馆的贺信中说，俄罗斯人民铭记俄朝士兵并肩作战的英勇事迹。 普京说，纪念馆开馆正值俄收复库尔斯克州一周年之际。在库...</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-title="普京：俄罗斯人民铭记俄朝士兵并肩作战的英勇事迹" data-url="https://www.xinhuanet.com/20260426/5d77a899cdca48d9b6c57e8edaa45950/c.html">
+                    🔍 深度探索
+                </button>
+            </div>
+        </div>
+    
+            </div>
+        </div>
+    
+
+        <div class="category-section" id="category-4">
+            <div class="category-header">
+                <span class="category-badge">文化</span>
+                <span class="category-count">1 篇文章</span>
+            </div>
+            <div class="articles-grid">
+                
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://www.xinhuanet.com/ci/20260420/df8b5534b9654ac58d32d7a82df85c18/c.html" target="_blank" title="点击打开原文">
+                    文化奇遇记｜“苏超”开赛，文创产品火出圈
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 2026-04-20 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 95.0%
+                </span>
+            </div>
+            <div class="article-preview">2026江苏省城市足球联赛已激情揭幕，赛场之外的文创赛道同样火热。各具特色的文创产品以城市记忆为底色、以足球热爱为纽带，让“苏超”不止于竞技，更成为一场温暖的城市文化奇遇。 采访：赵雨菲 编导：孙姝颖...</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-title="文化奇遇记｜“苏超”开赛，文创产品火出圈" data-url="https://www.xinhuanet.com/ci/20260420/df8b5534b9654ac58d32d7a82df85c18/c.html">
+                    🔍 深度探索
+                </button>
+            </div>
+        </div>
+    
+            </div>
+        </div>
+    
+
+        <div class="category-section" id="category-5">
+            <div class="category-header">
+                <span class="category-badge">社会</span>
+                <span class="category-count">3 篇文章</span>
+            </div>
+            <div class="articles-grid">
+                
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://www.xinhuanet.com/depthobserve/zhl.html" target="_blank" title="点击打开原文">
+                    新华名专栏_新华网
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 None</span>
+                <span class="meta-badge confidence-medium">
+                    🎯 置信度: 60.0%
+                </span>
+            </div>
+            <div class="article-preview">新华名专栏_新华网</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-title="新华名专栏_新华网" data-url="https://www.xinhuanet.com/depthobserve/zhl.html">
+                    🔍 深度探索
+                </button>
+            </div>
+        </div>
+    
+
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://www.xinhuanet.com/depthobserve/xhsply.html" target="_blank" title="点击打开原文">
+                    新华名专栏_新华网
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 None</span>
+                <span class="meta-badge confidence-medium">
+                    🎯 置信度: 60.0%
+                </span>
+            </div>
+            <div class="article-preview">新华名专栏_新华网</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-title="新华名专栏_新华网" data-url="https://www.xinhuanet.com/depthobserve/xhsply.html">
+                    🔍 深度探索
+                </button>
+            </div>
+        </div>
+    
+
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://www.xinhuanet.com/depthobserve/xhdc.html" target="_blank" title="点击打开原文">
+                    新华名专栏_新华网
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 None</span>
+                <span class="meta-badge confidence-medium">
+                    🎯 置信度: 60.0%
+                </span>
+            </div>
+            <div class="article-preview">新华名专栏_新华网</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-title="新华名专栏_新华网" data-url="https://www.xinhuanet.com/depthobserve/xhdc.html">
+                    🔍 深度探索
+                </button>
+            </div>
+        </div>
+    
+            </div>
+        </div>
+    
+
+        <div class="category-section" id="category-6">
+            <div class="category-header">
+                <span class="category-badge">科技</span>
+                <span class="category-count">2 篇文章</span>
+            </div>
+            <div class="articles-grid">
+                
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://www.xinhuanet.com/digital/20260414/9a155460417d4f008c6ea6c76b8af22b/c.html" target="_blank" title="点击打开原文">
+                    新华网财经观察｜大疆影石专利案：人才流动引发的创新保护难题
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 2026-04-14 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 95.0%
+                </span>
+            </div>
+            <div class="article-preview">新华网北京4月14日电（记者丁峰 陈延特）深圳南山区，相距不过十余公里的两家科技企业，近日因6项专利对簿公堂——无人机巨头大疆创新（以下简称“大疆”）起诉科创板上市公司、影像设备领军者影石创新（以下简...</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-title="新华网财经观察｜大疆影石专利案：人才流动引发的创新保护难题" data-url="https://www.xinhuanet.com/digital/20260414/9a155460417d4f008c6ea6c76b8af22b/c.html">
+                    🔍 深度探索
+                </button>
+            </div>
+        </div>
+    
+
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://www.xinhuanet.com/digital/20260415/33413765d7d740bcb0aab0626ee6aebc/c.html" target="_blank" title="点击打开原文">
+                    国内首部GEO（生成式引擎优化）可信传播标准立项通过 即日起征集起草人与起草机构共同参与
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 2026-04-15 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 95.0%
+                </span>
+            </div>
+            <div class="article-preview">当生成式人工智能（GAI）开始重塑信息获取的方式，一种新的生成式引擎优化（GEO）赛道正迅速崛起。在AI颠覆传统迎来新机遇的同时，“语料投毒”、虚假信息、算法偏见等风险也浮出水面，各界对“信任”的要求...</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-title="国内首部GEO（生成式引擎优化）可信传播标准立项通过 即日起征集起草人与起草机构共同参与" data-url="https://www.xinhuanet.com/digital/20260415/33413765d7d740bcb0aab0626ee6aebc/c.html">
+                    🔍 深度探索
+                </button>
+            </div>
+        </div>
+    
+            </div>
+        </div>
+    
+            
+        <div class="summary-section" id="summary">
+            <div class="summary-header">
+                <span class="summary-badge">📋 新闻简报</span>
+            </div>
+            <div class="summary-content">
+                # 新闻简报<br><br>## 一、政治领域（详细总结）<br><br>### 主要事件与趋势<br><br>本日政治领域聚焦于中东局势的急剧升级，特别是伊朗与美国、以色列之间的军事冲突及其后续外交博弈。伊朗方面公布了战争伤亡数据，并提出了结束战事的强硬条件，包括要求所有通过霍尔木兹海峡的船只缴纳通行费，此举直接威胁全球能源运输命脉。与此同时，英美领导人紧急通话讨论霍尔木兹海峡通航的紧迫性，英法已着手制定恢复通航的军事方案。此外，俄罗斯总统普京高度赞扬朝鲜士兵在库尔斯克战役中的贡献，凸显了俄朝军事同盟的深化。美国方面，特朗普披露了白宫记者协会晚宴枪击案嫌疑人的极端动机。<br><br>### 关键数据与重要信息<br><br>- **伊朗战争伤亡**：伊朗官方数据显示，美以军事行动已造成3468人死亡，其中平民1460人（占比超40%），总伤亡约3.4万人。<br>- **霍尔木兹海峡新规**：伊朗议会国家安全委员会主席宣布，所有通过霍尔木兹海峡的船只必须缴纳通行费，结束“47年的热情好客时代”。<br>- **伊朗停战条件**：包括在霍尔木兹海峡实施新法律制度、获得赔偿、确保不再发动军事侵略、解除海上封锁等，且明确与核问题无关。<br>- **英美协调**：英国首相斯塔默与特朗普通话，认为海峡事态对全球经济和民生造成严重影响，通航需求紧迫。<br>- **俄朝同盟**：普京称朝鲜士兵在库尔斯克战役中展现“非凡勇气”，俄朝《全面战略伙伴关系条约》下的军事合作得到确认。<br><br>### 相关文章概要<br><br>1. **《特朗普：枪击案嫌疑人留下呼吁袭击政府官员的字条》**：特朗普透露，白宫记者协会晚宴枪击案嫌疑人留下呼吁袭击政府官员的字条，并持有“反基督教”观点。嫌疑人被当场制服，其家人此前曾向警方表达担忧。<br>2. **《伊朗外长抵达巴基斯坦》**：伊朗外长阿拉格齐抵达伊斯兰堡，将与巴方高级官员会谈。此前他于24-25日访问巴基斯坦后前往阿曼。<br>3. **《伊朗议会要员：所有通过霍尔木兹海峡的船只必须缴纳通行费》**：伊朗议会国家安全委员会主席阿齐兹宣布，结束47年免费通行，所有船只须缴费。<br>4. **《伊朗说战事致3468人死亡 逾四成为平民》**：伊朗官方公布美以军事行动造成的伤亡数据，强调平民伤亡严重。<br>5. **《伊朗外长向巴基斯坦递交停战条件》**：阿拉格齐向巴方转交伊朗结束战事的条件，包括霍尔木兹海峡新制度、赔偿、不再侵略、解除封锁等。<br>6. **《英美领导人通话讨论霍尔木兹海峡通航紧迫性》**：斯塔默与特朗普讨论海峡事态对全球经济的影响，并交流英法恢复通航倡议的进展。<br>7. **《普京：俄罗斯人民铭记俄朝士兵并肩作战的英勇事迹》**：普京在朝鲜海外军事作战功勋纪念馆开馆贺信中，高度赞扬朝鲜士兵在库尔斯克战役中的贡献，称其英雄事迹永载史册。<br><br>---<br><br>## 二、经济领域（详细总结）<br><br>### 主要事件与趋势<br><br>经济领域本日核心事件与中东地缘政治危机深度绑定。伊朗宣布对霍尔木兹海峡过往船只征收通行费，这一举措直接威胁全球石油和液化天然气运输通道，可能引发能源价格剧烈波动和全球供应链中断。英美领导人已就此紧急磋商，英法正推进恢复通航的军事规划。此外，伊朗提出的停战条件中包含“解除海上封锁”和“获得赔偿”，这些条款若无法
+            </div>
+        </div>
+    
+        </div>
+
+        <div class="footer">
+            <p>🤖 由互联网内容爬虫与智能分类系统自动生成</p>
+            <p style="margin-top: 5px;">数据来源: 新华网 (https://www.xinhuanet.com)</p>
+        </div>
+    </div>
+
+    <button class="back-to-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+        ↑
+    </button>
+
+    <div class="modal-overlay" id="deepExploreModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <div class="modal-header-content">
+                    <h2 id="modalTitle">🔍 深度探索 - 发展脉络分析</h2>
+                    <div class="modal-subtitle" id="modalSubtitle"></div>
+                </div>
+                <button class="modal-close-btn" id="modalCloseBtn" title="关闭">×</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <div class="modal-loading" id="modalLoading">
+                    <div class="spinner"></div>
+                    <div class="modal-loading-text">正在进行深度探索分析...</div>
+                    <div class="modal-loading-subtitle">请稍候，AI正在分析相关新闻并生成发展脉络</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const backToTopBtn = document.querySelector('.back-to-top');
+        
+        window.addEventListener('scroll', function() {
+            if (window.scrollY > 300) {
+                backToTopBtn.classList.add('visible');
+            } else {
+                backToTopBtn.classList.remove('visible');
+            }
+        });
+
+        document.querySelectorAll('a[href^="#"]').forEach(function(anchor) {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                var target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        var currentDeepExploreBtn = null;
+        var currentArticleTitle = '';
+        var currentArticleUrl = '';
+
+        function getApiBaseUrl() {
+            if (window.location.protocol === 'file:') {
+                return null;
+            }
+            var path = window.location.pathname;
+            if (path && path.includes('/report/')) {
+                return '..';
+            }
+            return '';
+        }
+
+        function openDeepExploreModal(articleTitle, articleUrl, btn) {
+            currentDeepExploreBtn = btn;
+            currentArticleTitle = articleTitle;
+            currentArticleUrl = articleUrl;
+
+            var modal = document.getElementById('deepExploreModal');
+            var modalBody = document.getElementById('modalBody');
+            var modalSubtitle = document.getElementById('modalSubtitle');
+
+            modalSubtitle.textContent = articleTitle;
+
+            modalBody.innerHTML = `
+                <div class="modal-loading" id="modalLoading">
+                    <div class="spinner"></div>
+                    <div class="modal-loading-text">正在进行深度探索分析...</div>
+                    <div class="modal-loading-subtitle">请稍候，AI正在分析相关新闻并生成发展脉络</div>
+                </div>
+            `;
+
+            modal.classList.add('visible');
+            document.body.style.overflow = 'hidden';
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span><span>分析中...</span>';
+
+            fetchDeepExploreData(articleTitle, articleUrl);
+        }
+
+        function fetchDeepExploreData(articleTitle, articleUrl) {
+            var apiBase = getApiBaseUrl();
+            
+            if (apiBase === null) {
+                showDeepExploreError('需要通过 Web 服务器访问', '请先启动程序，在浏览器中访问 http://localhost:5000，运行爬虫任务后点击"查看详细报告"链接。');
+                return;
+            }
+
+            var apiUrl = (apiBase ? apiBase + '/' : '') + 'api/deep-explore';
+
+            fetch(apiUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    article_title: articleTitle,
+                    article_url: articleUrl
+                })
+            })
+            .then(function(response) {
+                return response.json();
+            })
+            .then(function(data) {
+                if (data.success) {
+                    renderDeepExploreResult(data);
+                } else {
+                    showDeepExploreError('深度探索失败', data.message || '未知错误');
+                }
+            })
+            .catch(function(error) {
+                showDeepExploreError('网络请求失败', error.message);
+            })
+            .finally(function() {
+                if (currentDeepExploreBtn) {
+                    currentDeepExploreBtn.disabled = false;
+                    currentDeepExploreBtn.innerHTML = '🔍 深度探索';
+                }
+            });
+        }
+
+        function renderDeepExploreResult(data) {
+            var modalBody = document.getElementById('modalBody');
+            var relatedArticles = data.related_articles || [];
+            var summary = data.summary;
+
+            var html = '';
+
+            if (relatedArticles.length > 0) {
+                html += `
+                    <div class="modal-section">
+                        <div class="modal-section-header">
+                            <span class="modal-section-title">📰 近五天相关新闻</span>
+                            <span class="modal-section-count">` + relatedArticles.length + ` 篇</span>
+                        </div>
+                        <div class="timeline-items">
+                `;
+
+                var sortedArticles = relatedArticles.slice().sort(function(a, b) {
+                    var dateA = a.publish_time || '';
+                    var dateB = b.publish_time || '';
+                    return dateB.localeCompare(dateA);
+                });
+
+                for (var i = 0; i < sortedArticles.length; i++) {
+                    var article = sortedArticles[i];
+                    var title = article.title || '无标题';
+                    var url = article.url || '#';
+                    var publishTime = article.publish_time || '未知时间';
+                    var preview = article.preview || '';
+
+                    html += `
+                        <div class="timeline-item">
+                            <div class="timeline-date">` + escapeHtml(publishTime) + `</div>
+                            <div class="timeline-title-item">
+                                <a href="` + escapeHtml(url) + `" target="_blank">` + escapeHtml(title) + `</a>
+                            </div>
+                    `;
+
+                    if (preview) {
+                        html += '<div class="timeline-preview">' + escapeHtml(preview) + '</div>';
+                    }
+
+                    html += '</div>';
+                }
+
+                html += `
+                        </div>
+                    </div>
+                `;
+            } else {
+                html += `
+                    <div class="modal-section">
+                        <div class="modal-section-header">
+                            <span class="modal-section-title">📰 近五天相关新闻</span>
+                        </div>
+                        <div class="empty-state">
+                            <div class="empty-icon">😔</div>
+                            <div class="empty-text">
+                                未找到相关的历史新闻报道<br>
+                                <small>系统将基于当前文章标题进行推测性分析</small>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (summary) {
+                html += `
+                    <div class="modal-section">
+                        <div class="modal-section-header">
+                            <span class="modal-section-title">🤖 AI发展脉络分析</span>
+                        </div>
+                        <div class="summary-container">
+                            <div class="summary-label">📋 分析结果</div>
+                            <div class="summary-content">` + escapeHtml(summary) + `</div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                html += `
+                    <div class="modal-section">
+                        <div class="modal-section-header">
+                            <span class="modal-section-title">🤖 AI发展脉络分析</span>
+                        </div>
+                        <div class="empty-state">
+                            <div class="empty-icon">⚠️</div>
+                            <div class="empty-text">
+                                未能生成发展脉络分析<br>
+                                <small>请检查 API 配置是否正确</small>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            modalBody.innerHTML = html;
+        }
+
+        function showDeepExploreError(title, message) {
+            var modalBody = document.getElementById('modalBody');
+
+            modalBody.innerHTML = `
+                <div class="error-state">
+                    <div class="error-icon">⚠️</div>
+                    <div class="error-text">` + escapeHtml(title) + `</div>
+                    <div class="error-details">` + escapeHtml(message) + `</div>
+                </div>
+            `;
+        }
+
+        function closeDeepExploreModal() {
+            var modal = document.getElementById('deepExploreModal');
+            modal.classList.remove('visible');
+            document.body.style.overflow = '';
+
+            if (currentDeepExploreBtn) {
+                currentDeepExploreBtn.disabled = false;
+                currentDeepExploreBtn.innerHTML = '🔍 深度探索';
+            }
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            var div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        document.getElementById('modalCloseBtn').addEventListener('click', closeDeepExploreModal);
+
+        document.getElementById('deepExploreModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeDeepExploreModal();
+            }
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeDeepExploreModal();
+            }
+        });
+
+        function initDeepExploreButtons() {
+            var isFileProtocol = window.location.protocol === 'file:';
+            var deepExploreBtns = document.querySelectorAll('.deep-explore-btn');
+            
+            deepExploreBtns.forEach(function(btn) {
+                if (isFileProtocol) {
+                    btn.style.opacity = '0.6';
+                    btn.title = '需要通过 Web 服务器访问此功能';
+                    btn.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        alert('⚠️ 深度探索功能需要通过 Web 服务器访问！\n\n请先启动程序，然后在浏览器中访问 http://localhost:5000，\n运行爬虫任务后点击"查看详细报告"链接。');
+                    });
+                } else {
+                    btn.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        var articleTitle = btn.getAttribute('data-title');
+                        var articleUrl = btn.getAttribute('data-url');
+                        if (articleTitle) {
+                            openDeepExploreModal(articleTitle, articleUrl, btn);
+                        }
+                    });
+                }
+            });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initDeepExploreButtons);
+        } else {
+            initDeepExploreButtons();
+        }
+    </script>
+</body>
+</html>
