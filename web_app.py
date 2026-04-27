@@ -14,6 +14,9 @@ from text_classifier import TextClassifier
 from website_analyzer import WebsiteAnalyzer
 from universal_crawler import UniversalCrawler
 from deep_explorer import DeepExplorer
+from similarity_analyzer import SimilarityAnalyzer
+from correlation_cloud import CorrelationCloudGenerator
+from cloud_analyzer import CloudAnalyzer
 
 app = Flask(__name__)
 
@@ -22,7 +25,10 @@ task_status = {
     "messages": [],
     "result": None,
     "error": None,
-    "interested_categories": []
+    "interested_categories": [],
+    "correlation_cloud_data": None,
+    "cloud_analysis": None,
+    "classified_articles": None
 }
 
 def log_message(message):
@@ -201,7 +207,7 @@ def run_crawler_task(user_input: str, interested_categories: list = None):
             log_func=log_message
         )
 
-        log_message(f"\n[步骤 5/6] 生成新闻简报...")
+        log_message(f"\n[步骤 5/7] 生成新闻简报...")
         news_summary = classifier.summarize(classified_articles, interested_categories=interested_categories)
         
         if news_summary:
@@ -212,7 +218,72 @@ def run_crawler_task(user_input: str, interested_categories: list = None):
         else:
             log_message("  新闻简报生成失败（API调用失败或未配置API密钥）")
 
-        log_message(f"\n[步骤 6/6] 生成可视化HTML报告...")
+        task_status["classified_articles"] = classified_articles
+
+        correlation_cloud_data = None
+        cloud_analysis = None
+        
+        log_message(f"\n[步骤 6/7] 生成相关性云图...")
+        
+        try:
+            cloud_generator = CorrelationCloudGenerator()
+            
+            log_message("  正在收集深度探索的相关文章...")
+            explorer = DeepExplorer()
+            related_articles = []
+            
+            if len(classified_articles) >= 1:
+                main_article = classified_articles[0]
+                related_articles = explorer.search_related_articles(
+                    article_url=main_article.get("url", ""),
+                    article_title=main_article.get("title", ""),
+                    max_articles=10,
+                    days_back=5
+                )
+                log_message(f"  从深度探索找到 {len(related_articles)} 篇相关文章")
+            
+            log_message("  正在计算文章相似度...")
+            cloud_data = cloud_generator.generate_cloud(
+                articles=classified_articles,
+                related_articles=related_articles
+            )
+            
+            if cloud_data:
+                correlation_cloud_data = cloud_data.to_dict()
+                task_status["correlation_cloud_data"] = correlation_cloud_data
+                log_message(f"  云图生成完成: {len(cloud_data.nodes)} 个节点, {len(cloud_data.edges)} 条边")
+            else:
+                log_message("  云图生成失败或文章数量不足")
+            
+            if correlation_cloud_data:
+                log_message(f"\n[步骤 7/7] 生成云图深度分析...")
+                
+                try:
+                    cloud_analyzer = CloudAnalyzer()
+                    analysis_result = cloud_analyzer.analyze_cloud(cloud_data)
+                    
+                    if analysis_result:
+                        cloud_analysis = {
+                            "full_analysis": analysis_result.full_analysis,
+                            "summary": analysis_result.summary,
+                            "key_insights": analysis_result.key_insights,
+                            "domain_analysis": analysis_result.domain_analysis
+                        }
+                        task_status["cloud_analysis"] = cloud_analysis
+                        log_message("  云图分析完成")
+                    else:
+                        log_message("  云图分析失败")
+                except Exception as e:
+                    log_message(f"  云图分析出错: {e}")
+            else:
+                log_message(f"\n[步骤 7/7] 跳过云图分析（无云图数据）")
+        
+        except Exception as e:
+            log_message(f"  云图生成出错: {e}")
+            import traceback
+            log_message(traceback.format_exc())
+
+        log_message(f"\n[最终步骤] 生成可视化HTML报告...")
 
         html_output_path = os.path.join(os.path.dirname(__file__), "news_report.html")
         website_description = website_info.get("description", "自动抓取与智能分类")
@@ -223,7 +294,9 @@ def run_crawler_task(user_input: str, interested_categories: list = None):
             website_url=website_url,
             website_description=website_description,
             news_summary=news_summary,
-            interested_categories=interested_categories
+            interested_categories=interested_categories,
+            correlation_cloud_data=correlation_cloud_data,
+            cloud_analysis=cloud_analysis
         )
         log_message(f"HTML报告已生成: {html_output_path}")
 
@@ -235,7 +308,9 @@ def run_crawler_task(user_input: str, interested_categories: list = None):
             "website_name": website_name,
             "website_url": website_url,
             "article_count": len(classified_articles),
-            "report_path": "news_report.html"
+            "report_path": "news_report.html",
+            "has_correlation_cloud": correlation_cloud_data is not None,
+            "has_cloud_analysis": cloud_analysis is not None
         }
 
     except Exception as e:
@@ -623,6 +698,139 @@ def test_config():
         return jsonify({
             'success': False,
             'message': f'API测试失败: {str(e)}'
+        })
+
+@app.route('/api/correlation-cloud')
+def get_correlation_cloud():
+    """获取相关性云图数据"""
+    global task_status
+    
+    cloud_data = task_status.get('correlation_cloud_data')
+    if cloud_data is None:
+        return jsonify({
+            'success': False,
+            'message': '没有云图数据，请先执行爬虫任务'
+        })
+    
+    return jsonify({
+        'success': True,
+        'correlation_cloud': cloud_data
+    })
+
+@app.route('/api/cloud-analysis')
+def get_cloud_analysis():
+    """获取云图深度分析结果"""
+    global task_status
+    
+    analysis = task_status.get('cloud_analysis')
+    if analysis is None:
+        return jsonify({
+            'success': False,
+            'message': '没有云图分析数据，请先执行爬虫任务'
+        })
+    
+    return jsonify({
+        'success': True,
+        'cloud_analysis': analysis
+    })
+
+@app.route('/api/regenerate-cloud', methods=['POST'])
+def regenerate_cloud():
+    """重新生成相关性云图"""
+    global task_status
+    
+    if task_status['running']:
+        return jsonify({
+            'success': False,
+            'message': '任务正在执行中，请稍候'
+        })
+    
+    classified_articles = task_status.get('classified_articles')
+    if not classified_articles:
+        return jsonify({
+            'success': False,
+            'message': '没有可用的文章数据，请先执行爬虫任务'
+        })
+    
+    try:
+        log_message("\n" + "="*60)
+        log_message("  重新生成相关性云图")
+        log_message("="*60)
+        
+        data = request.get_json() or {}
+        similarity_threshold = data.get('similarity_threshold', 0.65)
+        use_domain_only = data.get('use_domain_only', False)
+        
+        cloud_generator = CorrelationCloudGenerator()
+        
+        log_message("  正在收集深度探索的相关文章...")
+        explorer = DeepExplorer()
+        related_articles = []
+        
+        if len(classified_articles) >= 1:
+            main_article = classified_articles[0]
+            related_articles = explorer.search_related_articles(
+                article_url=main_article.get("url", ""),
+                article_title=main_article.get("title", ""),
+                max_articles=10,
+                days_back=5
+            )
+            log_message(f"  从深度探索找到 {len(related_articles)} 篇相关文章")
+        
+        log_message("  正在计算文章相似度...")
+        log_message(f"  相似度阈值: {similarity_threshold}")
+        log_message(f"  仅使用领域相似度: {'是' if use_domain_only else '否'}")
+        
+        cloud_data = cloud_generator.generate_cloud(
+            articles=classified_articles,
+            related_articles=related_articles,
+            similarity_threshold=similarity_threshold,
+            use_domain_only=use_domain_only
+        )
+        
+        correlation_cloud_data = None
+        cloud_analysis = None
+        
+        if cloud_data:
+            correlation_cloud_data = cloud_data.to_dict()
+            task_status["correlation_cloud_data"] = correlation_cloud_data
+            log_message(f"  云图生成完成: {len(cloud_data.nodes)} 个节点, {len(cloud_data.edges)} 条边")
+            
+            log_message("  正在生成云图深度分析...")
+            try:
+                cloud_analyzer = CloudAnalyzer()
+                analysis_result = cloud_analyzer.analyze_cloud(cloud_data)
+                
+                if analysis_result:
+                    cloud_analysis = {
+                        "full_analysis": analysis_result.full_analysis,
+                        "summary": analysis_result.summary,
+                        "key_insights": analysis_result.key_insights,
+                        "domain_analysis": analysis_result.domain_analysis
+                    }
+                    task_status["cloud_analysis"] = cloud_analysis
+                    log_message("  云图分析完成")
+                else:
+                    log_message("  云图分析失败")
+            except Exception as e:
+                log_message(f"  云图分析出错: {e}")
+        
+        log_message("  重新生成完成!")
+        log_message("="*60 + "\n")
+        
+        return jsonify({
+            'success': True,
+            'has_correlation_cloud': correlation_cloud_data is not None,
+            'has_cloud_analysis': cloud_analysis is not None,
+            'message': '云图已重新生成'
+        })
+        
+    except Exception as e:
+        import traceback
+        log_message(traceback.format_exc())
+        return jsonify({
+            'success': False,
+            'message': f'重新生成云图失败: {str(e)}'
         })
 
 if __name__ == '__main__':

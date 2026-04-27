@@ -12,6 +12,10 @@ from text_classifier import TextClassifier
 from gui import CrawlerGUI
 from website_analyzer import WebsiteAnalyzer
 from universal_crawler import UniversalCrawler
+from deep_explorer import DeepExplorer
+from similarity_analyzer import SimilarityAnalyzer
+from correlation_cloud import CorrelationCloudGenerator
+from cloud_analyzer import CloudAnalyzer
 
 
 class OutputFormatter:
@@ -181,7 +185,7 @@ def run_crawler_for_website(website_info: Dict, gui: CrawlerGUI = None) -> List[
         log_func=log_message
     )
 
-    log_message(f"\n[步骤 5/6] 生成新闻简报...")
+    log_message(f"\n[步骤 5/8] 生成新闻简报...")
     news_summary = classifier.summarize(classified_articles)
     
     if news_summary:
@@ -192,7 +196,78 @@ def run_crawler_for_website(website_info: Dict, gui: CrawlerGUI = None) -> List[
     else:
         log_message("  新闻简报生成失败（API调用失败或未配置API密钥）")
 
-    log_message(f"\n[步骤 6/6] 输出结果...")
+    correlation_cloud_data = None
+    cloud_analysis = None
+    
+    log_message(f"\n[步骤 6/8] 生成相关性云图...")
+    
+    try:
+        cloud_generator = CorrelationCloudGenerator()
+        
+        log_message("  正在收集深度探索的相关文章...")
+        explorer = DeepExplorer()
+        related_articles = []
+        
+        if len(classified_articles) >= 1:
+            main_article = classified_articles[0]
+            related_articles = explorer.search_related_articles(
+                article_url=main_article.get("url", ""),
+                article_title=main_article.get("title", ""),
+                max_articles=10,
+                days_back=5
+            )
+            log_message(f"  从深度探索找到 {len(related_articles)} 篇相关文章")
+        
+        log_message("  正在计算文章相似度...")
+        cloud_data = cloud_generator.generate_cloud(
+            articles=classified_articles,
+            related_articles=related_articles
+        )
+        
+        if cloud_data:
+            correlation_cloud_data = cloud_data.to_dict()
+            log_message(f"  云图生成完成: {len(cloud_data.nodes)} 个节点, {len(cloud_data.edges)} 条边")
+        else:
+            log_message("  云图生成失败或文章数量不足")
+        
+        if correlation_cloud_data:
+            log_message(f"\n[步骤 7/8] 生成云图深度分析...")
+            
+            try:
+                cloud_analyzer = CloudAnalyzer()
+                analysis_result = cloud_analyzer.analyze_cloud(cloud_data)
+                
+                if analysis_result:
+                    cloud_analysis = {
+                        "full_analysis": analysis_result.full_analysis,
+                        "summary": analysis_result.summary,
+                        "key_insights": analysis_result.key_insights,
+                        "domain_analysis": analysis_result.domain_analysis
+                    }
+                    log_message("  云图分析完成")
+                    
+                    log_message("\n" + "="*60)
+                    log_message("  📊 云图分析摘要")
+                    log_message("="*60)
+                    log_message(analysis_result.summary)
+                    
+                    if analysis_result.key_insights:
+                        log_message("\n【关键洞察】")
+                        for insight in analysis_result.key_insights[:3]:
+                            log_message(f"  • {insight}")
+                else:
+                    log_message("  云图分析失败")
+            except Exception as e:
+                log_message(f"  云图分析出错: {e}")
+        else:
+            log_message(f"\n[步骤 7/8] 跳过云图分析（无云图数据）")
+    
+    except Exception as e:
+        log_message(f"  云图生成出错: {e}")
+        import traceback
+        log_message(traceback.format_exc())
+
+    log_message(f"\n[步骤 8/8] 输出结果...")
 
     log_message("\n" + "="*60)
     log_message("  详细文章信息")
@@ -218,7 +293,9 @@ def run_crawler_for_website(website_info: Dict, gui: CrawlerGUI = None) -> List[
         website_name=website_name,
         website_url=website_url,
         website_description=website_description,
-        news_summary=news_summary
+        news_summary=news_summary,
+        correlation_cloud_data=correlation_cloud_data,
+        cloud_analysis=cloud_analysis
     )
     log_message(f"HTML报告已生成: {html_output_path}")
 

@@ -654,6 +654,243 @@ class HTMLOutputter:
             font-weight: 700;
         }
 
+        .cloud-section {
+            margin-bottom: 50px;
+        }
+
+        .cloud-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e91e63;
+        }
+
+        .cloud-badge {
+            background: linear-gradient(135deg, #e91e63 0%, #9c27b0 100%);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-right: 15px;
+        }
+
+        .cloud-stats {
+            background: #f8f9fa;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            color: #495057;
+        }
+
+        .cloud-container {
+            position: relative;
+            width: 100%;
+            height: 600px;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid #667eea;
+        }
+
+        .cloud-canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        .cloud-tooltip {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.9);
+            color: #fff;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            pointer-events: none;
+            z-index: 1000;
+            max-width: 300px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            display: none;
+        }
+
+        .cloud-tooltip.visible {
+            display: block;
+        }
+
+        .cloud-tooltip-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #667eea;
+        }
+
+        .cloud-tooltip-category {
+            font-size: 0.8rem;
+            margin-bottom: 6px;
+            color: #aaa;
+        }
+
+        .cloud-tooltip-content {
+            font-size: 0.8rem;
+            color: #ddd;
+            line-height: 1.5;
+        }
+
+        .cloud-legend {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 0.8rem;
+        }
+
+        .cloud-legend-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #667eea;
+        }
+
+        .cloud-legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .cloud-legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .cloud-legend-label {
+            color: #ddd;
+        }
+
+        .cloud-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .cloud-control-btn {
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border: none;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .cloud-control-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .cloud-analysis-section {
+            margin-top: 30px;
+        }
+
+        .cloud-analysis-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #2ecc71;
+        }
+
+        .cloud-analysis-badge {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-right: 15px;
+        }
+
+        .cloud-analysis-container {
+            background: linear-gradient(135deg, #f0fff4 0%, #e8f5e9 100%);
+            border-radius: 12px;
+            padding: 25px;
+            border-left: 4px solid #2ecc71;
+        }
+
+        .cloud-analysis-content {
+            font-size: 0.95rem;
+            line-height: 1.8;
+            color: #333;
+            white-space: pre-wrap;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .cloud-insights {
+            margin-top: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+        }
+
+        .cloud-insight-card {
+            background: #fff;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px;
+            border-left: 3px solid #2ecc71;
+        }
+
+        .cloud-insight-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #27ae60;
+        }
+
+        .cloud-insight-content {
+            font-size: 0.85rem;
+            color: #6c757d;
+            line-height: 1.5;
+        }
+
+        .cloud-loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: #fff;
+        }
+
+        .cloud-loading .spinner {
+            width: 48px;
+            height: 48px;
+            border: 3px solid rgba(102, 126, 234, 0.2);
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        .cloud-empty {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: #aaa;
+        }
+
+        .cloud-empty-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
         @media (max-width: 768px) {
             body {
                 padding: 10px;
@@ -997,6 +1234,296 @@ class HTMLOutputter:
             }
         });
 
+        var cloudCanvas = null;
+        var cloudCtx = null;
+        var cloudNodes = [];
+        var cloudEdges = [];
+        var cloudAnimationId = null;
+        var isCloudAnimating = true;
+        var hoveredNode = null;
+
+        function initCorrelationCloud() {
+            if (typeof cloudData === 'undefined' || !cloudData) {
+                return;
+            }
+
+            cloudCanvas = document.getElementById('cloudCanvas');
+            if (!cloudCanvas) {
+                return;
+            }
+
+            cloudCtx = cloudCanvas.getContext('2d');
+            
+            var container = cloudCanvas.parentElement;
+            cloudCanvas.width = container.clientWidth;
+            cloudCanvas.height = container.clientHeight;
+
+            cloudNodes = cloudData.nodes || [];
+            cloudEdges = cloudData.edges || [];
+
+            initCloudPhysics();
+
+            cloudCanvas.addEventListener('mousemove', handleCloudMouseMove);
+            cloudCanvas.addEventListener('click', handleCloudClick);
+            cloudCanvas.addEventListener('mouseleave', function() {
+                hoveredNode = null;
+                hideCloudTooltip();
+            });
+
+            window.addEventListener('resize', function() {
+                if (cloudCanvas) {
+                    cloudCanvas.width = container.clientWidth;
+                    cloudCanvas.height = container.clientHeight;
+                }
+            });
+
+            startCloudAnimation();
+        }
+
+        function initCloudPhysics() {
+            var centerX = cloudCanvas.width / 2;
+            var centerY = cloudCanvas.height / 2;
+            var angleStep = (2 * Math.PI) / (cloudNodes.length || 1);
+
+            cloudNodes.forEach(function(node, index) {
+                if (!node.x || !node.y) {
+                    var angle = index * angleStep;
+                    var radius = 150 + Math.random() * 100;
+                    node.x = centerX + radius * Math.cos(angle);
+                    node.y = centerY + radius * Math.sin(angle);
+                }
+                node.vx = 0;
+                node.vy = 0;
+                node.fixed = false;
+            });
+        }
+
+        function updateCloudPhysics() {
+            if (!cloudNodes.length) return;
+
+            var centerX = cloudCanvas.width / 2;
+            var centerY = cloudCanvas.height / 2;
+            var damping = 0.9;
+            var repulsionStrength = 500;
+            var attractionStrength = 0.01;
+            var centerPullStrength = 0.001;
+
+            cloudNodes.forEach(function(node, i) {
+                if (node.fixed) return;
+
+                cloudNodes.forEach(function(other, j) {
+                    if (i === j) return;
+                    var dx = node.x - other.x;
+                    var dy = node.y - other.y;
+                    var dist = Math.sqrt(dx * dx + dy * dy) || 1;
+                    var minDist = 30 + (node.size || 1) * 10 + (other.size || 1) * 10;
+                    
+                    if (dist < minDist) {
+                        var force = repulsionStrength / (dist * dist);
+                        node.vx += (dx / dist) * force;
+                        node.vy += (dy / dist) * force;
+                    }
+                });
+            });
+
+            cloudEdges.forEach(function(edge) {
+                var sourceNode = cloudNodes.find(function(n) { return n.id === edge.source; });
+                var targetNode = cloudNodes.find(function(n) { return n.id === edge.target; });
+                
+                if (sourceNode && targetNode && !sourceNode.fixed && !targetNode.fixed) {
+                    var dx = targetNode.x - sourceNode.x;
+                    var dy = targetNode.y - sourceNode.y;
+                    var dist = Math.sqrt(dx * dx + dy * dy) || 1;
+                    var idealDist = 100 + (1 - edge.weight) * 100;
+                    
+                    if (dist > idealDist) {
+                        var force = (dist - idealDist) * attractionStrength * edge.weight;
+                        sourceNode.vx += (dx / dist) * force;
+                        sourceNode.vy += (dy / dist) * force;
+                        targetNode.vx -= (dx / dist) * force;
+                        targetNode.vy -= (dy / dist) * force;
+                    }
+                }
+            });
+
+            cloudNodes.forEach(function(node) {
+                if (node.fixed) return;
+                
+                node.vx += (centerX - node.x) * centerPullStrength;
+                node.vy += (centerY - node.y) * centerPullStrength;
+                
+                node.vx *= damping;
+                node.vy *= damping;
+                
+                node.x += node.vx;
+                node.y += node.vy;
+                
+                var margin = 50;
+                node.x = Math.max(margin, Math.min(cloudCanvas.width - margin, node.x));
+                node.y = Math.max(margin, Math.min(cloudCanvas.height - margin, node.y));
+            });
+        }
+
+        function drawCloud() {
+            if (!cloudCtx || !cloudNodes.length) return;
+
+            cloudCtx.clearRect(0, 0, cloudCanvas.width, cloudCanvas.height);
+
+            cloudEdges.forEach(function(edge) {
+                var sourceNode = cloudNodes.find(function(n) { return n.id === edge.source; });
+                var targetNode = cloudNodes.find(function(n) { return n.id === edge.target; });
+                
+                if (sourceNode && targetNode) {
+                    cloudCtx.beginPath();
+                    cloudCtx.moveTo(sourceNode.x, sourceNode.y);
+                    cloudCtx.lineTo(targetNode.x, targetNode.y);
+                    
+                    var alpha = 0.2 + edge.weight * 0.6;
+                    cloudCtx.strokeStyle = 'rgba(102, 126, 234, ' + alpha + ')';
+                    cloudCtx.lineWidth = 1 + edge.weight * 4;
+                    cloudCtx.stroke();
+                }
+            });
+
+            cloudNodes.forEach(function(node) {
+                var radius = 10 + (node.size || 1) * 5;
+                var color = categoryColors[node.category] || '#95a5a6';
+                
+                var isHovered = hoveredNode && hoveredNode.id === node.id;
+                
+                cloudCtx.beginPath();
+                cloudCtx.arc(node.x, node.y, radius, 0, 2 * Math.PI);
+                
+                var gradient = cloudCtx.createRadialGradient(
+                    node.x - radius * 0.3, node.y - radius * 0.3, 0,
+                    node.x, node.y, radius
+                );
+                gradient.addColorStop(0, isHovered ? '#fff' : lightenColor(color, 30));
+                gradient.addColorStop(1, color);
+                
+                cloudCtx.fillStyle = gradient;
+                cloudCtx.fill();
+                
+                if (isHovered) {
+                    cloudCtx.strokeStyle = '#fff';
+                    cloudCtx.lineWidth = 3;
+                    cloudCtx.stroke();
+                }
+                
+                cloudCtx.fillStyle = '#fff';
+                cloudCtx.font = 'bold 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+                cloudCtx.textAlign = 'center';
+                cloudCtx.textBaseline = 'middle';
+                
+                var title = node.title || '';
+                var displayTitle = title.length > 8 ? title.substring(0, 8) + '...' : title;
+                cloudCtx.fillText(displayTitle, node.x, node.y);
+            });
+        }
+
+        function lightenColor(color, percent) {
+            var num = parseInt(color.replace('#', ''), 16);
+            var amt = Math.round(2.55 * percent);
+            var R = (num >> 16) + amt;
+            var G = (num >> 8 & 0x00FF) + amt;
+            var B = (num & 0x0000FF) + amt;
+            return '#' + (0x1000000 + 
+                (R < 255 ? R < 1 ? 0 : R : 255) * 0x10000 + 
+                (G < 255 ? G < 1 ? 0 : G : 255) * 0x100 + 
+                (B < 255 ? B < 1 ? 0 : B : 255)
+            ).toString(16).slice(1);
+        }
+
+        function handleCloudMouseMove(e) {
+            var rect = cloudCanvas.getBoundingClientRect();
+            var mouseX = e.clientX - rect.left;
+            var mouseY = e.clientY - rect.top;
+
+            hoveredNode = null;
+            
+            for (var i = cloudNodes.length - 1; i >= 0; i--) {
+                var node = cloudNodes[i];
+                var radius = 10 + (node.size || 1) * 5;
+                var dx = mouseX - node.x;
+                var dy = mouseY - node.y;
+                var dist = Math.sqrt(dx * dx + dy * dy);
+                
+                if (dist <= radius) {
+                    hoveredNode = node;
+                    showCloudTooltip(node, e.clientX, e.clientY);
+                    cloudCanvas.style.cursor = 'pointer';
+                    return;
+                }
+            }
+            
+            cloudCanvas.style.cursor = 'default';
+            hideCloudTooltip();
+        }
+
+        function handleCloudClick(e) {
+            if (!hoveredNode) return;
+
+            var url = hoveredNode.url;
+            if (url && url !== '#') {
+                window.open(url, '_blank');
+            }
+        }
+
+        function showCloudTooltip(node, x, y) {
+            var tooltip = document.getElementById('cloudTooltip');
+            if (!tooltip) return;
+
+            document.getElementById('tooltipTitle').textContent = node.title || '无标题';
+            document.getElementById('tooltipCategory').textContent = '分类: ' + (node.category || '未分类');
+            document.getElementById('tooltipContent').textContent = 
+                (node.content_preview || '点击查看原文').substring(0, 100) + '...';
+
+            tooltip.style.left = (x + 15) + 'px';
+            tooltip.style.top = (y + 15) + 'px';
+            tooltip.classList.add('visible');
+        }
+
+        function hideCloudTooltip() {
+            var tooltip = document.getElementById('cloudTooltip');
+            if (tooltip) {
+                tooltip.classList.remove('visible');
+            }
+        }
+
+        function startCloudAnimation() {
+            isCloudAnimating = true;
+            animateCloud();
+        }
+
+        function stopCloudAnimation() {
+            isCloudAnimating = false;
+            if (cloudAnimationId) {
+                cancelAnimationFrame(cloudAnimationId);
+                cloudAnimationId = null;
+            }
+        }
+
+        function toggleCloudAnimation() {
+            if (isCloudAnimating) {
+                stopCloudAnimation();
+            } else {
+                startCloudAnimation();
+            }
+        }
+
+        function resetCloudView() {
+            initCloudPhysics();
+        }
+
+        function animateCloud() {
+            if (!isCloudAnimating) return;
+
+            updateCloudPhysics();
+            drawCloud();
+
+            cloudAnimationId = requestAnimationFrame(animateCloud);
+        }
+
         function initDeepExploreButtons() {
             var isFileProtocol = window.location.protocol === 'file:';
             var deepExploreBtns = document.querySelectorAll('.deep-explore-btn');
@@ -1022,10 +1549,18 @@ class HTMLOutputter:
             });
         }
 
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', initDeepExploreButtons);
-        } else {
+        function initAll() {
             initDeepExploreButtons();
+            
+            if (typeof cloudData !== 'undefined' && cloudData) {
+                initCorrelationCloud();
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initAll);
+        } else {
+            initAll();
         }
     </script>
 </body>
@@ -1082,6 +1617,86 @@ class HTMLOutputter:
     '''
 
     SUMMARY_NAV_LINK = '<a href="#summary" class="nav-link" style="background: linear-gradient(135deg, #e91e63, #9c27b0); color: #fff; border-color: #e91e63;">📋 新闻简报</a>'
+    CORRELATION_CLOUD_NAV_LINK = '<a href="#correlation-cloud" class="nav-link" style="background: linear-gradient(135deg, #e91e63, #9c27b0); color: #fff; border-color: #e91e63;">🌐 相关性云图</a>'
+
+    CORRELATION_CLOUD_SECTION_TEMPLATE = '''
+        <div class="cloud-section" id="correlation-cloud">
+            <div class="cloud-header">
+                <span class="cloud-badge">🌐 相关性云图</span>
+                <span class="cloud-stats">{{node_count}} 篇文章 · {{edge_count}} 条关联</span>
+            </div>
+            <div class="cloud-container">
+                <canvas class="cloud-canvas" id="cloudCanvas"></canvas>
+                <div class="cloud-tooltip" id="cloudTooltip">
+                    <div class="cloud-tooltip-title" id="tooltipTitle"></div>
+                    <div class="cloud-tooltip-category" id="tooltipCategory"></div>
+                    <div class="cloud-tooltip-content" id="tooltipContent"></div>
+                </div>
+                <div class="cloud-legend" id="cloudLegend">
+                    <div class="cloud-legend-title">领域图例</div>
+                    {{legend_items}}
+                </div>
+                <div class="cloud-loading" id="cloudLoading" style="display:none;">
+                    <div class="spinner"></div>
+                    <div>云图加载中...</div>
+                </div>
+                <div class="cloud-empty" id="cloudEmpty" style="display:none;">
+                    <div class="cloud-empty-icon">📊</div>
+                    <div>暂无云图数据</div>
+                </div>
+            </div>
+            <div class="cloud-controls">
+                <button class="cloud-control-btn" onclick="resetCloudView()">🔄 重置视图</button>
+                <button class="cloud-control-btn" onclick="toggleCloudAnimation()">▶️ 切换动画</button>
+            </div>
+        </div>
+    '''
+
+    CLOUD_ANALYSIS_SECTION_TEMPLATE = '''
+        <div class="cloud-analysis-section" id="cloud-analysis">
+            <div class="cloud-analysis-header">
+                <span class="cloud-analysis-badge">🤖 云图深度分析</span>
+            </div>
+            <div class="cloud-analysis-container">
+                <div class="cloud-analysis-content">{{analysis_content}}</div>
+            </div>
+            {{insights_section}}
+        </div>
+    '''
+
+    CLOUD_INSIGHTS_SECTION_TEMPLATE = '''
+        <div class="cloud-insights">
+            {{insight_cards}}
+        </div>
+    '''
+
+    CLOUD_INSIGHT_CARD_TEMPLATE = '''
+        <div class="cloud-insight-card">
+            <div class="cloud-insight-title">{{insight_title}}</div>
+            <div class="cloud-insight-content">{{insight_content}}</div>
+        </div>
+    '''
+
+    CLOUD_LEGEND_ITEM_TEMPLATE = '''
+        <div class="cloud-legend-item">
+            <div class="cloud-legend-color" style="background: {{color}};"></div>
+            <div class="cloud-legend-label">{{category}}</div>
+        </div>
+    '''
+
+    CATEGORY_COLORS = {
+        "政治": "#e74c3c",
+        "经济": "#3498db",
+        "科技": "#2ecc71",
+        "文化": "#9b59b6",
+        "教育": "#f39c12",
+        "体育": "#1abc9c",
+        "娱乐": "#e91e63",
+        "社会": "#34495e",
+        "国际": "#00bcd4",
+        "军事": "#795548",
+        "未分类": "#95a5a6"
+    }
 
     SUMMARY_SECTION_TEMPLATE = '''
         <div class="summary-section" id="summary">
@@ -1142,7 +1757,62 @@ class HTMLOutputter:
         return result
 
     @classmethod
-    def generate_html(cls, articles, output_path=None, website_name="未知网站", website_url="", website_description="自动抓取与智能分类", news_summary=None, interested_categories: list = None):
+    def _get_color_for_category(cls, category: str) -> str:
+        """获取分类对应的颜色"""
+        return cls.CATEGORY_COLORS.get(category, cls.CATEGORY_COLORS["未分类"])
+
+    @classmethod
+    def _generate_cloud_legend(cls, categories: List[str]) -> str:
+        """生成云图图例"""
+        legend_items = []
+        for category in categories:
+            color = cls._get_color_for_category(category)
+            legend_item = cls._render_template(
+                cls.CLOUD_LEGEND_ITEM_TEMPLATE,
+                color=color,
+                category=cls._escape_html(category)
+            )
+            legend_items.append(legend_item)
+        return "\n".join(legend_items)
+
+    @classmethod
+    def _generate_insight_cards(cls, insights: List[Dict]) -> str:
+        """生成洞察卡片"""
+        if not insights:
+            return ""
+        
+        insight_cards = []
+        for insight in insights:
+            title = insight.get("title", "")
+            content = insight.get("content", "")
+            if title and content:
+                card = cls._render_template(
+                    cls.CLOUD_INSIGHT_CARD_TEMPLATE,
+                    insight_title=cls._escape_html(title),
+                    insight_content=cls._escape_html(content)
+                )
+                insight_cards.append(card)
+        
+        if insight_cards:
+            return cls._render_template(
+                cls.CLOUD_INSIGHTS_SECTION_TEMPLATE,
+                insight_cards="\n".join(insight_cards)
+            )
+        return ""
+
+    @classmethod
+    def generate_html(
+        cls, 
+        articles, 
+        output_path=None, 
+        website_name="未知网站", 
+        website_url="", 
+        website_description="自动抓取与智能分类", 
+        news_summary=None, 
+        interested_categories: list = None,
+        correlation_cloud_data: Dict = None,
+        cloud_analysis: Dict = None
+    ):
         """
         生成HTML文件
 
@@ -1154,6 +1824,8 @@ class HTMLOutputter:
             website_description: 网站描述
             news_summary: 新闻简报文本
             interested_categories: 用户感兴趣的领域列表
+            correlation_cloud_data: 相关性云图数据
+            cloud_analysis: 云图分析结果
 
         Returns:
             如果output_path为None，返回HTML字符串；否则返回文件路径
@@ -1197,7 +1869,12 @@ class HTMLOutputter:
                         category_name=cls._escape_html(category)
                     )
                 )
+        
         category_nav_links.append(cls.SUMMARY_NAV_LINK)
+        
+        if correlation_cloud_data:
+            category_nav_links.append(cls.CORRELATION_CLOUD_NAV_LINK)
+        
         category_nav_links_html = "\n".join(category_nav_links)
 
         if news_summary:
@@ -1270,6 +1947,46 @@ class HTMLOutputter:
 
         category_sections_html = "\n".join(category_sections)
 
+        cloud_section = ""
+        cloud_analysis_section = ""
+        
+        if correlation_cloud_data:
+            nodes = correlation_cloud_data.get("nodes", [])
+            edges = correlation_cloud_data.get("edges", [])
+            groups = correlation_cloud_data.get("groups", [])
+            
+            categories = [g.get("name", "") for g in groups] if groups else list(articles_by_category.keys())
+            legend_items = cls._generate_cloud_legend(categories)
+            
+            cloud_section = cls._render_template(
+                cls.CORRELATION_CLOUD_SECTION_TEMPLATE,
+                node_count=len(nodes),
+                edge_count=len(edges),
+                legend_items=legend_items
+            )
+            
+            cloud_data_json = json.dumps(correlation_cloud_data, ensure_ascii=False)
+            cloud_data_json_escaped = cloud_data_json.replace("'", "\\'")
+            
+            cloud_script = f'''
+                <script>
+                var cloudData = JSON.parse('{cloud_data_json_escaped}');
+                var categoryColors = {json.dumps(cls.CATEGORY_COLORS, ensure_ascii=False)};
+                </script>
+            '''
+            
+            if cloud_analysis:
+                analysis_content = cloud_analysis.get("full_analysis", "")
+                insights = cloud_analysis.get("key_insights", [])
+                
+                insights_section = cls._generate_insight_cards(insights)
+                
+                cloud_analysis_section = cls._render_template(
+                    cls.CLOUD_ANALYSIS_SECTION_TEMPLATE,
+                    analysis_content=cls._escape_html(analysis_content).replace("\n", "<br>"),
+                    insights_section=insights_section
+                )
+
         generate_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         total_count = len(articles)
         category_count = len(sorted_categories)
@@ -1286,6 +2003,13 @@ class HTMLOutputter:
             summary_section=summary_section,
             category_sections=category_sections_html
         )
+
+        if correlation_cloud_data and cloud_script:
+            script_placeholder = '        if (document.readyState === \'loading\') {'
+            if script_placeholder in html:
+                html = html.replace(script_placeholder, cloud_script + '\n        if (document.readyState === \'loading\') {')
+            else:
+                html = html.replace('    </script>', cloud_script + '    </script>')
 
         if output_path:
             with open(output_path, "w", encoding="utf-8") as f:
