@@ -208,8 +208,7 @@ class CorrelationCloudGenerator:
             all_articles,
             similarity_threshold=similarity_threshold,
             domain_threshold=domain_threshold,
-            use_domain_focus=self.use_domain_focus,
-            delay=0.8
+            use_local_mode=True
         )
         
         edges = self._create_edges(nodes, similarity_results, all_articles)
