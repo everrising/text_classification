@@ -181,12 +181,15 @@ def run_crawler_for_website(website_info: Dict, gui: CrawlerGUI = None) -> List[
         classifier,
         cleaned_articles,
         target_count=TARGET_ARTICLES,
-        delay=0.5,
+        delay=0.1,
         log_func=log_message
     )
 
-    log_message(f"\n[步骤 5/8] 生成新闻简报...")
-    news_summary = classifier.summarize(classified_articles)
+    log_message(f"\n[步骤 5/8] 生成战略分析报告...")
+    news_summary = classifier.summarize(
+        classified_articles,
+        website_name=website_name
+    )
     
     if news_summary:
         log_message("\n" + "="*60)

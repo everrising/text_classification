@@ -1,5 +1,6 @@
 import re
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta
 from typing import List, Dict, Optional
 from urllib.parse import urlparse
@@ -282,7 +283,7 @@ class DeepExplorer:
         exclude_domain: str = ""
     ) -> List[Dict]:
         """
-        从多个外部新闻网站搜索相关文章
+        从多个外部新闻网站搜索相关文章（优化版：并发搜索）
 
         Args:
             keywords: 关键词列表
@@ -297,29 +298,39 @@ class DeepExplorer:
         search_query = " ".join(keywords[:3]) if keywords else "新闻"
         
         print(f"\n[外部搜索] 搜索关键词: {search_query}")
-        print(f"  将从以下网站搜索: {', '.join([w['name'] for w in self.NEWS_WEBSITES])}")
+        print(f"  将从以下网站并发搜索: {', '.join([w['name'] for w in self.NEWS_WEBSITES])}")
 
-        for website in self.NEWS_WEBSITES:
-            if len(articles) >= max_articles:
-                break
-            
-            if exclude_domain and exclude_domain in website["domain"]:
-                continue
-            
-            print(f"\n  正在搜索 {website['name']} ({website['url']})...")
-            
+        websites_to_search = [
+            w for w in self.NEWS_WEBSITES 
+            if not (exclude_domain and exclude_domain in w["domain"])
+        ]
+
+        def search_website(website):
             try:
+                print(f"  正在搜索 {website['name']} ({website['url']})...")
                 site_articles = self._search_from_single_website(
                     website,
                     keywords,
-                    max_articles - len(articles),
+                    max_articles,
                     days_back
                 )
                 print(f"    从 {website['name']} 找到 {len(site_articles)} 篇文章")
-                articles.extend(site_articles)
+                return site_articles
             except Exception as e:
                 print(f"    [警告] 搜索 {website['name']} 失败: {e}")
-                continue
+                return []
+
+        with ThreadPoolExecutor(max_workers=5) as executor:
+            future_to_website = {
+                executor.submit(search_website, website): website 
+                for website in websites_to_search
+            }
+            
+            for future in as_completed(future_to_website):
+                site_articles = future.result()
+                articles.extend(site_articles)
+                if len(articles) >= max_articles:
+                    break
 
         return articles
 

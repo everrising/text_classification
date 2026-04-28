@@ -1,4 +1,5 @@
 import re
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 from urllib.parse import urljoin, urlparse
 from typing import List, Dict, Optional, Set
@@ -944,9 +945,49 @@ class UniversalCrawler:
 
         return False
 
+    def fetch_articles_concurrent(
+        self, 
+        urls: List[str], 
+        max_workers: int = 10
+    ) -> List[Dict]:
+        """
+        并发抓取多篇文章
+
+        Args:
+            urls: 文章URL列表
+            max_workers: 并发线程数
+
+        Returns:
+            抓取到的文章列表
+        """
+        articles = []
+        
+        def fetch_single(url):
+            try:
+                return self.fetch_article(url)
+            except Exception:
+                return None
+
+        with ThreadPoolExecutor(max_workers=max_workers) as executor:
+            future_to_url = {executor.submit(fetch_single, url): url for url in urls}
+            
+            completed = 0
+            total = len(urls)
+            
+            for future in as_completed(future_to_url):
+                completed += 1
+                if completed % 10 == 0:
+                    print(f"  已处理 {completed}/{total} 个链接...")
+                    
+                article = future.result()
+                if article:
+                    articles.append(article)
+                    
+        return articles
+
     def crawl_articles(self, website_url: str, max_articles: int = 15, filter_today: bool = True) -> List[Dict]:
         """
-        爬取网站文章
+        爬取网站文章（优化版：使用并发抓取提升速度）
 
         Args:
             website_url: 网站URL
@@ -977,82 +1018,49 @@ class UniversalCrawler:
             self._log("未获取到任何文章链接")
             return []
 
-        print(f"\n[步骤 2/3] 开始抓取文章内容...")
-        articles = []
-        all_fetched_articles = []
-        processed = 0
-        today_count = 0
-        non_today_count = 0
-
-        for url in all_links:
-            if len(articles) >= max_articles:
-                self._log(f"已达到最大文章数 {max_articles}，停止抓取")
-                break
-
-            processed += 1
-            if processed % 5 == 0:
-                print(f"已处理 {processed}/{len(all_links)} 个链接...")
-
-            self._log(f"处理链接 {processed}/{len(all_links)}: {url}")
-            article = self.fetch_article(url)
-
-            if article:
-                all_fetched_articles.append(article)
-                is_today = article.get("is_today", False)
-
-                if is_today:
-                    today_count += 1
-                else:
-                    non_today_count += 1
-
-                self._log(f"文章标题: {article.get('title', '无标题')[:30]}...")
-                self._log(f"文章是否为今日: {is_today}")
-                self._log(f"文章发布时间: {article.get('publish_time', '未知')}")
-
-                if filter_today:
-                    if is_today:
-                        articles.append(article)
-                        title = article['title'][:30]
-                        if len(article['title']) > 30:
-                            title += "..."
-                        print(f"  [找到今日文章] {title}")
-                else:
-                    articles.append(article)
-                    title = article['title'][:30]
-                    if len(article['title']) > 30:
-                        title += "..."
-                    print(f"  [抓取文章] {title}")
+        print(f"\n[步骤 2/3] 开始并发抓取文章内容...")
+        print(f"  并发数: 10线程")
+        
+        all_fetched_articles = self.fetch_articles_concurrent(all_links, max_workers=10)
+        
+        print(f"\n  抓取完成，共获取 {len(all_fetched_articles)} 篇有效文章")
+        
+        today_articles = []
+        other_articles = []
+        
+        for article in all_fetched_articles:
+            is_today = article.get("is_today", False)
+            if is_today:
+                today_articles.append(article)
             else:
-                self._log(f"未能获取文章内容: {url}")
+                other_articles.append(article)
+        
+        today_count = len(today_articles)
+        non_today_count = len(other_articles)
 
         self._log(f"抓取统计: 今日文章={today_count}, 非今日文章={non_today_count}")
 
-        if filter_today and len(articles) < max_articles and len(all_fetched_articles) > 0:
-            self._log(f"今日文章数量不足 ({len(articles)}/{max_articles})，考虑使用非今日文章补充...")
-            print(f"\n提示: 今日文章数量不足（仅找到 {len(articles)} 篇），正在尝试补充其他文章...")
-
-            additional_needed = max_articles - len(articles)
-            additional_added = 0
-
-            for article in all_fetched_articles:
-                if additional_added >= additional_needed:
-                    break
-                if not article.get("is_today", False) and article not in articles:
-                    articles.append(article)
-                    additional_added += 1
-                    title = article['title'][:30]
-                    if len(article['title']) > 30:
-                        title += "..."
-                    print(f"  [补充文章] {title}")
-                    self._log(f"补充文章: {title}")
-
-            if additional_added > 0:
-                print(f"已补充 {additional_added} 篇非今日文章")
+        if filter_today:
+            articles = today_articles[:max_articles]
+            if len(articles) > 0:
+                print(f"\n  找到 {len(articles)} 篇今日文章")
+            
+            if len(articles) < max_articles and other_articles:
+                self._log(f"今日文章数量不足 ({len(articles)}/{max_articles})，使用非今日文章补充...")
+                print(f"\n提示: 今日文章数量不足（仅找到 {len(articles)} 篇），正在补充其他文章...")
+                
+                additional_needed = max_articles - len(articles)
+                additional_articles = other_articles[:additional_needed]
+                articles.extend(additional_articles)
+                
+                print(f"  已补充 {len(additional_articles)} 篇文章")
+        else:
+            articles = all_fetched_articles[:max_articles]
 
         print(f"\n{'='*60}")
         print(f"  抓取完成: 共找到 {len(articles)} 篇文章")
         if filter_today:
-            print(f"  （其中今日文章: {today_count} 篇，补充文章: {len(articles) - today_count if len(articles) > today_count else 0} 篇）")
+            print(f"  （其中今日文章: {min(today_count, max_articles)} 篇，补充文章: {max(0, len(articles) - today_count)} 篇）")
         print(f"{'='*60}")
 
         self._log(f"最终返回 {len(articles)} 篇文章")

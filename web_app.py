@@ -203,12 +203,16 @@ def run_crawler_task(user_input: str, interested_categories: list = None):
             classifier,
             cleaned_articles,
             target_count=TARGET_ARTICLES,
-            delay=0.5,
+            delay=0.1,
             log_func=log_message
         )
 
-        log_message(f"\n[步骤 5/7] 生成新闻简报...")
-        news_summary = classifier.summarize(classified_articles, interested_categories=interested_categories)
+        log_message(f"\n[步骤 5/7] 生成战略分析报告...")
+        news_summary = classifier.summarize(
+            classified_articles, 
+            interested_categories=interested_categories,
+            website_name=website_name
+        )
         
         if news_summary:
             log_message("\n" + "="*60)

@@ -29,43 +29,92 @@ CLASSIFICATION_PROMPT = """你是一位专业的新闻内容分类专家。请�
 4. 输出必须是有效的JSON格式，不要包含markdown代码块标记
 """
 
-SUMMARY_PROMPT = """你是一位专业的新闻编辑。请根据以下多篇新闻文章的内容，生成一份简洁的新闻简报。
+STRATEGIC_ANALYSIS_PROMPT = """你是一位资深的战略分析师，拥有20年以上的行业分析经验。你的任务不是简单地复述新闻，而是要深入分析这些新闻背后的意义、趋势和战略价值。
 
-新闻文章列表：
+【当前时间】{current_time}
+
+【分析对象】以下是从{website_name}抓取的{article_count}篇新闻文章：
+
 {articles_content}
 
-请生成一份新闻简报，要求：
-1. 汇总所有文章的主要内容，提炼关键信息
-2. 按重要性或主题进行组织
-3. 语言简洁明了，适合快速阅读
-4. 字数控制在300-500字左右
-5. 不要重复相同的信息
+【用户关注领域】{interested_categories}
 
-请直接输出新闻简报内容，不需要JSON格式。
-"""
+---
 
-SUMMARY_PROMPT_WITH_INTERESTED_CATEGORIES = """你是一位专业的新闻编辑。请根据以下多篇新闻文章的内容，生成一份新闻简报。
+## 你的角色定位
 
-【重要说明】
-用户特别感兴趣的领域：{interested_categories}
-请对**这些领域**的内容进行**详细总结**，其他领域的内容**简略介绍**即可。
+你是用户的专属战略分析师。请发挥你作为大模型在数据处理和跨领域关联方面的独特优势：
+1. 你可以同时分析多篇文章，发现人类难以察觉的关联
+2. 你拥有更广阔的知识背景，可以提供相关领域的背景知识
+3. 你可以进行多维度的分析，从宏观到微观
 
-新闻文章列表：
-{articles_content}
+## 请按以下结构生成深度分析报告
 
-请生成一份新闻简报，要求：
-1. 对用户感兴趣的每一个领域（{interested_categories}）分别进行详细总结，包括：
-   - **每个领域**的主要事件和趋势
-   - **每个领域**的关键数据和重要信息
-   - **每个领域**相关文章的完整内容概要
-2. 对其他领域进行简要概述，仅保留最核心的信息
-3. 按领域进行组织，所有感兴趣的领域都要放在前面并详细展开
-4. 感兴趣领域的内容应占简报的60%以上篇幅
-5. 确保**每一个**感兴趣的领域都有对应的总结内容，不要遗漏任何一个
-6. 语言简洁明了，适合快速阅读
-7. 不要重复相同的信息
+### 一、执行摘要
+用200字以内，给出最核心的洞察和结论。这应该是忙碌的决策者首先阅读的部分。
 
-请直接输出新闻简报内容，不需要JSON格式。
+### 二、今日热点全景扫描
+按重要性排序，概述今日的主要新闻主题。不仅仅是罗列，要说明：
+- 哪些是真正的热点（多篇文章同时报道）
+- 哪些可能产生长期影响
+- 不同媒体对同一事件的报道角度有何差异
+
+### 三、深度战略分析
+
+【趋势洞察】
+- 从这些新闻中，你观察到了哪些正在形成的趋势？
+- 这些趋势与过去一周/一月的新闻相比有何变化？
+- 哪些趋势正在加速，哪些正在放缓？
+
+【关联分析】
+- 这些看似独立的新闻之间有何内在联系？
+- 某个领域的变化可能如何影响其他领域？
+- 是否存在"蝴蝶效应"的可能性？
+
+【风险与机会评估】
+- 从这些新闻中，可以识别出哪些潜在的风险？
+- 同时存在哪些被忽视的机会？
+- 对于不同类型的受众（投资者、政策制定者、普通公众），各自应该关注什么？
+
+### 四、数据驱动的洞察
+- 统计分析：各领域文章数量分布说明了什么？
+- 时间维度：今日新闻与近期趋势的对比
+- 关键词分析：哪些词汇频繁出现，反映了什么社会情绪？
+
+### 五、知识附注与背景解读
+这是你区别于普通新闻摘要的关键！请为重要主题补充：
+- 相关的历史背景
+- 行业基础知识
+- 类似事件的历史案例
+- 关键数据指标
+- 国际比较视角
+
+### 六、行动建议与展望
+基于以上分析，给出：
+- 短期（1-7天）需要关注的信号
+- 中期（1-3个月）可能的发展方向
+- 长期（3-12个月）的战略意义
+
+---
+
+## 写作风格要求
+
+1. **有人味，不机械**：使用自然、专业但友好的语言，就像一位经验丰富的分析师在与客户对话
+2. **有态度，不中立**：作为战略分析师，你应该有自己的判断和观点，不要只是客观罗列
+3. **有深度，不表面**：要问"为什么"和"意味着什么"，而不仅仅是"发生了什么"
+4. **有数据，不空洞**：尽可能使用具体的数字、比例、时间框架
+5. **有温度，不冰冷**：考虑这些新闻对普通人的影响
+
+## 重要提醒
+
+- 如果用户指定了感兴趣的领域，请对这些领域进行特别深入的分析
+- 如果某些领域缺乏足够的信息，请诚实指出，并基于现有信息给出合理推测
+- 对于不确定的信息，使用"可能"、"似乎"、"有待观察"等谨慎的措辞
+- 不要编造信息，所有分析必须基于提供的新闻内容和你的常识知识
+
+---
+
+现在，请开始你的深度战略分析。记住：你不是在写新闻摘要，你是在为用户提供战略价值。你的目标是让用户读完后惊呼："原来如此！我之前没想到这一层！"
 """
 
 
@@ -230,8 +279,8 @@ class TextClassifier:
 
         return None
 
-    def classify_batch(self, articles: List[dict], delay: float = 1.0) -> List[dict]:
-        """批量分类文章"""
+    def classify_batch(self, articles: List[dict], delay: float = 0.1) -> List[dict]:
+        """批量分类文章 (优化版: 减少延迟)"""
         results = []
         total = len(articles)
 
@@ -263,49 +312,72 @@ class TextClassifier:
 
         return results
 
-    def summarize(self, articles: List[dict], interested_categories: List[str] = None) -> Optional[str]:
+    def summarize(
+        self, 
+        articles: List[dict], 
+        interested_categories: List[str] = None,
+        website_name: str = "未知网站",
+        current_time: str = None
+    ) -> Optional[str]:
         """
-        对多篇文章进行摘要，生成新闻简报
+        Perform deep strategic analysis on multiple articles, generate professional analysis report
 
         Args:
-            articles: 文章列表
-            interested_categories: 用户感兴趣的领域列表，如果提供则对这些领域详细总结
+            articles: List of articles
+            interested_categories: List of user interested categories
+            website_name: Source website name
+            current_time: Current time string
 
         Returns:
-            新闻简报文本，如果失败返回None
+            Strategic analysis report text, returns None if failed
         """
+        from datetime import datetime
+        
         if not articles:
             return None
         
         if interested_categories is None:
             interested_categories = []
+        
+        if current_time is None:
+            current_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
         articles_content = []
         for i, article in enumerate(articles, 1):
             title = article.get("title", "无标题")
             content = article.get("cleaned_content", article.get("content", ""))
             category = article.get("category", "未分类")
-            articles_content.append(f"【第{i}篇 - {category}】\n标题: {title}\n内容: {content[:500]}\n")
-
-        if interested_categories:
-            interested_str = "、".join(interested_categories)
-            prompt = SUMMARY_PROMPT_WITH_INTERESTED_CATEGORIES.format(
-                interested_categories=interested_str,
-                articles_content="\n".join(articles_content)
+            publish_time = article.get("publish_time", "未知时间")
+            articles_content.append(
+                f"【文章 {i}】\n"
+                f"分类: {category}\n"
+                f"标题: {title}\n"
+                f"发布时间: {publish_time}\n"
+                f"内容摘要: {content[:600]}\n"
             )
-            print(f"\n[生成新闻简报] 用户感兴趣的领域: {interested_str}")
-            print("[生成新闻简报] 将对这些领域进行详细总结...")
-        else:
-            prompt = SUMMARY_PROMPT.format(articles_content="\n".join(articles_content))
-            print("\n[生成新闻简报] 未选择感兴趣领域，将生成均衡的新闻简报...")
+
+        interested_str = "、".join(interested_categories) if interested_categories else "所有领域"
+
+        prompt = STRATEGIC_ANALYSIS_PROMPT.format(
+            current_time=current_time,
+            website_name=website_name,
+            article_count=len(articles),
+            articles_content="\n".join(articles_content),
+            interested_categories=interested_str
+        )
+
+        print(f"\n[生成战略分析报告] 来源网站: {website_name}")
+        print(f"[生成战略分析报告] 文章数量: {len(articles)} 篇")
+        if interested_categories:
+            print(f"[生成战略分析报告] 关注领域: {interested_str}")
+        print("[生成战略分析报告] 正在调用API生成深度分析...")
 
         try:
-            print("\n[生成新闻简报] 正在调用API...")
-            response = self._call_api_for_summary(prompt)
+            response = self._call_api_for_strategic_analysis(prompt)
             if response:
                 return response.strip()
         except Exception as e:
-            print(f"生成摘要失败: {e}")
+            print(f"生成战略分析报告失败: {e}")
 
         return None
 
@@ -338,6 +410,64 @@ class TextClassifier:
         for attempt in range(self.max_retries):
             try:
                 print(f"  [API调用] 摘要生成 尝试 {attempt + 1}/{self.max_retries}...")
+                response = requests.post(
+                    url,
+                    headers=headers,
+                    json=payload,
+                    timeout=self.timeout
+                )
+                response.raise_for_status()
+                response_data = response.json()
+                if "choices" in response_data and len(response_data["choices"]) > 0:
+                    return response_data["choices"][0]["message"]["content"]
+            except requests.exceptions.Timeout as e:
+                last_exception = e
+                print(f"  [API超时] 第 {attempt + 1} 次调用超时: {e}")
+                if attempt < self.max_retries - 1:
+                    print(f"  [等待重试] {self.retry_delay} 秒后重试...")
+                    time.sleep(self.retry_delay)
+            except requests.exceptions.RequestException as e:
+                last_exception = e
+                print(f"  [API失败] 第 {attempt + 1} 次调用失败: {e}")
+                if hasattr(e, 'response') and e.response:
+                    print(f"  [响应内容] {e.response.text[:500]}")
+                if attempt < self.max_retries - 1:
+                    print(f"  [等待重试] {self.retry_delay} 秒后重试...")
+                    time.sleep(self.retry_delay)
+
+        print(f"  [API最终失败] 所有 {self.max_retries} 次尝试均失败")
+        print(f"  [错误信息] {last_exception}")
+        return None
+
+    def _call_api_for_strategic_analysis(self, prompt: str) -> Optional[str]:
+        """调用API生成战略分析报告"""
+        headers = {
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {self.api_key}",
+        }
+
+        payload = {
+            "model": self.model_name,
+            "messages": [
+                {
+                    "role": "system",
+                    "content": "You are a senior strategic analyst with keen insights and rich industry knowledge. You excel at discovering trends, identifying connections from vast amounts of information, and providing deep strategic insights. Your analysis should be data-driven and human-centric."
+                },
+                {
+                    "role": "user",
+                    "content": prompt
+                }
+            ],
+            "temperature": 0.7,
+            "max_tokens": 3000,
+        }
+
+        url = f"{self.base_url.rstrip('/')}/chat/completions"
+
+        last_exception = None
+        for attempt in range(self.max_retries):
+            try:
+                print(f"  [API调用] 战略分析 尝试 {attempt + 1}/{self.max_retries}...")
                 response = requests.post(
                     url,
                     headers=headers,
