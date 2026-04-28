@@ -1,3 +1,4 @@
+import json
 import os
 from typing import List, Dict, Optional
 from datetime import datetime
@@ -1777,16 +1778,23 @@ class HTMLOutputter:
         return "\n".join(legend_items)
 
     @classmethod
-    def _generate_insight_cards(cls, insights: List[Dict]) -> str:
-        """生成洞察卡片"""
+    def _generate_insight_cards(cls, insights) -> str:
+        """生成洞察卡片（支持字符串列表或字典列表）"""
         if not insights:
             return ""
         
         insight_cards = []
-        for insight in insights:
-            title = insight.get("title", "")
-            content = insight.get("content", "")
-            if title and content:
+        for i, insight in enumerate(insights, 1):
+            if isinstance(insight, str):
+                title = f"洞察 {i}"
+                content = insight
+            elif isinstance(insight, dict):
+                title = insight.get("title", f"洞察 {i}")
+                content = insight.get("content", "")
+            else:
+                continue
+            
+            if content:
                 card = cls._render_template(
                     cls.CLOUD_INSIGHT_CARD_TEMPLATE,
                     insight_title=cls._escape_html(title),
@@ -1966,14 +1974,12 @@ class HTMLOutputter:
                 legend_items=legend_items
             )
             
-            cloud_data_json = json.dumps(correlation_cloud_data, ensure_ascii=False)
-            cloud_data_json_escaped = cloud_data_json.replace("'", "\\'")
+            cloud_data_json = json.dumps(correlation_cloud_data, ensure_ascii=False, default=str)
+            cloud_data_json_escaped = cloud_data_json.replace("\\", "\\\\").replace("'", "\\'").replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t")
             
             cloud_script = f'''
-                <script>
                 var cloudData = JSON.parse('{cloud_data_json_escaped}');
                 var categoryColors = {json.dumps(cls.CATEGORY_COLORS, ensure_ascii=False)};
-                </script>
             '''
             
             if cloud_analysis:
