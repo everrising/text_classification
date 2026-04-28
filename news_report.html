@@ -1,0 +1,1964 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新华网今日文章分类汇总</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .header .subtitle {
+            font-size: 0.95rem;
+            opacity: 0.8;
+        }
+
+        .header .stats {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .nav-section {
+            background: #f8f9fa;
+            padding: 20px 30px;
+            border-bottom: 1px solid #e9ecef;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 12px;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .nav-link {
+            padding: 8px 16px;
+            background: #fff;
+            border: 1px solid #dee2e6;
+            border-radius: 20px;
+            color: #495057;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .nav-link:hover {
+            background: #667eea;
+            color: #fff;
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .category-section {
+            margin-bottom: 40px;
+        }
+
+        .category-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .category-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-right: 15px;
+        }
+
+        .category-count {
+            background: #e9ecef;
+            color: #495057;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+        }
+
+        .articles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .article-card {
+            background: #fff;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .article-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .article-card:hover {
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            transform: translateY(-3px);
+            border-color: #667eea;
+        }
+
+        .article-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .article-title a {
+            color: #1a1a2e;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .article-title a:hover {
+            color: #667eea;
+        }
+
+        .article-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 0.8rem;
+            color: #6c757d;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .meta-badge {
+            background: #f8f9fa;
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+
+        .confidence-high {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .confidence-medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .confidence-low {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .article-preview {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px dashed #e9ecef;
+            font-size: 0.85rem;
+            color: #6c757d;
+            line-height: 1.6;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .article-actions {
+            margin-top: 15px;
+            padding-top: 12px;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .deep-explore-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border: none;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .deep-explore-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .deep-explore-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .deep-explore-btn .spinner {
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            padding: 20px;
+        }
+
+        .modal-overlay.visible {
+            display: flex;
+        }
+
+        .modal-container {
+            max-width: 1000px;
+            width: 100%;
+            max-height: 90vh;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            animation: modalIn 0.3s ease;
+        }
+
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .modal-header-content {
+            flex: 1;
+        }
+
+        .modal-header h2 {
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .modal-subtitle {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            word-break: break-word;
+        }
+
+        .modal-close-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: #fff;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .modal-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+        }
+
+        .modal-loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+
+        .modal-loading .spinner {
+            width: 48px;
+            height: 48px;
+            border: 3px solid rgba(102, 126, 234, 0.2);
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        .modal-loading-text {
+            font-size: 1rem;
+        }
+
+        .modal-loading-subtitle {
+            font-size: 0.85rem;
+            margin-top: 8px;
+            opacity: 0.7;
+        }
+
+        .modal-section {
+            margin-bottom: 30px;
+        }
+
+        .modal-section-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .modal-section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1a1a2e;
+        }
+
+        .modal-section-count {
+            background: #e9ecef;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            color: #495057;
+        }
+
+        .timeline-items {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .timeline-items::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 5px;
+            bottom: 5px;
+            width: 2px;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 3px solid #667eea;
+            transition: all 0.3s ease;
+        }
+
+        .timeline-item:hover {
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transform: translateX(5px);
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -34px;
+            top: 20px;
+            width: 14px;
+            height: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            border: 3px solid #fff;
+            box-shadow: 0 0 0 2px #667eea;
+        }
+
+        .timeline-date {
+            font-size: 0.8rem;
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .timeline-title-item {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #1a1a2e;
+            margin-bottom: 8px;
+        }
+
+        .timeline-title-item a {
+            color: #1a1a2e;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .timeline-title-item a:hover {
+            color: #667eea;
+        }
+
+        .timeline-preview {
+            font-size: 0.85rem;
+            color: #6c757d;
+            line-height: 1.5;
+        }
+
+        .summary-container {
+            background: linear-gradient(135deg, #fff5f5 0%, #fff0f6 100%);
+            border-radius: 12px;
+            padding: 25px;
+            border-left: 4px solid #e91e63;
+        }
+
+        .summary-label {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #e91e63;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .summary-content {
+            font-size: 0.95rem;
+            line-height: 1.8;
+            color: #333;
+            white-space: pre-wrap;
+            background: rgba(255, 255, 255, 0.6);
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border: 2px dashed #dee2e6;
+        }
+
+        .empty-state .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .empty-state .empty-text {
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .error-state {
+            text-align: center;
+            padding: 40px;
+            color: #721c24;
+            background: #f8d7da;
+            border-radius: 10px;
+            border: 1px solid #f5c6cb;
+        }
+
+        .error-state .error-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .error-state .error-text {
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .error-state .error-details {
+            font-size: 0.85rem;
+            margin-top: 10px;
+            opacity: 0.8;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #6c757d;
+            font-size: 0.85rem;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .back-to-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .back-to-top:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .interested-category {
+            margin-bottom: 50px;
+            padding: 20px;
+            background: linear-gradient(135deg, #fff5f5 0%, #fff0f6 100%);
+            border-radius: 16px;
+            border: 2px solid #ff6b6b;
+        }
+
+        .interested-badge {
+            background: linear-gradient(135deg, #ff6b6b 0%, #feca57 100%) !important;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .interested-count {
+            background: linear-gradient(135deg, #ff6b6b 0%, #feca57 100%) !important;
+            color: #fff !important;
+            font-weight: 600;
+        }
+
+        .interested-category .article-preview {
+            -webkit-line-clamp: 6 !important;
+            color: #333 !important;
+        }
+
+        .interested-category .article-card {
+            background: #fff;
+            border: 1px solid #ffcccc;
+        }
+
+        .interested-category .article-card::before {
+            background: linear-gradient(180deg, #ff6b6b 0%, #feca57 100%) !important;
+        }
+
+        .interested-category .article-title a {
+            color: #c0392b;
+            font-weight: 700;
+        }
+
+        .cloud-section {
+            margin-bottom: 50px;
+        }
+
+        .cloud-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e91e63;
+        }
+
+        .cloud-badge {
+            background: linear-gradient(135deg, #e91e63 0%, #9c27b0 100%);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-right: 15px;
+        }
+
+        .cloud-stats {
+            background: #f8f9fa;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            color: #495057;
+        }
+
+        .cloud-container {
+            position: relative;
+            width: 100%;
+            height: 600px;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid #667eea;
+        }
+
+        .cloud-canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        .cloud-tooltip {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.9);
+            color: #fff;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            pointer-events: none;
+            z-index: 1000;
+            max-width: 300px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            display: none;
+        }
+
+        .cloud-tooltip.visible {
+            display: block;
+        }
+
+        .cloud-tooltip-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #667eea;
+        }
+
+        .cloud-tooltip-category {
+            font-size: 0.8rem;
+            margin-bottom: 6px;
+            color: #aaa;
+        }
+
+        .cloud-tooltip-content {
+            font-size: 0.8rem;
+            color: #ddd;
+            line-height: 1.5;
+        }
+
+        .cloud-legend {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 0.8rem;
+        }
+
+        .cloud-legend-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #667eea;
+        }
+
+        .cloud-legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .cloud-legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .cloud-legend-label {
+            color: #ddd;
+        }
+
+        .cloud-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .cloud-control-btn {
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border: none;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .cloud-control-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .cloud-analysis-section {
+            margin-top: 30px;
+        }
+
+        .cloud-analysis-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #2ecc71;
+        }
+
+        .cloud-analysis-badge {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-right: 15px;
+        }
+
+        .cloud-analysis-container {
+            background: linear-gradient(135deg, #f0fff4 0%, #e8f5e9 100%);
+            border-radius: 12px;
+            padding: 25px;
+            border-left: 4px solid #2ecc71;
+        }
+
+        .cloud-analysis-content {
+            font-size: 0.95rem;
+            line-height: 1.8;
+            color: #333;
+            white-space: pre-wrap;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .cloud-insights {
+            margin-top: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+        }
+
+        .cloud-insight-card {
+            background: #fff;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px;
+            border-left: 3px solid #2ecc71;
+        }
+
+        .cloud-insight-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #27ae60;
+        }
+
+        .cloud-insight-content {
+            font-size: 0.85rem;
+            color: #6c757d;
+            line-height: 1.5;
+        }
+
+        .cloud-loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: #fff;
+        }
+
+        .cloud-loading .spinner {
+            width: 48px;
+            height: 48px;
+            border: 3px solid rgba(102, 126, 234, 0.2);
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        .cloud-empty {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: #aaa;
+        }
+
+        .cloud-empty-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .articles-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-links {
+                gap: 8px;
+            }
+
+            .nav-link {
+                padding: 6px 12px;
+                font-size: 0.85rem;
+            }
+
+            .modal-container {
+                max-height: 95vh;
+            }
+
+            .modal-header {
+                padding: 15px 20px;
+            }
+
+            .modal-header h2 {
+                font-size: 1.1rem;
+            }
+
+            .modal-body {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📰 新华网今日文章分类汇总</h1>
+            <div class="subtitle">中国国家级重点新闻网站</div>
+            <div class="stats">
+                <span>📅 统计时间: 2026-04-28 22:31:50</span>
+                <span style="margin-left: 20px;">📄 共 15 篇文章</span>
+                <span style="margin-left: 20px;">🏷️ 7 个分类</span>
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-title">📑 分类导航（点击快速跳转）</div>
+            <div class="nav-links">
+                <a href="#category-0" class="nav-link" style="background: linear-gradient(135deg, #ff6b6b, #feca57); color: #fff; border-color: #ff6b6b; font-weight: 600;">⭐ 政治</a>
+<a href="#category-1" class="nav-link" style="background: linear-gradient(135deg, #ff6b6b, #feca57); color: #fff; border-color: #ff6b6b; font-weight: 600;">⭐ 经济</a>
+<a href="#category-2" class="nav-link">军事</a>
+<a href="#category-3" class="nav-link">国际</a>
+<a href="#category-4" class="nav-link">文化</a>
+<a href="#category-5" class="nav-link">社会</a>
+<a href="#category-6" class="nav-link">科技</a>
+<a href="#summary" class="nav-link" style="background: linear-gradient(135deg, #e91e63, #9c27b0); color: #fff; border-color: #e91e63;">📋 新闻简报</a>
+<a href="#correlation-cloud" class="nav-link" style="background: linear-gradient(135deg, #e91e63, #9c27b0); color: #fff; border-color: #e91e63;">🌐 相关性云图</a>
+            </div>
+        </div>
+
+        <div class="content">
+            
+        <div class="category-section interested-category" id="category-0">
+            <div class="category-header">
+                <span class="category-badge interested-badge">⭐ 政治</span>
+                <span class="category-count interested-count">1 篇文章 (您感兴趣的领域)</span>
+            </div>
+            <div class="articles-grid">
+                
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://www.xinhuanet.com/20260428/b523cd9637c04b5c8291337231ee33c5/c.html" target="_blank" title="点击打开原文">
+                    韩国前总统尹锡悦妻子金建希首案二审被判有期徒刑4年
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 2026-04-28 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 95.0%
+                </span>
+            </div>
+            <div class="article-preview">新华社首尔4月28日电（记者黄莹莹）28日，韩国前总统尹锡悦妻子金建希在其首案二审中被判有期徒刑4年。另据韩联社报道，金建希律师团队表示将提起上诉。 据韩国YTN电视台报道，金建希涉嫌操纵股价、收受贿赂等罪行一案二审28日下午在首尔高等法院举行。法院认定金建希违反《资本市场法》《政治资金法》以及《特定犯罪加重处罚法》，以斡旋受贿罪判处其有期徒刑4年，并处罚金5000万韩元（约合23万元人民币）。同时，没收其收受的一条高价项链，并追缴2000余万韩元。 1月28日，金建希首案一审被判有期徒刑1年8个月，三项指控中只有“从统一教方面接受请托和收受高价物品”被认定部分有罪，而涉嫌违反《资本市场法》和...</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-title="韩国前总统尹锡悦妻子金建希首案二审被判有期徒刑4年" data-url="https://www.xinhuanet.com/20260428/b523cd9637c04b5c8291337231ee33c5/c.html">
+                    🔍 深度探索
+                </button>
+            </div>
+        </div>
+    
+            </div>
+        </div>
+    
+
+        <div class="category-section interested-category" id="category-1">
+            <div class="category-header">
+                <span class="category-badge interested-badge">⭐ 经济</span>
+                <span class="category-count interested-count">4 篇文章 (您感兴趣的领域)</span>
+            </div>
+            <div class="articles-grid">
+                
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://www.xinhuanet.com/20260428/3bc4ce9d9d374a8fb4488bded4e7d990/c.html" target="_blank" title="点击打开原文">
+                    政策协同谋长远 增量举措值得期待
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 2026-04-28 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 98.0%
+                </span>
+            </div>
+            <div class="article-preview">今年以来，为扩大国内有效需求，财政、金融、产业政策同向发力，通过结构性货币政策工具、贷款贴息、融资担保等创新举措，打出了一套力度大、覆盖广的政策“组合拳”，撬动更多资源精准滴灌消费和投资重点领域。专家预计，后续宏观政策将继续加强协同配合，拓展投资空间，激发民间投资活力，并加大消费新场景金融支持力度。 提振消费是扩大内需的关键抓手。今年多部门密集出台增量配套政策，从金融赋能、政策补贴、地方联动多维度发力，提振居民消费意愿。 货币政策聚焦消费领域提质升级。央行拓宽服务消费与养老再贷款支持领域，并下调再贷款利率至1.25%，引导金融机构加大对服务消费、养老等领域的信贷投放。 财政政策精准衔接配合，财...</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-title="政策协同谋长远 增量举措值得期待" data-url="https://www.xinhuanet.com/20260428/3bc4ce9d9d374a8fb4488bded4e7d990/c.html">
+                    🔍 深度探索
+                </button>
+            </div>
+        </div>
+    
+
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://www.xinhuanet.com/20260428/4485ff400ba44f6983b39af89f697968/c.html" target="_blank" title="点击打开原文">
+                    险资一季度优化权益配置 泛科技与新能源成核心主线
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 2026-04-28 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 95.0%
+                </span>
+            </div>
+            <div class="article-preview">随着上千家A股上市公司披露2026年一季度业绩报告，保险资金调仓换股路线图逐渐清晰。 Wind数据显示，今年一季度，共有近200家上市公司前十大流通股股东名单中出现险资持股变动。据上海证券报记者统计：截至4月27日收盘，在今年已经披露一季报的上市公司中，被险资加仓的上市公司超过50家，其中科技、电力等板块的上市公司数量较多；此外，险资新进入110多家上市公司前十大流通股股东名单中。 具体来看，今年一季度，硬件设备和电气设备行业均有超过10家上市公司前十大流通股股东名单迎来险资新进，包括深南电路、华测导航、东方电缆、科泰电源等公司。 作为市场投资的风向标，险资减持同样备受市场关注。今年一季度，医...</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-title="险资一季度优化权益配置 泛科技与新能源成核心主线" data-url="https://www.xinhuanet.com/20260428/4485ff400ba44f6983b39af89f697968/c.html">
+                    🔍 深度探索
+                </button>
+            </div>
+        </div>
+    
+
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://www.xinhuanet.com/20260428/1cb2163202ef454e8e5504b51c6f8ffc/c.html" target="_blank" title="点击打开原文">
+                    国家发展改革委：目前我国服务业从业人员约3.6亿人
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 2026-04-28 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 95.0%
+                </span>
+            </div>
+            <div class="article-preview">4月28日，国务院新闻办公室举行国务院政策例行吹风会，介绍《关于推进服务业扩能提质的意见》有关情况。国家发展和改革委员会副主任沈竹林介绍，服务业可以说是就业的“蓄水池”和“稳定器”，目前我国服务业从业人员约3.6亿人，约占全国就业人口总数的一半。 新华社音视频部制作</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-title="国家发展改革委：目前我国服务业从业人员约3.6亿人" data-url="https://www.xinhuanet.com/20260428/1cb2163202ef454e8e5504b51c6f8ffc/c.html">
+                    🔍 深度探索
+                </button>
+            </div>
+        </div>
+    
+
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://www.xinhuanet.com/20260428/96c1f0ebcbdf42a082789c868a24991e/c.html" target="_blank" title="点击打开原文">
+                    成都中欧班列13年累计开行超2.1万列
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 2026-04-28 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 95.0%
+                </span>
+            </div>
+            <div class="article-preview">新华社成都4月28日电（记者李倩薇）28日，一列满载液晶显示器等“四川造”产品的中欧班列从成都国际铁路港缓缓驶出，预计最快10天抵达目的地波兰罗兹。 记者了解到，本次专列共搭载55个标准集装箱，货品均为四川省内制造业企业生产，产品来自TCL、京东方、泸州长江机械等多家龙头企业，包含光电显示产品、高端精密电子元器件、装备制造产品等，是一列全品类的“川造出海”专列。 2013年4月26日，四川正式开通成都至欧洲（波兰罗兹）的“蓉欧快铁”，13年来，成都中欧班列已累计开行超2.1万列，联通境外城市135个。 2025年1月，成都正式获批中欧班列集结中心。目前，集结中心正加快建设，土耳其、俄罗斯国别贸...</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-title="成都中欧班列13年累计开行超2.1万列" data-url="https://www.xinhuanet.com/20260428/96c1f0ebcbdf42a082789c868a24991e/c.html">
+                    🔍 深度探索
+                </button>
+            </div>
+        </div>
+    
+            </div>
+        </div>
+    
+
+        <div class="category-section" id="category-2">
+            <div class="category-header">
+                <span class="category-badge">军事</span>
+                <span class="category-count">2 篇文章</span>
+            </div>
+            <div class="articles-grid">
+                
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://www.xinhuanet.com/20260428/6b2ff1a977c34a6aa2426c88c5e9da0c/c.html" target="_blank" title="点击打开原文">
+                    中国海警依法驱离日非法进入我钓鱼岛领海船只
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 2026-04-28 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 95.0%
+                </span>
+            </div>
+            <div class="article-preview">中国海警局新闻发言人姜略表示，4月28日，日本“鹤丸”号渔船非法进入中国钓鱼岛领海，中国海警舰艇依法对其采取必要管控措施并警告驱离。钓鱼岛及其附属岛屿是中国固有领土，我们敦促日方立即停止在该海域的一切...</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-title="中国海警依法驱离日非法进入我钓鱼岛领海船只" data-url="https://www.xinhuanet.com/20260428/6b2ff1a977c34a6aa2426c88c5e9da0c/c.html">
+                    🔍 深度探索
+                </button>
+            </div>
+        </div>
+    
+
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://www.xinhuanet.com/20260428/203523e08bc04f86bd8086d48c1838e9/c.html" target="_blank" title="点击打开原文">
+                    以军要求黎巴嫩南部16座村镇民众“立即撤离”
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 2026-04-28 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 95.0%
+                </span>
+            </div>
+            <div class="article-preview">新华社耶路撒冷4月28日电（记者庞昕熠 陈君清）以色列国防军发言人28日在社交媒体发布声明，要求黎巴嫩南部16座村镇的民众“立即撤离”，称以军即将对当地“采取行动”。 根据以军发布的示意图，“撤离区域...</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-title="以军要求黎巴嫩南部16座村镇民众“立即撤离”" data-url="https://www.xinhuanet.com/20260428/203523e08bc04f86bd8086d48c1838e9/c.html">
+                    🔍 深度探索
+                </button>
+            </div>
+        </div>
+    
+            </div>
+        </div>
+    
+
+        <div class="category-section" id="category-3">
+            <div class="category-header">
+                <span class="category-badge">国际</span>
+                <span class="category-count">3 篇文章</span>
+            </div>
+            <div class="articles-grid">
+                
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://www.xinhuanet.com/20260428/e2d14adfcdd7430e990086adea85b290/c.html" target="_blank" title="点击打开原文">
+                    伊朗外交部谴责欧盟对伊制裁“非人道”
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 2026-04-28 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 95.0%
+                </span>
+            </div>
+            <div class="article-preview">新华社德黑兰4月28日电 伊朗外交部发言人巴加埃27日晚谴责欧盟对伊朗实施的制裁，称这些“非人道”制裁旨在践踏伊朗普通民众的基本权利。 巴加埃在社交媒体上发表声明说，欧盟“老掉牙的道德说教”无法为欧盟...</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-title="伊朗外交部谴责欧盟对伊制裁“非人道”" data-url="https://www.xinhuanet.com/20260428/e2d14adfcdd7430e990086adea85b290/c.html">
+                    🔍 深度探索
+                </button>
+            </div>
+        </div>
+    
+
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://www.xinhuanet.com/20260428/79ba19bb6fd44d0a8e880764a6ccc0a9/c.html" target="_blank" title="点击打开原文">
+                    再次提醒：中国公民暂勿前往伊朗
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 2026-04-28 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 95.0%
+                </span>
+            </div>
+            <div class="article-preview">当前，中东地区军事冲突延宕，伊朗安全形势仍然复杂严峻。外交部和中国驻伊朗使领馆再次提醒中国公民暂勿前往伊朗，仍在当地中国公民坚持底线思维，加强安全防范，避免靠近军事等敏感设施，尽快转移至安全地区。中国...</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-title="再次提醒：中国公民暂勿前往伊朗" data-url="https://www.xinhuanet.com/20260428/79ba19bb6fd44d0a8e880764a6ccc0a9/c.html">
+                    🔍 深度探索
+                </button>
+            </div>
+        </div>
+    
+
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://www.xinhuanet.com/20260428/4ff7687228c64133acc8b58fc30e43ba/c.html" target="_blank" title="点击打开原文">
+                    以色列情报机构称已渗透伊朗和黎巴嫩“核心机密处”
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 2026-04-28 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 95.0%
+                </span>
+            </div>
+            <div class="article-preview">新华社耶路撒冷4月28日电（记者冯国芮 王卓伦）以色列情报和特勤局（摩萨德）局长达维德·巴尔内亚27日称，该机构已渗透进伊朗和黎巴嫩“核心机密处”，并在目标国家展现出“全新且具有开创性的行动能力”。 ...</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-title="以色列情报机构称已渗透伊朗和黎巴嫩“核心机密处”" data-url="https://www.xinhuanet.com/20260428/4ff7687228c64133acc8b58fc30e43ba/c.html">
+                    🔍 深度探索
+                </button>
+            </div>
+        </div>
+    
+            </div>
+        </div>
+    
+
+        <div class="category-section" id="category-4">
+            <div class="category-header">
+                <span class="category-badge">文化</span>
+                <span class="category-count">1 篇文章</span>
+            </div>
+            <div class="articles-grid">
+                
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://www.xinhuanet.com/ci/20260428/383287b1ddce40b2b77aba1b15e2e4fd/c.html" target="_blank" title="点击打开原文">
+                    文化奇遇记 | 来吴文化博物馆，解锁纹饰里的中国故事
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 2026-04-28 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 98.0%
+                </span>
+            </div>
+            <div class="article-preview">时光淬炼，万象成纹。数千年来，中国传统文化将宇宙观与生命哲思，凝练为线条与形色的交响。在吴文化博物馆内，以“中国纹饰系统史”为主线的大型展览“纹章九州——中国古代的纹饰和纹样”正在开展，展览以纹饰为载...</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-title="文化奇遇记 | 来吴文化博物馆，解锁纹饰里的中国故事" data-url="https://www.xinhuanet.com/ci/20260428/383287b1ddce40b2b77aba1b15e2e4fd/c.html">
+                    🔍 深度探索
+                </button>
+            </div>
+        </div>
+    
+            </div>
+        </div>
+    
+
+        <div class="category-section" id="category-5">
+            <div class="category-header">
+                <span class="category-badge">社会</span>
+                <span class="category-count">1 篇文章</span>
+            </div>
+            <div class="articles-grid">
+                
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://www.xinhuanet.com/20260428/b54df129760e4fd194433634f7943ecc/c.html" target="_blank" title="点击打开原文">
+                    淮河防总部署今年流域防汛抗旱重点工作
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 2026-04-28 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 95.0%
+                </span>
+            </div>
+            <div class="article-preview">新华社合肥4月28日电（记者马姝瑞）淮河防汛抗旱总指挥部28日部署了今年流域防汛抗旱重点工作，要求强化流域统筹、区域协同和部门联动，以更高标准、更实举措、更优机制，全力以赴打赢今年防汛抗旱硬仗。 这是...</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-title="淮河防总部署今年流域防汛抗旱重点工作" data-url="https://www.xinhuanet.com/20260428/b54df129760e4fd194433634f7943ecc/c.html">
+                    🔍 深度探索
+                </button>
+            </div>
+        </div>
+    
+            </div>
+        </div>
+    
+
+        <div class="category-section" id="category-6">
+            <div class="category-header">
+                <span class="category-badge">科技</span>
+                <span class="category-count">3 篇文章</span>
+            </div>
+            <div class="articles-grid">
+                
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://www.xinhuanet.com/20260428/45ee92f4fe494661ad53a98d92a28f54/c.html" target="_blank" title="点击打开原文">
+                    全球最大汽车运输船交付 “中国制造”高端船舶实现新突破
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 2026-04-28 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 95.0%
+                </span>
+            </div>
+            <div class="article-preview">4月28日，一名工作人员从刚交付的“格罗唯视 领航”轮旁走过。新华社记者 吴鲁 摄 新华社广州4月28日电（记者田建川、胡林果）由中国造船企业自主建造的全球最大汽车运输船“格罗唯视 领航”轮28日在广...</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-title="全球最大汽车运输船交付 “中国制造”高端船舶实现新突破" data-url="https://www.xinhuanet.com/20260428/45ee92f4fe494661ad53a98d92a28f54/c.html">
+                    🔍 深度探索
+                </button>
+            </div>
+        </div>
+    
+
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://www.xinhuanet.com/20260428/dbe5250f326a4cfb8029a1d245ec5e17/c.html" target="_blank" title="点击打开原文">
+                    花江峡谷大桥获“最高的桥”吉尼斯世界纪录称号
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 2026-04-28 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 95.0%
+                </span>
+            </div>
+            <div class="article-preview">新华社贵阳4月28日电（记者向定杰）626.01米，全球最高！4月28日，经反复测量核对，贵州花江峡谷大桥正式以“最高的桥”载入吉尼斯世界纪录。 该大桥地处我国西部山区，是贵州省内六安高速公路上的控制...</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-title="花江峡谷大桥获“最高的桥”吉尼斯世界纪录称号" data-url="https://www.xinhuanet.com/20260428/dbe5250f326a4cfb8029a1d245ec5e17/c.html">
+                    🔍 深度探索
+                </button>
+            </div>
+        </div>
+    
+
+        <div class="article-card">
+            <div class="article-title">
+                <a href="https://www.xinhuanet.com/20260428/3b924fc4e2554e98af88ea0bea0ac4e7/c.html" target="_blank" title="点击打开原文">
+                    我国基本建成陆海空天协同的综合气象观测体系
+                </a>
+            </div>
+            <div class="article-meta">
+                <span class="meta-badge">🕐 2026-04-28 00:00</span>
+                <span class="meta-badge confidence-high">
+                    🎯 置信度: 95.0%
+                </span>
+            </div>
+            <div class="article-preview">【简介】在4月28日国务院新闻办新闻发布会上，中国气象局局长陈振林介绍，我国陆海空天协同的综合气象观测体系基本建成，气象服务成为覆盖面最广的基本公共服务之一。 新华社国内部出品</div>
+            <div class="article-actions">
+                <button class="deep-explore-btn" data-title="我国基本建成陆海空天协同的综合气象观测体系" data-url="https://www.xinhuanet.com/20260428/3b924fc4e2554e98af88ea0bea0ac4e7/c.html">
+                    🔍 深度探索
+                </button>
+            </div>
+        </div>
+    
+            </div>
+        </div>
+    
+            
+        <div class="summary-section" id="summary">
+            <div class="summary-header">
+                <span class="summary-badge">📋 新闻简报</span>
+            </div>
+            <div class="summary-content">
+                好的，收到。作为您的专属战略分析师，我已对2026年4月28日的15篇新闻进行了深度解构与关联分析。以下是为您呈现的深度战略分析报告。<br><br>---<br><br>### **一、执行摘要**<br><br>今日新闻呈现出清晰的“内稳外紧”双重格局。对内，中国正通过“政策组合拳”与“超级工程”双轮驱动，在经济稳增长与科技自主可控上展现出强大的战略定力与执行力。对外，中东地区正滑向更危险的冲突深渊，伊朗成为美欧与以色列博弈的焦点，地缘风险急剧升温。核心洞察在于：**全球性的“安全”与“发展”天平正在剧烈倾斜，中国选择以“发展”对冲“安全”风险，通过强化内部经济韧性、巩固制造业与基建优势、拓展陆海贸易通道，构建一个相对稳定且可控的战略后方。** 投资者应关注政策驱动的内需消费与高端制造赛道；政策制定者需警惕外部冲突对能源、供应链及“一带一路”的潜在冲击。<br><br>### **二、今日热点全景扫描**<br><br>1.  **核心热点：中东地缘冲突的螺旋升级**<br>    *   **长期影响：极高。** 这并非单一事件，而是一系列连锁反应：以色列与黎巴嫩真主党停火协议名存实亡（文章4），以军要求民众撤离，预示新攻势；以色列情报机构（摩萨德）高调宣称渗透伊朗、黎巴嫩“核心机密”（文章15），这既是对自身能力的炫耀，更是对对手的心理战与威慑；欧盟扩大对伊朗制裁（文章2），伊朗强烈谴责；中国外交部再次提醒公民“暂勿前往伊朗”（文章13）。这些事件共同描绘了一幅冲突范围扩大、博弈手段升级、外交斡旋失效的严峻图景。<br>    *   **报道角度差异：** 新华社的报道侧重客观事实与局势动态（撤离、制裁、情报表态），同时通过发布旅行警告，体现了对公民安全的务实关切，也间接反映了局势的严峻性。<br><br>2.  **重要热点：中国经济的“稳”与“进”**<br>    *   **长期影响：高。** 多条经济新闻构成一个完整的叙事：**政策端**（文章7）强调财政、货币、产业政策协同，以“组合拳”刺激消费（以旧换新、消费贷）和投资；**行业端**（文章9）显示险资作为“风向标”，正加仓泛科技与新能源，减持医药，反映了对产业升级方向的信心；**就业端**（文章12）指出服务业从业人数达3.6亿，凸显了服务业作为经济“压舱石”的重要性。这证明了当前经济政策并非“大水漫灌”，而是精准滴灌，意在结构性调整与长期竞争力塑造。<br><br>3.  **战略热点：中国高端制造与基建的“硬实力”展示**<br>    *   **长期影响：高。** 今天是中国“超级工程”的丰收日：全球最大汽车运输船交付（文章8）、世界最高桥获吉尼斯认证（文章10）、陆海空天协同气象观测体系建成（文章11）。这些成就不仅是技术突破，更具有深远的战略意义：<br>        *   **汽车运输船**：直接服务于中国新能源汽车的“出海”战略，解决了运力瓶颈这一关键卡点。<br>        *   **世界最高桥**：展示了在极端复杂地质条件下的工程能力，是“中国标准”和“中国测绘”走向世界的绝佳名片。<br>        *   **气象体系**：为防灾减灾、农业生产、乃至军事行动提供了关键的基础设施支撑。<br><br>4.  **持续性热点：周边主权与内部政治**<br>    *   **中国海警驱离日船**（文章3）：这是常态化维权行动，但选择在今日报道，或许是对外部局势的一种平衡性展示——无论世界如何变化，中国维护自身领土主权的决心与行动力不变。<br>    *   **韩国前总统夫人案**（文章5）：这是韩国国内政治的延续，对中韩关系及东北亚格局影响相对有限，但反映了韩国社会对“青瓦台魔咒”和财阀政治的持续审视。<br><br>### **三、深度战略分析**<br><br>#### **【趋势洞察】**<br><br>1.  **“安全化”与“发展化”的全球分野正在加剧。** 中东地区正加速滑向“安全化”陷阱，各国将军事、情报、制裁作为首要工具，经济活动严重受创。而中国则坚定地走在“发展化”道路上，通过政策、基建、科技、贸易网络（如中欧班列文章14）的持续投入，构建一个以发展为核心、兼顾安全的内外循环体系。**中国正在用“发展的确定性”对抗世界的“安全不确定性”。**<br><br>2.  **“技术主权”竞争从芯片、AI扩展到“重型装备”与“超级工程”。** 过去我们关注的是高端芯片，现在，“全球最大汽车运输船”和“世界最高桥”的自主设计与建造，标志着中国在**大型复杂系统集成能力**上达到了新高度。这种能力是难以复制和封锁的，它构成了未来产业竞争和供应链安全的基础设施壁垒。<br><br>3.  **“政策协同”成为中国经济治理的新常态。** 文章7显示，财政、货币、产业政策不再是各自为战，而是围绕“扩大内需”这一核心目标进行精准配合（贴息、再贷款、以旧换新）。这表明中国政府的宏观调控工具箱更加成熟，从“总量刺激”转向“结构优化”，追求“1+1&gt;2”的协同效应。<br><br>#### **【关联分析】**<br><br>1.  **中东冲突与能源/航运安全：** 伊朗是霍尔木兹海峡的关键国家，欧盟制裁伊朗（文章2）、摩萨德宣称渗透伊朗（文章15），都指向一个风险——**霍尔木兹海峡通航受阻的可能性在上升**。这直接关联到全球油价、中国能源进口安全，以及刚刚交付的全球最大汽车运输船（文章8）所服务的全球航运线路。**这是一个典型的“蝴蝶效应”链条：一次情报行动，可能引发油价波动，最终影响中国制造业成本。**<br><br>2.  **国内消费刺激与外部冲突：** 中国正在大力刺激内需（文章7），而中东冲突升级会打击全球投资者信心，可能导致资本外流，并对中国出口造成不确定性。因此，**外部地缘风险实际上在倒逼中国加速“内循环”的构建**，以降低对外部市场的依赖。<br><br>3.  **服务业就业与高科技投资：** 文章9显示险资减持医药、加仓科技，而文章12指出服务业吸纳了一半的就业人口。这看似矛盾，实则揭示了**经济转型的阵痛与方向**。传统服务业（如部分医疗）可能面临增长天花板，而高端制造业、信息技术服务等领域的扩张，将创造新的、更高附加值的就业岗位，推动就业结构升级。<br><br>#### **【风险与机会评估】**<br><br>*   **风险识别：**<br>    *   **地缘冲突外溢风险：** 中东冲突可能通过能源价格、供应链中断、恐怖主义渗透等方式，直接冲击中国经济的稳定运行和“一带一路”倡议（如中欧班列途经地区的安全）。<br>    *   **政策“内卷”风险：** 大量政策刺激消费和投资，若缺乏有效监管，可能导致部分领域出现新的产能过剩或资产泡沫。<br>    *   **技术依赖风险：** 尽管高端制造取得突破，但在核心工业软件、高端芯片设计等“软”领域，仍需警惕外部封锁带来的发展瓶颈。<br><br>*   **机会识别：**<br>    *   **“中国方案”输出机会：** 全球最大汽车运输船、世界最高桥等超级工程，是向发展中国家输出“中国标准”和“中国建造”的最佳广告，尤其是在“一带一路”沿线国家。<br>    *   **避险资产与战略物资：** 地缘风险加剧，黄金、能源、粮食等战略资源的价值凸显。同时，服务于能源安全和供应链韧性的行业（如LNG运输、储能、关键矿产）将迎来发展机遇。<br>    *   **结构性投资机会：** 政策明确支持的泛科技（硬件设备、AI应用）、新能源（电力设备、新能源汽车产业链）、以及服务于消费升级的领域（如文化展览文章6所代表的文旅消费），是中长期值得关注的赛道。<br><br>### **四、数据驱动的洞察**<br><br>*   **领域分布：** 今日15篇文章中，**政治/国际**领域6篇（40%），**经济**领域4篇（27%），**科技**领域3篇（20%），**军事**领域2篇（13%）。**国际政治与地缘冲突成为压倒性的报道主题，反映了当前全球议程的“安全化”转向。** 作为对比，经济类文章虽然数量略少，但篇幅更长、信息密度更高，说明官方在舆论引导上，正努力用“经济的确定性”对冲“安全的不确定性”。<br>*   **关键词分析：** “制裁”、“撤离”、“渗透”、“冲突”等词高频出现于国际新闻，反映了中东地区的紧张情绪。“消费”、“贷款”、“投资”、“协同”、“创新”、“交付”等词高频出现于国内新闻，体现了政策导向与市场信心。**两组关键词形成了鲜明的“冷”与“热”、“危”与“机”的对比。**<br>*   **时间趋势：** 对比近期新闻，可以观察到**中东局势的恶化速度在加快**。从停火到指责再到准备新攻势，周期极短。同时，**中国“超级工程”的交付与认证**似乎也选择了在同一天密集发布，这很可能是一种有意识的“战略传播”，旨在向国内外展示中国发展的韧性与成就。<br><br>### **五、知识附注与背景解读**<br><br>*   **关于“格罗唯视 领航”号汽车运输船：** 这不仅是“最大”，更是市场需求的直接体现。随着中国新能源汽车出口激增（2025年出口量已超过日本成为全球第一），传统汽车运输船运力严重不足，且多为日韩船东拥有。这艘船的交付，标志着中国开始从“运力需求方”向“运力供给方”转变，**这是掌控全球汽车贸易物流链的关键一步**。<br>*   **关于花江峡谷大桥的“中国测绘”：** 提及“国产北斗定位设备曾助力中国登山队员登顶珠峰”，这并非偶然。它强调了中国在**高精度时空基准**领域的自主能力。未来无论是自动驾驶、无人机物流还是军事导航，都依赖于这种“厘米级”的定位能力。这座桥，测的不仅是高度，更是国家的科技战略纵深。<br>*   **关于服务业3.6亿人就业：** 这个数字占全国就业人口约一半（根据国家统计局数据，2025年底全国就业人口约7.4亿）。这意味着服务业不仅是经济增长的引擎，更是社会稳定的基石。任何针对服务业的政策（如金融支持、减税降费）都牵动着亿万家庭的生计，也解释了为何国家如此重视服务业扩能提质。<br><br>### **六、行动建议与展望**<br><br>*   **短期（1-7天）：**<br>    *   **关注信号：** 密切跟踪布伦特原油价格、航运指数（特别是中东航线）的波动。关注以色列对黎巴嫩南部的新一轮军事行动是否如期展开，以及伊朗的回应措施。<br>    *   **行动建议：** 投资者可考虑适度配置黄金、石油相关资产作为对冲。外贸企业应评估中东、欧洲航线风险，考虑备选运输方案。普通公众应避免前往伊朗及黎以边境地区。<br><br>*   **中期（1-3个月）：**<br>    *   **可能方向：** 中东冲突可能演变为一场“长期低烈度”的消耗战，欧盟对伊朗制裁将持续，但难以达成全面共识。中国将加速推进“一带一路”沿线陆路通道的安全性评估，并可能加大与海湾国家的能源人民币结算力度。<br>    *   **战略价值：** 对于投资者，应关注中国政策持续发力的“消费”和“科技”主线，特别是与“以旧换新”、“新能源基建”相关的上市公司。对于政策制定者，需提前布局能源战略储备和关键物资供应链的多元化。<br><br>*   **长期（3-12个月）：**<br>    *   **战略意义：** 当前的“内稳外紧”格局，将深刻重塑全球产业链。中国“以发展保安全”的战略，有可能形成一个“经济安全共同体”，吸引那些希望脱离地缘冲突泥潭的国家。同时，中东的持续动荡，或将加速全球能源格局的“去中心化”和“绿色化”进程。<br>    *   **核心判断：** **2026年将成为全球秩序“分水岭”的一年。** 一边是冲突与对抗的旧秩序，另一边是发展与合作的新探索。中国正在用自己的方式，为后者的可能性提供实证。这不仅是国家战略，更是每一个市场参与者需要深刻理解的宏观背景。
+            </div>
+        </div>
+    
+        </div>
+
+        <div class="footer">
+            <p>🤖 由互联网内容爬虫与智能分类系统自动生成</p>
+            <p style="margin-top: 5px;">数据来源: 新华网 (https://www.xinhuanet.com)</p>
+        </div>
+    </div>
+
+    <button class="back-to-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+        ↑
+    </button>
+
+    <div class="modal-overlay" id="deepExploreModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <div class="modal-header-content">
+                    <h2 id="modalTitle">🔍 深度探索 - 发展脉络分析</h2>
+                    <div class="modal-subtitle" id="modalSubtitle"></div>
+                </div>
+                <button class="modal-close-btn" id="modalCloseBtn" title="关闭">×</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <div class="modal-loading" id="modalLoading">
+                    <div class="spinner"></div>
+                    <div class="modal-loading-text">正在进行深度探索分析...</div>
+                    <div class="modal-loading-subtitle">请稍候，AI正在分析相关新闻并生成发展脉络</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const backToTopBtn = document.querySelector('.back-to-top');
+        
+        window.addEventListener('scroll', function() {
+            if (window.scrollY > 300) {
+                backToTopBtn.classList.add('visible');
+            } else {
+                backToTopBtn.classList.remove('visible');
+            }
+        });
+
+        document.querySelectorAll('a[href^="#"]').forEach(function(anchor) {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                var target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        var currentDeepExploreBtn = null;
+        var currentArticleTitle = '';
+        var currentArticleUrl = '';
+
+        function getApiBaseUrl() {
+            if (window.location.protocol === 'file:') {
+                return null;
+            }
+            var path = window.location.pathname;
+            if (path && path.includes('/report/')) {
+                return '..';
+            }
+            return '';
+        }
+
+        function openDeepExploreModal(articleTitle, articleUrl, btn) {
+            currentDeepExploreBtn = btn;
+            currentArticleTitle = articleTitle;
+            currentArticleUrl = articleUrl;
+
+            var modal = document.getElementById('deepExploreModal');
+            var modalBody = document.getElementById('modalBody');
+            var modalSubtitle = document.getElementById('modalSubtitle');
+
+            modalSubtitle.textContent = articleTitle;
+
+            modalBody.innerHTML = `
+                <div class="modal-loading" id="modalLoading">
+                    <div class="spinner"></div>
+                    <div class="modal-loading-text">正在进行深度探索分析...</div>
+                    <div class="modal-loading-subtitle">请稍候，AI正在分析相关新闻并生成发展脉络</div>
+                </div>
+            `;
+
+            modal.classList.add('visible');
+            document.body.style.overflow = 'hidden';
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span><span>分析中...</span>';
+
+            fetchDeepExploreData(articleTitle, articleUrl);
+        }
+
+        function fetchDeepExploreData(articleTitle, articleUrl) {
+            var apiBase = getApiBaseUrl();
+            
+            if (apiBase === null) {
+                showDeepExploreError('需要通过 Web 服务器访问', '请先启动程序，在浏览器中访问 http://localhost:5000，运行爬虫任务后点击"查看详细报告"链接。');
+                return;
+            }
+
+            var apiUrl = (apiBase ? apiBase + '/' : '') + 'api/deep-explore';
+
+            fetch(apiUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    article_title: articleTitle,
+                    article_url: articleUrl
+                })
+            })
+            .then(function(response) {
+                return response.json();
+            })
+            .then(function(data) {
+                if (data.success) {
+                    renderDeepExploreResult(data);
+                } else {
+                    showDeepExploreError('深度探索失败', data.message || '未知错误');
+                }
+            })
+            .catch(function(error) {
+                showDeepExploreError('网络请求失败', error.message);
+            })
+            .finally(function() {
+                if (currentDeepExploreBtn) {
+                    currentDeepExploreBtn.disabled = false;
+                    currentDeepExploreBtn.innerHTML = '🔍 深度探索';
+                }
+            });
+        }
+
+        function renderDeepExploreResult(data) {
+            var modalBody = document.getElementById('modalBody');
+            var relatedArticles = data.related_articles || [];
+            var summary = data.summary;
+
+            var html = '';
+
+            if (relatedArticles.length > 0) {
+                html += `
+                    <div class="modal-section">
+                        <div class="modal-section-header">
+                            <span class="modal-section-title">📰 近五天相关新闻</span>
+                            <span class="modal-section-count">` + relatedArticles.length + ` 篇</span>
+                        </div>
+                        <div class="timeline-items">
+                `;
+
+                var sortedArticles = relatedArticles.slice().sort(function(a, b) {
+                    var dateA = a.publish_time || '';
+                    var dateB = b.publish_time || '';
+                    return dateB.localeCompare(dateA);
+                });
+
+                for (var i = 0; i < sortedArticles.length; i++) {
+                    var article = sortedArticles[i];
+                    var title = article.title || '无标题';
+                    var url = article.url || '#';
+                    var publishTime = article.publish_time || '未知时间';
+                    var preview = article.preview || '';
+
+                    html += `
+                        <div class="timeline-item">
+                            <div class="timeline-date">` + escapeHtml(publishTime) + `</div>
+                            <div class="timeline-title-item">
+                                <a href="` + escapeHtml(url) + `" target="_blank">` + escapeHtml(title) + `</a>
+                            </div>
+                    `;
+
+                    if (preview) {
+                        html += '<div class="timeline-preview">' + escapeHtml(preview) + '</div>';
+                    }
+
+                    html += '</div>';
+                }
+
+                html += `
+                        </div>
+                    </div>
+                `;
+            } else {
+                html += `
+                    <div class="modal-section">
+                        <div class="modal-section-header">
+                            <span class="modal-section-title">📰 近五天相关新闻</span>
+                        </div>
+                        <div class="empty-state">
+                            <div class="empty-icon">😔</div>
+                            <div class="empty-text">
+                                未找到相关的历史新闻报道<br>
+                                <small>系统将基于当前文章标题进行推测性分析</small>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (summary) {
+                html += `
+                    <div class="modal-section">
+                        <div class="modal-section-header">
+                            <span class="modal-section-title">🤖 AI发展脉络分析</span>
+                        </div>
+                        <div class="summary-container">
+                            <div class="summary-label">📋 分析结果</div>
+                            <div class="summary-content">` + escapeHtml(summary) + `</div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                html += `
+                    <div class="modal-section">
+                        <div class="modal-section-header">
+                            <span class="modal-section-title">🤖 AI发展脉络分析</span>
+                        </div>
+                        <div class="empty-state">
+                            <div class="empty-icon">⚠️</div>
+                            <div class="empty-text">
+                                未能生成发展脉络分析<br>
+                                <small>请检查 API 配置是否正确</small>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            modalBody.innerHTML = html;
+        }
+
+        function showDeepExploreError(title, message) {
+            var modalBody = document.getElementById('modalBody');
+
+            modalBody.innerHTML = `
+                <div class="error-state">
+                    <div class="error-icon">⚠️</div>
+                    <div class="error-text">` + escapeHtml(title) + `</div>
+                    <div class="error-details">` + escapeHtml(message) + `</div>
+                </div>
+            `;
+        }
+
+        function closeDeepExploreModal() {
+            var modal = document.getElementById('deepExploreModal');
+            modal.classList.remove('visible');
+            document.body.style.overflow = '';
+
+            if (currentDeepExploreBtn) {
+                currentDeepExploreBtn.disabled = false;
+                currentDeepExploreBtn.innerHTML = '🔍 深度探索';
+            }
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            var div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        document.getElementById('modalCloseBtn').addEventListener('click', closeDeepExploreModal);
+
+        document.getElementById('deepExploreModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeDeepExploreModal();
+            }
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeDeepExploreModal();
+            }
+        });
+
+        var cloudCanvas = null;
+        var cloudCtx = null;
+        var cloudNodes = [];
+        var cloudEdges = [];
+        var cloudAnimationId = null;
+        var isCloudAnimating = true;
+        var hoveredNode = null;
+
+        function initCorrelationCloud() {
+            if (typeof cloudData === 'undefined' || !cloudData) {
+                return;
+            }
+
+            cloudCanvas = document.getElementById('cloudCanvas');
+            if (!cloudCanvas) {
+                return;
+            }
+
+            cloudCtx = cloudCanvas.getContext('2d');
+            
+            var container = cloudCanvas.parentElement;
+            cloudCanvas.width = container.clientWidth;
+            cloudCanvas.height = container.clientHeight;
+
+            cloudNodes = cloudData.nodes || [];
+            cloudEdges = cloudData.edges || [];
+
+            initCloudPhysics();
+
+            cloudCanvas.addEventListener('mousemove', handleCloudMouseMove);
+            cloudCanvas.addEventListener('click', handleCloudClick);
+            cloudCanvas.addEventListener('mouseleave', function() {
+                hoveredNode = null;
+                hideCloudTooltip();
+            });
+
+            window.addEventListener('resize', function() {
+                if (cloudCanvas) {
+                    cloudCanvas.width = container.clientWidth;
+                    cloudCanvas.height = container.clientHeight;
+                }
+            });
+
+            startCloudAnimation();
+        }
+
+        function initCloudPhysics() {
+            var centerX = cloudCanvas.width / 2;
+            var centerY = cloudCanvas.height / 2;
+            var angleStep = (2 * Math.PI) / (cloudNodes.length || 1);
+
+            cloudNodes.forEach(function(node, index) {
+                if (!node.x || !node.y) {
+                    var angle = index * angleStep;
+                    var radius = 150 + Math.random() * 100;
+                    node.x = centerX + radius * Math.cos(angle);
+                    node.y = centerY + radius * Math.sin(angle);
+                }
+                node.vx = 0;
+                node.vy = 0;
+                node.fixed = false;
+            });
+        }
+
+        function updateCloudPhysics() {
+            if (!cloudNodes.length) return;
+
+            var centerX = cloudCanvas.width / 2;
+            var centerY = cloudCanvas.height / 2;
+            var damping = 0.9;
+            var repulsionStrength = 500;
+            var attractionStrength = 0.01;
+            var centerPullStrength = 0.001;
+
+            cloudNodes.forEach(function(node, i) {
+                if (node.fixed) return;
+
+                cloudNodes.forEach(function(other, j) {
+                    if (i === j) return;
+                    var dx = node.x - other.x;
+                    var dy = node.y - other.y;
+                    var dist = Math.sqrt(dx * dx + dy * dy) || 1;
+                    var minDist = 30 + (node.size || 1) * 10 + (other.size || 1) * 10;
+                    
+                    if (dist < minDist) {
+                        var force = repulsionStrength / (dist * dist);
+                        node.vx += (dx / dist) * force;
+                        node.vy += (dy / dist) * force;
+                    }
+                });
+            });
+
+            cloudEdges.forEach(function(edge) {
+                var sourceNode = cloudNodes.find(function(n) { return n.id === edge.source; });
+                var targetNode = cloudNodes.find(function(n) { return n.id === edge.target; });
+                
+                if (sourceNode && targetNode && !sourceNode.fixed && !targetNode.fixed) {
+                    var dx = targetNode.x - sourceNode.x;
+                    var dy = targetNode.y - sourceNode.y;
+                    var dist = Math.sqrt(dx * dx + dy * dy) || 1;
+                    var idealDist = 100 + (1 - edge.weight) * 100;
+                    
+                    if (dist > idealDist) {
+                        var force = (dist - idealDist) * attractionStrength * edge.weight;
+                        sourceNode.vx += (dx / dist) * force;
+                        sourceNode.vy += (dy / dist) * force;
+                        targetNode.vx -= (dx / dist) * force;
+                        targetNode.vy -= (dy / dist) * force;
+                    }
+                }
+            });
+
+            cloudNodes.forEach(function(node) {
+                if (node.fixed) return;
+                
+                node.vx += (centerX - node.x) * centerPullStrength;
+                node.vy += (centerY - node.y) * centerPullStrength;
+                
+                node.vx *= damping;
+                node.vy *= damping;
+                
+                node.x += node.vx;
+                node.y += node.vy;
+                
+                var margin = 50;
+                node.x = Math.max(margin, Math.min(cloudCanvas.width - margin, node.x));
+                node.y = Math.max(margin, Math.min(cloudCanvas.height - margin, node.y));
+            });
+        }
+
+        function drawCloud() {
+            if (!cloudCtx || !cloudNodes.length) return;
+
+            cloudCtx.clearRect(0, 0, cloudCanvas.width, cloudCanvas.height);
+
+            cloudEdges.forEach(function(edge) {
+                var sourceNode = cloudNodes.find(function(n) { return n.id === edge.source; });
+                var targetNode = cloudNodes.find(function(n) { return n.id === edge.target; });
+                
+                if (sourceNode && targetNode) {
+                    cloudCtx.beginPath();
+                    cloudCtx.moveTo(sourceNode.x, sourceNode.y);
+                    cloudCtx.lineTo(targetNode.x, targetNode.y);
+                    
+                    var alpha = 0.2 + edge.weight * 0.6;
+                    cloudCtx.strokeStyle = 'rgba(102, 126, 234, ' + alpha + ')';
+                    cloudCtx.lineWidth = 1 + edge.weight * 4;
+                    cloudCtx.stroke();
+                }
+            });
+
+            cloudNodes.forEach(function(node) {
+                var radius = 10 + (node.size || 1) * 5;
+                var color = categoryColors[node.category] || '#95a5a6';
+                
+                var isHovered = hoveredNode && hoveredNode.id === node.id;
+                
+                cloudCtx.beginPath();
+                cloudCtx.arc(node.x, node.y, radius, 0, 2 * Math.PI);
+                
+                var gradient = cloudCtx.createRadialGradient(
+                    node.x - radius * 0.3, node.y - radius * 0.3, 0,
+                    node.x, node.y, radius
+                );
+                gradient.addColorStop(0, isHovered ? '#fff' : lightenColor(color, 30));
+                gradient.addColorStop(1, color);
+                
+                cloudCtx.fillStyle = gradient;
+                cloudCtx.fill();
+                
+                if (isHovered) {
+                    cloudCtx.strokeStyle = '#fff';
+                    cloudCtx.lineWidth = 3;
+                    cloudCtx.stroke();
+                }
+                
+                cloudCtx.fillStyle = '#fff';
+                cloudCtx.font = 'bold 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+                cloudCtx.textAlign = 'center';
+                cloudCtx.textBaseline = 'middle';
+                
+                var title = node.title || '';
+                var displayTitle = title.length > 8 ? title.substring(0, 8) + '...' : title;
+                cloudCtx.fillText(displayTitle, node.x, node.y);
+            });
+        }
+
+        function lightenColor(color, percent) {
+            var num = parseInt(color.replace('#', ''), 16);
+            var amt = Math.round(2.55 * percent);
+            var R = (num >> 16) + amt;
+            var G = (num >> 8 & 0x00FF) + amt;
+            var B = (num & 0x0000FF) + amt;
+            return '#' + (0x1000000 + 
+                (R < 255 ? R < 1 ? 0 : R : 255) * 0x10000 + 
+                (G < 255 ? G < 1 ? 0 : G : 255) * 0x100 + 
+                (B < 255 ? B < 1 ? 0 : B : 255)
+            ).toString(16).slice(1);
+        }
+
+        function handleCloudMouseMove(e) {
+            var rect = cloudCanvas.getBoundingClientRect();
+            var mouseX = e.clientX - rect.left;
+            var mouseY = e.clientY - rect.top;
+
+            hoveredNode = null;
+            
+            for (var i = cloudNodes.length - 1; i >= 0; i--) {
+                var node = cloudNodes[i];
+                var radius = 10 + (node.size || 1) * 5;
+                var dx = mouseX - node.x;
+                var dy = mouseY - node.y;
+                var dist = Math.sqrt(dx * dx + dy * dy);
+                
+                if (dist <= radius) {
+                    hoveredNode = node;
+                    showCloudTooltip(node, e.clientX, e.clientY);
+                    cloudCanvas.style.cursor = 'pointer';
+                    return;
+                }
+            }
+            
+            cloudCanvas.style.cursor = 'default';
+            hideCloudTooltip();
+        }
+
+        function handleCloudClick(e) {
+            if (!hoveredNode) return;
+
+            var url = hoveredNode.url;
+            if (url && url !== '#') {
+                window.open(url, '_blank');
+            }
+        }
+
+        function showCloudTooltip(node, x, y) {
+            var tooltip = document.getElementById('cloudTooltip');
+            if (!tooltip) return;
+
+            document.getElementById('tooltipTitle').textContent = node.title || '无标题';
+            document.getElementById('tooltipCategory').textContent = '分类: ' + (node.category || '未分类');
+            document.getElementById('tooltipContent').textContent = 
+                (node.content_preview || '点击查看原文').substring(0, 100) + '...';
+
+            tooltip.style.left = (x + 15) + 'px';
+            tooltip.style.top = (y + 15) + 'px';
+            tooltip.classList.add('visible');
+        }
+
+        function hideCloudTooltip() {
+            var tooltip = document.getElementById('cloudTooltip');
+            if (tooltip) {
+                tooltip.classList.remove('visible');
+            }
+        }
+
+        function startCloudAnimation() {
+            isCloudAnimating = true;
+            animateCloud();
+        }
+
+        function stopCloudAnimation() {
+            isCloudAnimating = false;
+            if (cloudAnimationId) {
+                cancelAnimationFrame(cloudAnimationId);
+                cloudAnimationId = null;
+            }
+        }
+
+        function toggleCloudAnimation() {
+            if (isCloudAnimating) {
+                stopCloudAnimation();
+            } else {
+                startCloudAnimation();
+            }
+        }
+
+        function resetCloudView() {
+            initCloudPhysics();
+        }
+
+        function animateCloud() {
+            if (!isCloudAnimating) return;
+
+            updateCloudPhysics();
+            drawCloud();
+
+            cloudAnimationId = requestAnimationFrame(animateCloud);
+        }
+
+        function initDeepExploreButtons() {
+            var isFileProtocol = window.location.protocol === 'file:';
+            var deepExploreBtns = document.querySelectorAll('.deep-explore-btn');
+            
+            deepExploreBtns.forEach(function(btn) {
+                if (isFileProtocol) {
+                    btn.style.opacity = '0.6';
+                    btn.title = '需要通过 Web 服务器访问此功能';
+                    btn.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        alert('⚠️ 深度探索功能需要通过 Web 服务器访问！\n\n请先启动程序，然后在浏览器中访问 http://localhost:5000，\n运行爬虫任务后点击"查看详细报告"链接。');
+                    });
+                } else {
+                    btn.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        var articleTitle = btn.getAttribute('data-title');
+                        var articleUrl = btn.getAttribute('data-url');
+                        if (articleTitle) {
+                            openDeepExploreModal(articleTitle, articleUrl, btn);
+                        }
+                    });
+                }
+            });
+        }
+
+        function initAll() {
+            initDeepExploreButtons();
+            
+            if (typeof cloudData !== 'undefined' && cloudData) {
+                initCorrelationCloud();
+            }
+        }
+
+
+                var cloudData = JSON.parse('{"nodes": [{"id": "https://www.xinhuanet.com/20260428/b54df129760e4fd194433634f7943ecc/c.html", "title": "淮河防总部署今年流域防汛抗旱重点工作", "url": "https://www.xinhuanet.com/20260428/b54df129760e4fd194433634f7943ecc/c.html", "category": "社会", "publish_time": "2026-04-28 00:00", "content_preview": "新华社合肥4月28日电（记者马姝瑞）淮河防汛抗旱总指挥部28日部署了今年流域防汛抗旱重点工作，要求强化流域统筹、区域协同和部门联动，以更高标准、更实举措、更优机制，全力以赴打赢今年防汛抗旱硬仗。 这是记者4月28日从在安徽合肥召开的淮河防汛抗旱总指挥部2026年工作会议上获悉的。 淮河防总常务副总指挥、水利部淮河水利委员会主任杨锋表示，做好今年流域防汛抗旱工作，要聚焦重要防洪工程、重点区域部位安全...", "size": 1.1960000000000002, "group": "社会", "x": 224.87339659170462, "y": 190.0844456729978, "metadata": {"index": 0, "is_main_article": true, "category_count": 1}}, {"id": "https://www.xinhuanet.com/20260428/e2d14adfcdd7430e990086adea85b290/c.html", "title": "伊朗外交部谴责欧盟对伊制裁“非人道”", "url": "https://www.xinhuanet.com/20260428/e2d14adfcdd7430e990086adea85b290/c.html", "category": "国际", "publish_time": "2026-04-28 00:00", "content_preview": "新华社德黑兰4月28日电 伊朗外交部发言人巴加埃27日晚谴责欧盟对伊朗实施的制裁，称这些“非人道”制裁旨在践踏伊朗普通民众的基本权利。 巴加埃在社交媒体上发表声明说，欧盟“老掉牙的道德说教”无法为欧盟及其成员国在国际舞台上赢得任何声誉，只会进一步暴露欧洲统治阶层的双重标准与虚伪，加速欧洲在国际事务中的边缘化进程，陷入更加尴尬的境地。 据报道，欧盟委员会主席冯德莱恩27日表示，现阶段不可能取消对伊朗...", "size": 1.5080000000000002, "group": "国际", "x": 342.11101468417525, "y": 390.62057439597885, "metadata": {"index": 1, "is_main_article": true, "category_count": 3}}, {"id": "https://www.xinhuanet.com/20260428/6b2ff1a977c34a6aa2426c88c5e9da0c/c.html", "title": "中国海警依法驱离日非法进入我钓鱼岛领海船只", "url": "https://www.xinhuanet.com/20260428/6b2ff1a977c34a6aa2426c88c5e9da0c/c.html", "category": "军事", "publish_time": "2026-04-28 00:00", "content_preview": "中国海警局新闻发言人姜略表示，4月28日，日本“鹤丸”号渔船非法进入中国钓鱼岛领海，中国海警舰艇依法对其采取必要管控措施并警告驱离。钓鱼岛及其附属岛屿是中国固有领土，我们敦促日方立即停止在该海域的一切侵权挑衅行径。中国海警将持续在钓鱼岛海域开展维权执法，维护国家主权和海洋权益。 Jiang Lue, spokesperson of China Coast Guard, stated that, o...", "size": 1.352, "group": "军事", "x": 209.21312402818813, "y": 288.94475513073223, "metadata": {"index": 2, "is_main_article": true, "category_count": 2}}, {"id": "https://www.xinhuanet.com/20260428/203523e08bc04f86bd8086d48c1838e9/c.html", "title": "以军要求黎巴嫩南部16座村镇民众“立即撤离”", "url": "https://www.xinhuanet.com/20260428/203523e08bc04f86bd8086d48c1838e9/c.html", "category": "军事", "publish_time": "2026-04-28 00:00", "content_preview": "新华社耶路撒冷4月28日电（记者庞昕熠 陈君清）以色列国防军发言人28日在社交媒体发布声明，要求黎巴嫩南部16座村镇的民众“立即撤离”，称以军即将对当地“采取行动”。 根据以军发布的示意图，“撤离区域”位于利塔尼河以南。以军要求当地民众越过利塔尼河、向西北方向的西顿地区撤离。以军还说，任何靠近黎巴嫩真主党设施的人都将有“生命危险”。 当地时间17日零时，黎以为期10天的临时停火生效。美国总统特朗普...", "size": 1.352, "group": "军事", "x": 128.27575913382293, "y": 270.784753193025, "metadata": {"index": 3, "is_main_article": true, "category_count": 2}}, {"id": "https://www.xinhuanet.com/20260428/b523cd9637c04b5c8291337231ee33c5/c.html", "title": "韩国前总统尹锡悦妻子金建希首案二审被判有期徒刑4年", "url": "https://www.xinhuanet.com/20260428/b523cd9637c04b5c8291337231ee33c5/c.html", "category": "政治", "publish_time": "2026-04-28 00:00", "content_preview": "新华社首尔4月28日电（记者黄莹莹）28日，韩国前总统尹锡悦妻子金建希在其首案二审中被判有期徒刑4年。另据韩联社报道，金建希律师团队表示将提起上诉。 据韩国YTN电视台报道，金建希涉嫌操纵股价、收受贿赂等罪行一案二审28日下午在首尔高等法院举行。法院认定金建希违反《资本市场法》《政治资金法》以及《特定犯罪加重处罚法》，以斡旋受贿罪判处其有期徒刑4年，并处罚金5000万韩元（约合23万元人民币）。同...", "size": 1.1960000000000002, "group": "政治", "x": 296.52900709623594, "y": 280.8681091927887, "metadata": {"index": 4, "is_main_article": true, "category_count": 1}}, {"id": "https://www.xinhuanet.com/ci/20260428/383287b1ddce40b2b77aba1b15e2e4fd/c.html", "title": "文化奇遇记 | 来吴文化博物馆，解锁纹饰里的中国故事", "url": "https://www.xinhuanet.com/ci/20260428/383287b1ddce40b2b77aba1b15e2e4fd/c.html", "category": "文化", "publish_time": "2026-04-28 00:00", "content_preview": "时光淬炼，万象成纹。数千年来，中国传统文化将宇宙观与生命哲思，凝练为线条与形色的交响。在吴文化博物馆内，以“中国纹饰系统史”为主线的大型展览“纹章九州——中国古代的纹饰和纹样”正在开展，展览以纹饰为载体，集结全国29家文博单位370余件珍贵文物，横跨新石器时代至元明清，构建起一部立体的纹饰“生命史”。让我们跟随镜头，从纹饰里“读懂中国”。 编导：文静 杨琦 制作：张继叶 殷润杰", "size": 1.1960000000000002, "group": "文化", "x": 355.66825825176466, "y": 229.58936136978605, "metadata": {"index": 5, "is_main_article": true, "category_count": 1}}, {"id": "https://www.xinhuanet.com/20260428/3bc4ce9d9d374a8fb4488bded4e7d990/c.html", "title": "政策协同谋长远 增量举措值得期待", "url": "https://www.xinhuanet.com/20260428/3bc4ce9d9d374a8fb4488bded4e7d990/c.html", "category": "经济", "publish_time": "2026-04-28 00:00", "content_preview": "今年以来，为扩大国内有效需求，财政、金融、产业政策同向发力，通过结构性货币政策工具、贷款贴息、融资担保等创新举措，打出了一套力度大、覆盖广的政策“组合拳”，撬动更多资源精准滴灌消费和投资重点领域。专家预计，后续宏观政策将继续加强协同配合，拓展投资空间，激发民间投资活力，并加大消费新场景金融支持力度。 提振消费是扩大内需的关键抓手。今年多部门密集出台增量配套政策，从金融赋能、政策补贴、地方联动多维度...", "size": 1.6640000000000001, "group": "经济", "x": 377.3835890078519, "y": 546.2082782273266, "metadata": {"index": 6, "is_main_article": true, "category_count": 4}}, {"id": "https://www.xinhuanet.com/20260428/45ee92f4fe494661ad53a98d92a28f54/c.html", "title": "全球最大汽车运输船交付 “中国制造”高端船舶实现新突破", "url": "https://www.xinhuanet.com/20260428/45ee92f4fe494661ad53a98d92a28f54/c.html", "category": "科技", "publish_time": "2026-04-28 00:00", "content_preview": "4月28日，一名工作人员从刚交付的“格罗唯视 领航”轮旁走过。新华社记者 吴鲁 摄 新华社广州4月28日电（记者田建川、胡林果）由中国造船企业自主建造的全球最大汽车运输船“格罗唯视 领航”轮28日在广州南沙交付。该船最大装车量达10800辆，刷新全球同类船舶运力纪录。 该船交付标志着中国高端船舶制造能力实现新突破，也为全球航运业绿色低碳转型提供了“中国方案”。 “格罗唯视 领航”轮总长230米，型...", "size": 1.5080000000000002, "group": "科技", "x": 293.9965041441018, "y": 540.4085041387037, "metadata": {"index": 7, "is_main_article": true, "category_count": 3}}, {"id": "https://www.xinhuanet.com/20260428/4485ff400ba44f6983b39af89f697968/c.html", "title": "险资一季度优化权益配置 泛科技与新能源成核心主线", "url": "https://www.xinhuanet.com/20260428/4485ff400ba44f6983b39af89f697968/c.html", "category": "经济", "publish_time": "2026-04-28 00:00", "content_preview": "随着上千家A股上市公司披露2026年一季度业绩报告，保险资金调仓换股路线图逐渐清晰。 Wind数据显示，今年一季度，共有近200家上市公司前十大流通股股东名单中出现险资持股变动。据上海证券报记者统计：截至4月27日收盘，在今年已经披露一季报的上市公司中，被险资加仓的上市公司超过50家，其中科技、电力等板块的上市公司数量较多；此外，险资新进入110多家上市公司前十大流通股股东名单中。 具体来看，今年...", "size": 1.6640000000000001, "group": "经济", "x": 423.7360030817199, "y": 487.22783214783027, "metadata": {"index": 8, "is_main_article": true, "category_count": 4}}, {"id": "https://www.xinhuanet.com/20260428/dbe5250f326a4cfb8029a1d245ec5e17/c.html", "title": "花江峡谷大桥获“最高的桥”吉尼斯世界纪录称号", "url": "https://www.xinhuanet.com/20260428/dbe5250f326a4cfb8029a1d245ec5e17/c.html", "category": "科技", "publish_time": "2026-04-28 00:00", "content_preview": "新华社贵阳4月28日电（记者向定杰）626.01米，全球最高！4月28日，经反复测量核对，贵州花江峡谷大桥正式以“最高的桥”载入吉尼斯世界纪录。 该大桥地处我国西部山区，是贵州省内六安高速公路上的控制性工程，于2025年9月28日通车。此前据业内人士考证，这座钢桁梁悬索桥主桥跨径、桥梁高度前所未有，被誉为“横竖都是世界第一”。 2025年9月28日，经过三年多建设，贵州花江峡谷大桥正式建成通车。新...", "size": 1.5080000000000002, "group": "科技", "x": 258.2664732165598, "y": 472.7173001444027, "metadata": {"index": 9, "is_main_article": true, "category_count": 3}}, {"id": "https://www.xinhuanet.com/20260428/3b924fc4e2554e98af88ea0bea0ac4e7/c.html", "title": "我国基本建成陆海空天协同的综合气象观测体系", "url": "https://www.xinhuanet.com/20260428/3b924fc4e2554e98af88ea0bea0ac4e7/c.html", "category": "科技", "publish_time": "2026-04-28 00:00", "content_preview": "【简介】在4月28日国务院新闻办新闻发布会上，中国气象局局长陈振林介绍，我国陆海空天协同的综合气象观测体系基本建成，气象服务成为覆盖面最广的基本公共服务之一。 新华社国内部出品", "size": 1.5080000000000002, "group": "科技", "x": 307.2962271854394, "y": 442.71300951752806, "metadata": {"index": 10, "is_main_article": true, "category_count": 3}}, {"id": "https://www.xinhuanet.com/20260428/1cb2163202ef454e8e5504b51c6f8ffc/c.html", "title": "国家发展改革委：目前我国服务业从业人员约3.6亿人", "url": "https://www.xinhuanet.com/20260428/1cb2163202ef454e8e5504b51c6f8ffc/c.html", "category": "经济", "publish_time": "2026-04-28 00:00", "content_preview": "4月28日，国务院新闻办公室举行国务院政策例行吹风会，介绍《关于推进服务业扩能提质的意见》有关情况。国家发展和改革委员会副主任沈竹林介绍，服务业可以说是就业的“蓄水池”和“稳定器”，目前我国服务业从业人员约3.6亿人，约占全国就业人口总数的一半。 新华社音视频部制作", "size": 1.6640000000000001, "group": "经济", "x": 346.4280802334284, "y": 494.59271429839805, "metadata": {"index": 11, "is_main_article": true, "category_count": 4}}, {"id": "https://www.xinhuanet.com/20260428/79ba19bb6fd44d0a8e880764a6ccc0a9/c.html", "title": "再次提醒：中国公民暂勿前往伊朗", "url": "https://www.xinhuanet.com/20260428/79ba19bb6fd44d0a8e880764a6ccc0a9/c.html", "category": "国际", "publish_time": "2026-04-28 00:00", "content_preview": "当前，中东地区军事冲突延宕，伊朗安全形势仍然复杂严峻。外交部和中国驻伊朗使领馆再次提醒中国公民暂勿前往伊朗，仍在当地中国公民坚持底线思维，加强安全防范，避免靠近军事等敏感设施，尽快转移至安全地区。中国驻伊朗及其周边国家使领馆将继续为中国公民转移避险提供必要协助。 外交部全球领事保护与服务应急热线（24小时）： +86-10-12308 +86-10-65612308 驻伊朗使馆领事保护与协助电话：...", "size": 1.5080000000000002, "group": "国际", "x": 260.1166059935056, "y": 363.3227425973515, "metadata": {"index": 12, "is_main_article": true, "category_count": 3}}, {"id": "https://www.xinhuanet.com/20260428/96c1f0ebcbdf42a082789c868a24991e/c.html", "title": "成都中欧班列13年累计开行超2.1万列", "url": "https://www.xinhuanet.com/20260428/96c1f0ebcbdf42a082789c868a24991e/c.html", "category": "经济", "publish_time": "2026-04-28 00:00", "content_preview": "新华社成都4月28日电（记者李倩薇）28日，一列满载液晶显示器等“四川造”产品的中欧班列从成都国际铁路港缓缓驶出，预计最快10天抵达目的地波兰罗兹。 记者了解到，本次专列共搭载55个标准集装箱，货品均为四川省内制造业企业生产，产品来自TCL、京东方、泸州长江机械等多家龙头企业，包含光电显示产品、高端精密电子元器件、装备制造产品等，是一列全品类的“川造出海”专列。 2013年4月26日，四川正式开通...", "size": 1.6640000000000001, "group": "经济", "x": 388.5184661898345, "y": 435.20264273174973, "metadata": {"index": 13, "is_main_article": true, "category_count": 4}}, {"id": "https://www.xinhuanet.com/20260428/4ff7687228c64133acc8b58fc30e43ba/c.html", "title": "以色列情报机构称已渗透伊朗和黎巴嫩“核心机密处”", "url": "https://www.xinhuanet.com/20260428/4ff7687228c64133acc8b58fc30e43ba/c.html", "category": "国际", "publish_time": "2026-04-28 00:00", "content_preview": "新华社耶路撒冷4月28日电（记者冯国芮 王卓伦）以色列情报和特勤局（摩萨德）局长达维德·巴尔内亚27日称，该机构已渗透进伊朗和黎巴嫩“核心机密处”，并在目标国家展现出“全新且具有开创性的行动能力”。 巴尔内亚27日晚在摩萨德总部举行的一场活动上称，摩萨德从“敌人的核心机密处”获取了战略和战术情报，帮助实现了对“德黑兰腹地”的打击，并在确保以色列空中优势以及保卫本土等方面发挥作用。 巴尔内亚说，摩萨...", "size": 1.5080000000000002, "group": "国际", "x": 336.5356480356918, "y": 342.1326543754882, "metadata": {"index": 14, "is_main_article": true, "category_count": 3}}, {"id": "https://world.people.com.cn/n1/2026/0428/c1002-40710050.html", "title": "联合国秘书长敦促开放霍尔木兹海峡--国际--人民网", "url": "https://world.people.com.cn/n1/2026/0428/c1002-40710050.html", "category": "未分类", "publish_time": "2026-04-28", "content_preview": "4月27日，在位于纽约的联合国总部，安理会举行“海事领域的水道安全与保护”公开辩论会。\\n联合国秘书长古特雷斯27日在安理会“海事领域的水道安全与保护”公开辩论会上发言，敦促相关方开放霍尔木兹海峡。\\n人民日报社概况|关于人民网|报社招聘|招聘英才|广告服务|合作加盟|版权服务|数据服务|网站声明|网站律师|信息保护|联系我们\\n人民日报违法和不良信息举报电话：010-65363263    举报邮箱：...", "size": 2.0, "group": "未分类", "x": 483.8766849917915, "y": 222.87194411548361, "metadata": {"index": 15, "is_main_article": false, "category_count": 10}}, {"id": "http://military.people.com.cn/n1/2026/0428/c1011-40710221.html", "title": "功成不必在我 功成必定有我--军事--人民网", "url": "http://military.people.com.cn/n1/2026/0428/c1011-40710221.html", "category": "未分类", "publish_time": "2026-04-28", "content_preview": "仲春时节，高原山口，武警第二机动总队某支队官兵挥锹抡镐，执行道路养护任务。\\n“道路养护，干好了看不出成绩，干不好容易出事故。”休息时，一名干部搓着冻红的双手，对蹲点调研的支队党委常委说出了心里话，也道出了高原护路兵的岗位特点——路况良好时，他们默默无闻；道路一旦中断，他们备受关注。\\n这种工作特性，在该支队开展树立和践行正确政绩观学习教育中，被摆上了台面。支队党委结合调研在讨论中提出，个别基层单位主...", "size": 2.0, "group": "未分类", "x": 534.5985832555874, "y": 307.2382875788011, "metadata": {"index": 16, "is_main_article": false, "category_count": 10}}, {"id": "http://society.people.com.cn/n1/2026/0428/c1008-40710527.html", "title": "“剪映”等网站平台涉生成合成内容标识违法 网信部门依法查处--社会·法治--人民网", "url": "http://society.people.com.cn/n1/2026/0428/c1008-40710527.html", "category": "未分类", "publish_time": "2026-04-28", "content_preview": "新华社北京4月28日电　记者28日从国家互联网信息办公室获悉，近期网信部门工作中发现，“剪映”“猫箱”App及“即梦AI”网站存在未有效落实人工智能生成合成内容标识规定要求等问题，违反网络安全法、生成式人工智能服务管理暂行办法、人工智能生成合成内容标识办法等规定。国家网信办指导属地互联网信息办公室，依法对上述网站平台采取约谈、责令改正、警告、从严处理责任人等处置处罚措施。\\n国家网信办相关负责人表示...", "size": 2.0, "group": "未分类", "x": 428.45197909587, "y": 316.88352176166717, "metadata": {"index": 17, "is_main_article": false, "category_count": 10}}, {"id": "http://military.people.com.cn/n1/2026/0428/c1011-40710242.html", "title": "适应联合作战特点完善后勤保障--军事--人民网", "url": "http://military.people.com.cn/n1/2026/0428/c1011-40710242.html", "category": "未分类", "publish_time": "2026-04-28", "content_preview": "联合作战具有战场地形空间割裂、物资消耗强度大、交通补给线路脆弱、区域电磁环境复杂等特点，后勤保障必须在后勤指挥、力量编组、保障模式和方法等方面多管齐下，构建完整的后勤保障体系及运行链路，为遂行联合作战任务提供持续可靠的支援保障。\\n突出灵活指挥、科学编组。联合作战战场环境独特，通常割裂为多个独立的作战区域，造成后勤保障力量相对分散，后勤指挥协调负载较高。为此，必须准确把握后勤保障力量小型化、多元化、...", "size": 2.0, "group": "未分类", "x": 516.2067176329124, "y": 350.68199885062063, "metadata": {"index": 18, "is_main_article": false, "category_count": 10}}, {"id": "http://opinion.people.com.cn/n1/2026/0428/c461530-40709868.html", "title": "科学把握中国经济发展大势（经济形势理性看） --观点--人民网", "url": "http://opinion.people.com.cn/n1/2026/0428/c461530-40709868.html", "category": "未分类", "publish_time": "2026-04-28", "content_preview": "“十五五”时期是基本实现社会主义现代化夯实基础、全面发力的关键时期。习近平总书记在省部级主要领导干部学习贯彻党的二十届四中全会精神专题研讨班开班式上指出：“我们分析形势，既要把各种因素考虑周全，又要善于把握其中一些关键因素如国际形势、新一轮科技革命和产业变革等的新变化。要胸怀全局、登高望远，在战略上保持定力，在战术上精心运筹，不断增强我国发展的确定性和可持续性。”面对大国博弈加剧、地缘政治动荡导致...", "size": 2.0, "group": "未分类", "x": 470.8211586592237, "y": 372.20630951665396, "metadata": {"index": 19, "is_main_article": false, "category_count": 10}}, {"id": "http://edu.people.com.cn/n1/2026/0428/c1006-40710061.html", "title": "上海浦东升级举措支持青年人才创新创业 --教育--人民网", "url": "http://edu.people.com.cn/n1/2026/0428/c1006-40710061.html", "category": "未分类", "publish_time": "2026-04-28", "content_preview": "本报上海4月27日电  （记者巨云鹏）为落实上海高水平人才高地建设部署，浦东深入贯彻“人才强区”战略，日前，《浦东新区关于支持青年人才创新创业的若干措施》迎来升级，从实习实践、职业发展、创业发展、安居宜居等4方面提出一系列创新举措，新举措将于5月1日起正式实施。\\n据介绍，浦东将于2027年底前推出100万平方米以上“低租金青年公寓”和100万平方米以上“低租金创业空间”，让来浦东发展的青年人才可申...", "size": 2.0, "group": "未分类", "x": 419.7859833825674, "y": 356.8916417693384, "metadata": {"index": 20, "is_main_article": false, "category_count": 10}}, {"id": "http://leaders.people.com.cn/n1/2026/0427/c58278-40709256.html", "title": "小心婚介背后的“钓鱼”套路（百姓关注） --领导留言板--人民网", "url": "http://leaders.people.com.cn/n1/2026/0427/c58278-40709256.html", "category": "未分类", "publish_time": "2026-04-27", "content_preview": "一些婚恋机构以优质嘉宾信息、高成功率为诱饵\\n先用优质对象信息吸引线下见面，以高成功率为诱饵，劝说办理婚恋服务套餐，甚至诱导进行平台贷款……近日，多名读者、网友反映，自己在找对象的过程中遭遇婚恋机构欺诈。\\n随着互联网的兴起，越来越多人选择网上交友，帮助单身群体拓宽社交渠道的婚恋服务发展迅速，但与此相关的纠纷也呈上升趋势。\\n广东深圳市徐女士告诉记者，她求助婚恋机构想“脱单”：“我在网上看到一家情感咨询...", "size": 2.0, "group": "未分类", "x": 430.8768725223524, "y": 235.220733677104, "metadata": {"index": 21, "is_main_article": false, "category_count": 10}}, {"id": "http://ent.people.com.cn/n1/2026/0428/c1012-40709932.html", "title": "激发活力不能以侵权失序为代价（坚持“两创”·关注新大众文艺）  --文旅·体育--人民网", "url": "http://ent.people.com.cn/n1/2026/0428/c1012-40709932.html", "category": "未分类", "publish_time": "2026-04-28", "content_preview": "对新大众文艺而言，真正的挑战不在技术本身，而在于能否在新的创作实践中形成清晰的规则与共识，实现对创意的保护与对人的尊重并举\\n随着生成式AI（人工智能）在文艺创作中的应用不断深入，“撞脸”现象引发关注。AI短剧里的角色神似知名演员，外貌、声音乃至语气都高度相似；还有AI演员身上融合了多位明星特征，被观众一眼识别；普通网民也难以幸免，有人意外发现自己竟在AI短剧中“饰演”反派，面容与服饰都照搬了其在网...", "size": 2.0, "group": "未分类", "x": 468.8654088415851, "y": 290.88559858062905, "metadata": {"index": 22, "is_main_article": false, "category_count": 10}}, {"id": "http://ent.people.com.cn/n1/2026/0428/c1012-40710082.html", "title": "“老牌”马拉松如何跑好人气经济“新赛道”--文旅·体育--人民网", "url": "http://ent.people.com.cn/n1/2026/0428/c1012-40710082.html", "category": "未分类", "publish_time": "2026-04-28", "content_preview": "26日早上7时30分，2026大连马拉松鸣枪起跑，来自40多个国家和地区的3万名跑者集结于黄渤海之滨，用奔跑感受山海间的浪漫。\\n创始于1987年的大连马拉松已举办36届，今年的报名人数创历史新高。作为国内的“老牌”马拉松，大连马拉松的发展已超越赛事本身，以“体育+”的理念进阶拓展，成为打造聚拢人气的经济新场景，在奔跑的快乐中，串起“吃住行游购娱”全链条消费，让体育场景向消费场景自然延伸。\\n4月26...", "size": 2.0, "group": "未分类", "x": 518.9353454926995, "y": 260.97137938352756, "metadata": {"index": 23, "is_main_article": false, "category_count": 10}}, {"id": "http://ent.people.com.cn/n1/2026/0428/c1012-40710067.html", "title": "亚运会或将被调整至夏奥会前一年举行--文旅·体育--人民网", "url": "http://ent.people.com.cn/n1/2026/0428/c1012-40710067.html", "category": "未分类", "publish_time": "2026-04-28", "content_preview": "记者27日从亚奥理事会获悉，亚运会计划将调整至夏季奥运会前一年举行，以更好地同奥运会衔接。\\n亚奥理事会副主席宋鲁增向新华社记者介绍，这一计划目前已被亚奥理事会执委会通过，正与各国际单项体育联合会进一步商议。该调整预计从2030年多哈亚运会开始，将其推后至2031年举行。\\n“此计划可以使得亚运会的比赛项目成为奥运会的资格赛，给更多优秀运动员锻炼的机会，并提升亚运会的竞赛水平。”宋鲁增说。\\n日本爱知·...", "size": 2.0, "group": "未分类", "x": 391.99742821263624, "y": 285.6346422726391, "metadata": {"index": 24, "is_main_article": false, "category_count": 10}}], "edges": [{"source": "https://www.xinhuanet.com/20260428/e2d14adfcdd7430e990086adea85b290/c.html", "target": "https://www.xinhuanet.com/20260428/b523cd9637c04b5c8291337231ee33c5/c.html", "weight": 0.4, "similarity": 0.4, "domain_similarity": 0.7, "theme_similarity": 0.36000000000000004, "relationship_type": "领域相关", "shared_domains": ["国际", "政治"], "related_keywords": [], "analysis_summary": "领域相关【国际】↔【政治】（相似度: 40.0%）"}, {"source": "https://www.xinhuanet.com/20260428/e2d14adfcdd7430e990086adea85b290/c.html", "target": "https://www.xinhuanet.com/ci/20260428/383287b1ddce40b2b77aba1b15e2e4fd/c.html", "weight": 0.3, "similarity": 0.3, "domain_similarity": 0.2, "theme_similarity": 0.27, "relationship_type": "弱相关", "shared_domains": [], "related_keywords": [], "analysis_summary": "领域不同【国际】vs【文化】（相似度: 30.0%）"}, {"source": "https://www.xinhuanet.com/20260428/e2d14adfcdd7430e990086adea85b290/c.html", "target": "https://www.xinhuanet.com/20260428/79ba19bb6fd44d0a8e880764a6ccc0a9/c.html", "weight": 0.755, "similarity": 0.755, "domain_similarity": 1.0, "theme_similarity": 0.6795, "relationship_type": "高度相关", "shared_domains": ["国际"], "related_keywords": ["伊朗"], "analysis_summary": "同属【国际】领域；标题关键词重叠: 伊朗（相似度: 75.5%）"}, {"source": "https://www.xinhuanet.com/20260428/e2d14adfcdd7430e990086adea85b290/c.html", "target": "https://www.xinhuanet.com/20260428/4ff7687228c64133acc8b58fc30e43ba/c.html", "weight": 0.6035714285714285, "similarity": 0.6035714285714285, "domain_similarity": 1.0, "theme_similarity": 0.5432142857142856, "relationship_type": "高度相关", "shared_domains": ["国际"], "related_keywords": ["伊朗"], "analysis_summary": "同属【国际】领域；标题关键词重叠: 伊朗（相似度: 60.4%）"}, {"source": "https://www.xinhuanet.com/20260428/6b2ff1a977c34a6aa2426c88c5e9da0c/c.html", "target": "https://www.xinhuanet.com/20260428/203523e08bc04f86bd8086d48c1838e9/c.html", "weight": 0.6, "similarity": 0.6, "domain_similarity": 1.0, "theme_similarity": 0.54, "relationship_type": "高度相关", "shared_domains": ["军事"], "related_keywords": [], "analysis_summary": "同属【军事】领域（相似度: 60.0%）"}, {"source": "https://www.xinhuanet.com/20260428/b523cd9637c04b5c8291337231ee33c5/c.html", "target": "https://www.xinhuanet.com/20260428/79ba19bb6fd44d0a8e880764a6ccc0a9/c.html", "weight": 0.4, "similarity": 0.4, "domain_similarity": 0.7, "theme_similarity": 0.36000000000000004, "relationship_type": "领域相关", "shared_domains": ["政治", "国际"], "related_keywords": [], "analysis_summary": "领域相关【政治】↔【国际】（相似度: 40.0%）"}, {"source": "https://www.xinhuanet.com/20260428/b523cd9637c04b5c8291337231ee33c5/c.html", "target": "https://www.xinhuanet.com/20260428/4ff7687228c64133acc8b58fc30e43ba/c.html", "weight": 0.4, "similarity": 0.4, "domain_similarity": 0.7, "theme_similarity": 0.36000000000000004, "relationship_type": "领域相关", "shared_domains": ["政治", "国际"], "related_keywords": [], "analysis_summary": "领域相关【政治】↔【国际】（相似度: 40.0%）"}, {"source": "https://www.xinhuanet.com/ci/20260428/383287b1ddce40b2b77aba1b15e2e4fd/c.html", "target": "https://www.xinhuanet.com/20260428/79ba19bb6fd44d0a8e880764a6ccc0a9/c.html", "weight": 0.30434782608695654, "similarity": 0.30434782608695654, "domain_similarity": 0.2, "theme_similarity": 0.2739130434782609, "relationship_type": "弱相关", "shared_domains": [], "related_keywords": ["中国"], "analysis_summary": "领域不同【文化】vs【国际】；标题关键词重叠: 中国（相似度: 30.4%）"}, {"source": "https://www.xinhuanet.com/20260428/3bc4ce9d9d374a8fb4488bded4e7d990/c.html", "target": "https://www.xinhuanet.com/20260428/45ee92f4fe494661ad53a98d92a28f54/c.html", "weight": 0.4, "similarity": 0.4, "domain_similarity": 0.7, "theme_similarity": 0.36000000000000004, "relationship_type": "领域相关", "shared_domains": ["经济", "科技"], "related_keywords": [], "analysis_summary": "领域相关【经济】↔【科技】（相似度: 40.0%）"}, {"source": "https://www.xinhuanet.com/20260428/3bc4ce9d9d374a8fb4488bded4e7d990/c.html", "target": "https://www.xinhuanet.com/20260428/4485ff400ba44f6983b39af89f697968/c.html", "weight": 0.6, "similarity": 0.6, "domain_similarity": 1.0, "theme_similarity": 0.54, "relationship_type": "高度相关", "shared_domains": ["经济"], "related_keywords": [], "analysis_summary": "同属【经济】领域（相似度: 60.0%）"}, {"source": "https://www.xinhuanet.com/20260428/3bc4ce9d9d374a8fb4488bded4e7d990/c.html", "target": "https://www.xinhuanet.com/20260428/dbe5250f326a4cfb8029a1d245ec5e17/c.html", "weight": 0.4, "similarity": 0.4, "domain_similarity": 0.7, "theme_similarity": 0.36000000000000004, "relationship_type": "领域相关", "shared_domains": ["经济", "科技"], "related_keywords": [], "analysis_summary": "领域相关【经济】↔【科技】（相似度: 40.0%）"}, {"source": "https://www.xinhuanet.com/20260428/3bc4ce9d9d374a8fb4488bded4e7d990/c.html", "target": "https://www.xinhuanet.com/20260428/3b924fc4e2554e98af88ea0bea0ac4e7/c.html", "weight": 0.4035398230088496, "similarity": 0.4035398230088496, "domain_similarity": 0.7, "theme_similarity": 0.36318584070796467, "relationship_type": "领域相关", "shared_domains": ["经济", "科技"], "related_keywords": ["协同"], "analysis_summary": "领域相关【经济】↔【科技】；标题关键词重叠: 协同（相似度: 40.4%）"}, {"source": "https://www.xinhuanet.com/20260428/3bc4ce9d9d374a8fb4488bded4e7d990/c.html", "target": "https://www.xinhuanet.com/20260428/1cb2163202ef454e8e5504b51c6f8ffc/c.html", "weight": 0.6, "similarity": 0.6, "domain_similarity": 1.0, "theme_similarity": 0.54, "relationship_type": "高度相关", "shared_domains": ["经济"], "related_keywords": [], "analysis_summary": "同属【经济】领域（相似度: 60.0%）"}, {"source": "https://www.xinhuanet.com/20260428/3bc4ce9d9d374a8fb4488bded4e7d990/c.html", "target": "https://www.xinhuanet.com/20260428/96c1f0ebcbdf42a082789c868a24991e/c.html", "weight": 0.6, "similarity": 0.6, "domain_similarity": 1.0, "theme_similarity": 0.54, "relationship_type": "高度相关", "shared_domains": ["经济"], "related_keywords": [], "analysis_summary": "同属【经济】领域（相似度: 60.0%）"}, {"source": "https://www.xinhuanet.com/20260428/45ee92f4fe494661ad53a98d92a28f54/c.html", "target": "https://www.xinhuanet.com/20260428/4485ff400ba44f6983b39af89f697968/c.html", "weight": 0.4, "similarity": 0.4, "domain_similarity": 0.7, "theme_similarity": 0.36000000000000004, "relationship_type": "领域相关", "shared_domains": ["科技", "经济"], "related_keywords": [], "analysis_summary": "领域相关【科技】↔【经济】（相似度: 40.0%）"}, {"source": "https://www.xinhuanet.com/20260428/45ee92f4fe494661ad53a98d92a28f54/c.html", "target": "https://www.xinhuanet.com/20260428/dbe5250f326a4cfb8029a1d245ec5e17/c.html", "weight": 0.6, "similarity": 0.6, "domain_similarity": 1.0, "theme_similarity": 0.54, "relationship_type": "高度相关", "shared_domains": ["科技"], "related_keywords": [], "analysis_summary": "同属【科技】领域（相似度: 60.0%）"}, {"source": "https://www.xinhuanet.com/20260428/45ee92f4fe494661ad53a98d92a28f54/c.html", "target": "https://www.xinhuanet.com/20260428/3b924fc4e2554e98af88ea0bea0ac4e7/c.html", "weight": 0.6, "similarity": 0.6, "domain_similarity": 1.0, "theme_similarity": 0.54, "relationship_type": "高度相关", "shared_domains": ["科技"], "related_keywords": [], "analysis_summary": "同属【科技】领域（相似度: 60.0%）"}, {"source": "https://www.xinhuanet.com/20260428/45ee92f4fe494661ad53a98d92a28f54/c.html", "target": "https://www.xinhuanet.com/20260428/1cb2163202ef454e8e5504b51c6f8ffc/c.html", "weight": 0.4, "similarity": 0.4, "domain_similarity": 0.7, "theme_similarity": 0.36000000000000004, "relationship_type": "领域相关", "shared_domains": ["科技", "经济"], "related_keywords": [], "analysis_summary": "领域相关【科技】↔【经济】（相似度: 40.0%）"}, {"source": "https://www.xinhuanet.com/20260428/45ee92f4fe494661ad53a98d92a28f54/c.html", "target": "https://www.xinhuanet.com/20260428/96c1f0ebcbdf42a082789c868a24991e/c.html", "weight": 0.4, "similarity": 0.4, "domain_similarity": 0.7, "theme_similarity": 0.36000000000000004, "relationship_type": "领域相关", "shared_domains": ["科技", "经济"], "related_keywords": [], "analysis_summary": "领域相关【科技】↔【经济】（相似度: 40.0%）"}, {"source": "https://www.xinhuanet.com/20260428/4485ff400ba44f6983b39af89f697968/c.html", "target": "https://www.xinhuanet.com/20260428/dbe5250f326a4cfb8029a1d245ec5e17/c.html", "weight": 0.4, "similarity": 0.4, "domain_similarity": 0.7, "theme_similarity": 0.36000000000000004, "relationship_type": "领域相关", "shared_domains": ["经济", "科技"], "related_keywords": [], "analysis_summary": "领域相关【经济】↔【科技】（相似度: 40.0%）"}, {"source": "https://www.xinhuanet.com/20260428/4485ff400ba44f6983b39af89f697968/c.html", "target": "https://www.xinhuanet.com/20260428/3b924fc4e2554e98af88ea0bea0ac4e7/c.html", "weight": 0.4, "similarity": 0.4, "domain_similarity": 0.7, "theme_similarity": 0.36000000000000004, "relationship_type": "领域相关", "shared_domains": ["经济", "科技"], "related_keywords": [], "analysis_summary": "领域相关【经济】↔【科技】（相似度: 40.0%）"}, {"source": "https://www.xinhuanet.com/20260428/4485ff400ba44f6983b39af89f697968/c.html", "target": "https://www.xinhuanet.com/20260428/1cb2163202ef454e8e5504b51c6f8ffc/c.html", "weight": 0.6, "similarity": 0.6, "domain_similarity": 1.0, "theme_similarity": 0.54, "relationship_type": "高度相关", "shared_domains": ["经济"], "related_keywords": [], "analysis_summary": "同属【经济】领域（相似度: 60.0%）"}, {"source": "https://www.xinhuanet.com/20260428/4485ff400ba44f6983b39af89f697968/c.html", "target": "https://www.xinhuanet.com/20260428/96c1f0ebcbdf42a082789c868a24991e/c.html", "weight": 0.6, "similarity": 0.6, "domain_similarity": 1.0, "theme_similarity": 0.54, "relationship_type": "高度相关", "shared_domains": ["经济"], "related_keywords": [], "analysis_summary": "同属【经济】领域（相似度: 60.0%）"}, {"source": "https://www.xinhuanet.com/20260428/dbe5250f326a4cfb8029a1d245ec5e17/c.html", "target": "https://www.xinhuanet.com/20260428/3b924fc4e2554e98af88ea0bea0ac4e7/c.html", "weight": 0.6, "similarity": 0.6, "domain_similarity": 1.0, "theme_similarity": 0.54, "relationship_type": "高度相关", "shared_domains": ["科技"], "related_keywords": [], "analysis_summary": "同属【科技】领域（相似度: 60.0%）"}, {"source": "https://www.xinhuanet.com/20260428/dbe5250f326a4cfb8029a1d245ec5e17/c.html", "target": "https://www.xinhuanet.com/20260428/1cb2163202ef454e8e5504b51c6f8ffc/c.html", "weight": 0.4, "similarity": 0.4, "domain_similarity": 0.7, "theme_similarity": 0.36000000000000004, "relationship_type": "领域相关", "shared_domains": ["科技", "经济"], "related_keywords": [], "analysis_summary": "领域相关【科技】↔【经济】（相似度: 40.0%）"}, {"source": "https://www.xinhuanet.com/20260428/dbe5250f326a4cfb8029a1d245ec5e17/c.html", "target": "https://www.xinhuanet.com/20260428/96c1f0ebcbdf42a082789c868a24991e/c.html", "weight": 0.4, "similarity": 0.4, "domain_similarity": 0.7, "theme_similarity": 0.36000000000000004, "relationship_type": "领域相关", "shared_domains": ["科技", "经济"], "related_keywords": [], "analysis_summary": "领域相关【科技】↔【经济】（相似度: 40.0%）"}, {"source": "https://www.xinhuanet.com/20260428/3b924fc4e2554e98af88ea0bea0ac4e7/c.html", "target": "https://www.xinhuanet.com/20260428/1cb2163202ef454e8e5504b51c6f8ffc/c.html", "weight": 0.40305343511450387, "similarity": 0.40305343511450387, "domain_similarity": 0.7, "theme_similarity": 0.3627480916030535, "relationship_type": "领域相关", "shared_domains": ["科技", "经济"], "related_keywords": ["我国"], "analysis_summary": "领域相关【科技】↔【经济】；标题关键词重叠: 我国（相似度: 40.3%）"}, {"source": "https://www.xinhuanet.com/20260428/3b924fc4e2554e98af88ea0bea0ac4e7/c.html", "target": "https://www.xinhuanet.com/20260428/96c1f0ebcbdf42a082789c868a24991e/c.html", "weight": 0.4, "similarity": 0.4, "domain_similarity": 0.7, "theme_similarity": 0.36000000000000004, "relationship_type": "领域相关", "shared_domains": ["科技", "经济"], "related_keywords": [], "analysis_summary": "领域相关【科技】↔【经济】（相似度: 40.0%）"}, {"source": "https://www.xinhuanet.com/20260428/1cb2163202ef454e8e5504b51c6f8ffc/c.html", "target": "https://www.xinhuanet.com/20260428/96c1f0ebcbdf42a082789c868a24991e/c.html", "weight": 0.6, "similarity": 0.6, "domain_similarity": 1.0, "theme_similarity": 0.54, "relationship_type": "高度相关", "shared_domains": ["经济"], "related_keywords": [], "analysis_summary": "同属【经济】领域（相似度: 60.0%）"}, {"source": "https://www.xinhuanet.com/20260428/79ba19bb6fd44d0a8e880764a6ccc0a9/c.html", "target": "https://www.xinhuanet.com/20260428/4ff7687228c64133acc8b58fc30e43ba/c.html", "weight": 0.603883495145631, "similarity": 0.603883495145631, "domain_similarity": 1.0, "theme_similarity": 0.5434951456310679, "relationship_type": "高度相关", "shared_domains": ["国际"], "related_keywords": ["伊朗"], "analysis_summary": "同属【国际】领域；标题关键词重叠: 伊朗（相似度: 60.4%）"}, {"source": "https://world.people.com.cn/n1/2026/0428/c1002-40710050.html", "target": "http://military.people.com.cn/n1/2026/0428/c1011-40710221.html", "weight": 0.613953488372093, "similarity": 0.613953488372093, "domain_similarity": 1.0, "theme_similarity": 0.5525581395348836, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["人民", "人民网", "民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 人民, 人民网, 民网（相似度: 61.4%）"}, {"source": "https://world.people.com.cn/n1/2026/0428/c1002-40710050.html", "target": "http://society.people.com.cn/n1/2026/0428/c1008-40710527.html", "weight": 0.6087591240875913, "similarity": 0.6087591240875913, "domain_similarity": 1.0, "theme_similarity": 0.5478832116788321, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["人民", "人民网", "民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 人民, 人民网, 民网（相似度: 60.9%）"}, {"source": "https://world.people.com.cn/n1/2026/0428/c1002-40710050.html", "target": "http://military.people.com.cn/n1/2026/0428/c1011-40710242.html", "weight": 0.6153846153846154, "similarity": 0.6153846153846154, "domain_similarity": 1.0, "theme_similarity": 0.5538461538461539, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["人民", "联合", "民网", "人民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 人民, 联合, 民网（相似度: 61.5%）"}, {"source": "https://world.people.com.cn/n1/2026/0428/c1002-40710050.html", "target": "http://opinion.people.com.cn/n1/2026/0428/c461530-40709868.html", "weight": 0.6105263157894737, "similarity": 0.6105263157894737, "domain_similarity": 1.0, "theme_similarity": 0.5494736842105263, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["人民", "人民网", "民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 人民, 人民网, 民网（相似度: 61.1%）"}, {"source": "https://world.people.com.cn/n1/2026/0428/c1002-40710050.html", "target": "http://edu.people.com.cn/n1/2026/0428/c1006-40710061.html", "weight": 0.6099173553719008, "similarity": 0.6099173553719008, "domain_similarity": 1.0, "theme_similarity": 0.5489256198347108, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["人民", "人民网", "民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 人民, 人民网, 民网（相似度: 61.0%）"}, {"source": "https://world.people.com.cn/n1/2026/0428/c1002-40710050.html", "target": "http://leaders.people.com.cn/n1/2026/0427/c58278-40709256.html", "weight": 0.6127659574468085, "similarity": 0.6127659574468085, "domain_similarity": 1.0, "theme_similarity": 0.5514893617021277, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["人民", "人民网", "民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 人民, 人民网, 民网（相似度: 61.3%）"}, {"source": "https://world.people.com.cn/n1/2026/0428/c1002-40710050.html", "target": "http://ent.people.com.cn/n1/2026/0428/c1012-40709932.html", "weight": 0.6095238095238095, "similarity": 0.6095238095238095, "domain_similarity": 1.0, "theme_similarity": 0.5485714285714285, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["人民", "人民网", "民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 人民, 人民网, 民网（相似度: 61.0%）"}, {"source": "https://world.people.com.cn/n1/2026/0428/c1002-40710050.html", "target": "http://ent.people.com.cn/n1/2026/0428/c1012-40710082.html", "weight": 0.6123711340206185, "similarity": 0.6123711340206185, "domain_similarity": 1.0, "theme_similarity": 0.5511340206185567, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["人民", "民网", "人民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 人民, 民网, 人民网（相似度: 61.2%）"}, {"source": "https://world.people.com.cn/n1/2026/0428/c1002-40710050.html", "target": "http://ent.people.com.cn/n1/2026/0428/c1012-40710067.html", "weight": 0.6101694915254237, "similarity": 0.6101694915254237, "domain_similarity": 1.0, "theme_similarity": 0.5491525423728814, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["人民", "人民网", "民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 人民, 人民网, 民网（相似度: 61.0%）"}, {"source": "http://military.people.com.cn/n1/2026/0428/c1011-40710221.html", "target": "http://society.people.com.cn/n1/2026/0428/c1008-40710527.html", "weight": 0.6109090909090908, "similarity": 0.6109090909090908, "domain_similarity": 1.0, "theme_similarity": 0.5498181818181818, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["人民", "人民网", "民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 人民, 人民网, 民网（相似度: 61.1%）"}, {"source": "http://military.people.com.cn/n1/2026/0428/c1011-40710221.html", "target": "http://military.people.com.cn/n1/2026/0428/c1011-40710242.html", "weight": 0.6207792207792208, "similarity": 0.6207792207792208, "domain_similarity": 1.0, "theme_similarity": 0.5587012987012987, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["人民", "军事", "民网", "人民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 人民, 军事, 民网（相似度: 62.1%）"}, {"source": "http://military.people.com.cn/n1/2026/0428/c1011-40710221.html", "target": "http://opinion.people.com.cn/n1/2026/0428/c461530-40709868.html", "weight": 0.6137931034482759, "similarity": 0.6137931034482759, "domain_similarity": 1.0, "theme_similarity": 0.5524137931034483, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["人民", "人民网", "民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 人民, 人民网, 民网（相似度: 61.4%）"}, {"source": "http://military.people.com.cn/n1/2026/0428/c1011-40710221.html", "target": "http://edu.people.com.cn/n1/2026/0428/c1006-40710061.html", "weight": 0.6127659574468085, "similarity": 0.6127659574468085, "domain_similarity": 1.0, "theme_similarity": 0.5514893617021277, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["人民", "人民网", "民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 人民, 人民网, 民网（相似度: 61.3%）"}, {"source": "http://military.people.com.cn/n1/2026/0428/c1011-40710221.html", "target": "http://leaders.people.com.cn/n1/2026/0427/c58278-40709256.html", "weight": 0.617910447761194, "similarity": 0.617910447761194, "domain_similarity": 1.0, "theme_similarity": 0.5561194029850746, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["人民", "人民网", "民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 人民, 人民网, 民网（相似度: 61.8%）"}, {"source": "http://military.people.com.cn/n1/2026/0428/c1011-40710221.html", "target": "http://ent.people.com.cn/n1/2026/0428/c1012-40709932.html", "weight": 0.6121212121212121, "similarity": 0.6121212121212121, "domain_similarity": 1.0, "theme_similarity": 0.5509090909090909, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["人民", "人民网", "民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 人民, 人民网, 民网（相似度: 61.2%）"}, {"source": "http://military.people.com.cn/n1/2026/0428/c1011-40710221.html", "target": "http://ent.people.com.cn/n1/2026/0428/c1012-40710082.html", "weight": 0.6171428571428571, "similarity": 0.6171428571428571, "domain_similarity": 1.0, "theme_similarity": 0.5554285714285714, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["人民", "人民网", "民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 人民, 人民网, 民网（相似度: 61.7%）"}, {"source": "http://military.people.com.cn/n1/2026/0428/c1011-40710221.html", "target": "http://ent.people.com.cn/n1/2026/0428/c1012-40710067.html", "weight": 0.6131868131868131, "similarity": 0.6131868131868131, "domain_similarity": 1.0, "theme_similarity": 0.5518681318681318, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["人民", "人民网", "民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 人民, 人民网, 民网（相似度: 61.3%）"}, {"source": "http://society.people.com.cn/n1/2026/0428/c1008-40710527.html", "target": "http://military.people.com.cn/n1/2026/0428/c1011-40710242.html", "weight": 0.6093023255813953, "similarity": 0.6093023255813953, "domain_similarity": 1.0, "theme_similarity": 0.5483720930232557, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["人民", "人民网", "民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 人民, 人民网, 民网（相似度: 60.9%）"}, {"source": "http://society.people.com.cn/n1/2026/0428/c1008-40710527.html", "target": "http://opinion.people.com.cn/n1/2026/0428/c461530-40709868.html", "weight": 0.608695652173913, "similarity": 0.608695652173913, "domain_similarity": 1.0, "theme_similarity": 0.5478260869565217, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["人民", "民网", "人民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 人民, 民网, 人民网（相似度: 60.9%）"}, {"source": "http://society.people.com.cn/n1/2026/0428/c1008-40710527.html", "target": "http://edu.people.com.cn/n1/2026/0428/c1006-40710061.html", "weight": 0.6082758620689654, "similarity": 0.6082758620689654, "domain_similarity": 1.0, "theme_similarity": 0.5474482758620689, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["人民", "民网", "人民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 人民, 民网, 人民网（相似度: 60.8%）"}, {"source": "http://society.people.com.cn/n1/2026/0428/c1008-40710527.html", "target": "http://leaders.people.com.cn/n1/2026/0427/c58278-40709256.html", "weight": 0.6101694915254237, "similarity": 0.6101694915254237, "domain_similarity": 1.0, "theme_similarity": 0.5491525423728814, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["人民", "人民网", "民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 人民, 人民网, 民网（相似度: 61.0%）"}, {"source": "http://society.people.com.cn/n1/2026/0428/c1008-40710527.html", "target": "http://ent.people.com.cn/n1/2026/0428/c1012-40709932.html", "weight": 0.608, "similarity": 0.608, "domain_similarity": 1.0, "theme_similarity": 0.5472, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["人民", "人民网", "民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 人民, 人民网, 民网（相似度: 60.8%）"}, {"source": "http://society.people.com.cn/n1/2026/0428/c1008-40710527.html", "target": "http://ent.people.com.cn/n1/2026/0428/c1012-40710082.html", "weight": 0.6099173553719008, "similarity": 0.6099173553719008, "domain_similarity": 1.0, "theme_similarity": 0.5489256198347108, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["人民", "民网", "人民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 人民, 民网, 人民网（相似度: 61.0%）"}, {"source": "http://society.people.com.cn/n1/2026/0428/c1008-40710527.html", "target": "http://ent.people.com.cn/n1/2026/0428/c1012-40710067.html", "weight": 0.6084507042253521, "similarity": 0.6084507042253521, "domain_similarity": 1.0, "theme_similarity": 0.5476056338028169, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["人民", "人民网", "民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 人民, 人民网, 民网（相似度: 60.8%）"}, {"source": "http://military.people.com.cn/n1/2026/0428/c1011-40710242.html", "target": "http://opinion.people.com.cn/n1/2026/0428/c461530-40709868.html", "weight": 0.6113207547169811, "similarity": 0.6113207547169811, "domain_similarity": 1.0, "theme_similarity": 0.550188679245283, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["人民", "人民网", "民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 人民, 人民网, 民网（相似度: 61.1%）"}, {"source": "http://military.people.com.cn/n1/2026/0428/c1011-40710242.html", "target": "http://edu.people.com.cn/n1/2026/0428/c1006-40710061.html", "weight": 0.6106194690265486, "similarity": 0.6106194690265486, "domain_similarity": 1.0, "theme_similarity": 0.5495575221238937, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["人民", "人民网", "民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 人民, 人民网, 民网（相似度: 61.1%）"}, {"source": "http://military.people.com.cn/n1/2026/0428/c1011-40710242.html", "target": "http://leaders.people.com.cn/n1/2026/0427/c58278-40709256.html", "weight": 0.613953488372093, "similarity": 0.613953488372093, "domain_similarity": 1.0, "theme_similarity": 0.5525581395348836, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["人民", "人民网", "民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 人民, 人民网, 民网（相似度: 61.4%）"}, {"source": "http://military.people.com.cn/n1/2026/0428/c1011-40710242.html", "target": "http://ent.people.com.cn/n1/2026/0428/c1012-40709932.html", "weight": 0.6101694915254237, "similarity": 0.6101694915254237, "domain_similarity": 1.0, "theme_similarity": 0.5491525423728814, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["人民", "人民网", "民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 人民, 人民网, 民网（相似度: 61.0%）"}, {"source": "http://military.people.com.cn/n1/2026/0428/c1011-40710242.html", "target": "http://ent.people.com.cn/n1/2026/0428/c1012-40710082.html", "weight": 0.6134831460674157, "similarity": 0.6134831460674157, "domain_similarity": 1.0, "theme_similarity": 0.5521348314606742, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["人民", "民网", "人民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 人民, 民网, 人民网（相似度: 61.3%）"}, {"source": "http://military.people.com.cn/n1/2026/0428/c1011-40710242.html", "target": "http://ent.people.com.cn/n1/2026/0428/c1012-40710067.html", "weight": 0.6109090909090908, "similarity": 0.6109090909090908, "domain_similarity": 1.0, "theme_similarity": 0.5498181818181818, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["人民", "人民网", "民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 人民, 人民网, 民网（相似度: 61.1%）"}, {"source": "http://opinion.people.com.cn/n1/2026/0428/c461530-40709868.html", "target": "http://edu.people.com.cn/n1/2026/0428/c1006-40710061.html", "weight": 0.6098360655737705, "similarity": 0.6098360655737705, "domain_similarity": 1.0, "theme_similarity": 0.5488524590163935, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["人民", "民网", "人民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 人民, 民网, 人民网（相似度: 61.0%）"}, {"source": "http://opinion.people.com.cn/n1/2026/0428/c461530-40709868.html", "target": "http://leaders.people.com.cn/n1/2026/0427/c58278-40709256.html", "weight": 0.6126315789473684, "similarity": 0.6126315789473684, "domain_similarity": 1.0, "theme_similarity": 0.5513684210526316, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["人民", "人民网", "民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 人民, 人民网, 民网（相似度: 61.3%）"}, {"source": "http://opinion.people.com.cn/n1/2026/0428/c461530-40709868.html", "target": "http://ent.people.com.cn/n1/2026/0428/c1012-40709932.html", "weight": 0.6094488188976378, "similarity": 0.6094488188976378, "domain_similarity": 1.0, "theme_similarity": 0.548503937007874, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["人民", "民网", "人民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 人民, 民网, 人民网（相似度: 60.9%）"}, {"source": "http://opinion.people.com.cn/n1/2026/0428/c461530-40709868.html", "target": "http://ent.people.com.cn/n1/2026/0428/c1012-40710082.html", "weight": 0.6164948453608248, "similarity": 0.6164948453608248, "domain_similarity": 1.0, "theme_similarity": 0.5548453608247423, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["人民", "民网", "人民网", "经济"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 人民, 民网, 人民网（相似度: 61.6%）"}, {"source": "http://opinion.people.com.cn/n1/2026/0428/c461530-40709868.html", "target": "http://ent.people.com.cn/n1/2026/0428/c1012-40710067.html", "weight": 0.6100840336134453, "similarity": 0.6100840336134453, "domain_similarity": 1.0, "theme_similarity": 0.5490756302521008, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["人民", "民网", "人民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 人民, 民网, 人民网（相似度: 61.0%）"}, {"source": "http://edu.people.com.cn/n1/2026/0428/c1006-40710061.html", "target": "http://leaders.people.com.cn/n1/2026/0427/c58278-40709256.html", "weight": 0.6117647058823529, "similarity": 0.6117647058823529, "domain_similarity": 1.0, "theme_similarity": 0.5505882352941176, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["人民", "人民网", "民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 人民, 人民网, 民网（相似度: 61.2%）"}, {"source": "http://edu.people.com.cn/n1/2026/0428/c1006-40710061.html", "target": "http://ent.people.com.cn/n1/2026/0428/c1012-40709932.html", "weight": 0.608955223880597, "similarity": 0.608955223880597, "domain_similarity": 1.0, "theme_similarity": 0.5480597014925372, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["人民", "民网", "人民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 人民, 民网, 人民网（相似度: 60.9%）"}, {"source": "http://edu.people.com.cn/n1/2026/0428/c1006-40710061.html", "target": "http://ent.people.com.cn/n1/2026/0428/c1012-40710082.html", "weight": 0.6114285714285714, "similarity": 0.6114285714285714, "domain_similarity": 1.0, "theme_similarity": 0.5502857142857143, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["人民", "民网", "人民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 人民, 民网, 人民网（相似度: 61.1%）"}, {"source": "http://edu.people.com.cn/n1/2026/0428/c1006-40710061.html", "target": "http://ent.people.com.cn/n1/2026/0428/c1012-40710067.html", "weight": 0.6095238095238095, "similarity": 0.6095238095238095, "domain_similarity": 1.0, "theme_similarity": 0.5485714285714285, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["人民", "人民网", "民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 人民, 人民网, 民网（相似度: 61.0%）"}, {"source": "http://leaders.people.com.cn/n1/2026/0427/c58278-40709256.html", "target": "http://ent.people.com.cn/n1/2026/0428/c1012-40709932.html", "weight": 0.6150943396226415, "similarity": 0.6150943396226415, "domain_similarity": 1.0, "theme_similarity": 0.5535849056603773, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["关注", "人民", "人民网", "民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 关注, 人民, 人民网（相似度: 61.5%）"}, {"source": "http://leaders.people.com.cn/n1/2026/0427/c58278-40709256.html", "target": "http://ent.people.com.cn/n1/2026/0428/c1012-40710082.html", "weight": 0.6153846153846154, "similarity": 0.6153846153846154, "domain_similarity": 1.0, "theme_similarity": 0.5538461538461539, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["人民", "人民网", "民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 人民, 人民网, 民网（相似度: 61.5%）"}, {"source": "http://leaders.people.com.cn/n1/2026/0427/c58278-40709256.html", "target": "http://ent.people.com.cn/n1/2026/0428/c1012-40710067.html", "weight": 0.6121212121212121, "similarity": 0.6121212121212121, "domain_similarity": 1.0, "theme_similarity": 0.5509090909090909, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["人民", "人民网", "民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 人民, 人民网, 民网（相似度: 61.2%）"}, {"source": "http://ent.people.com.cn/n1/2026/0428/c1012-40709932.html", "target": "http://ent.people.com.cn/n1/2026/0428/c1012-40710082.html", "weight": 0.6185185185185185, "similarity": 0.6185185185185185, "domain_similarity": 1.0, "theme_similarity": 0.5566666666666666, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["体育", "人民", "文旅", "民网", "人民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 体育, 人民, 文旅（相似度: 61.9%）"}, {"source": "http://ent.people.com.cn/n1/2026/0428/c1012-40709932.html", "target": "http://ent.people.com.cn/n1/2026/0428/c1012-40710067.html", "weight": 0.6155038759689923, "similarity": 0.6155038759689923, "domain_similarity": 1.0, "theme_similarity": 0.553953488372093, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["体育", "人民", "文旅", "民网", "人民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 体育, 人民, 文旅（相似度: 61.6%）"}, {"source": "http://ent.people.com.cn/n1/2026/0428/c1012-40710082.html", "target": "http://ent.people.com.cn/n1/2026/0428/c1012-40710067.html", "weight": 0.62, "similarity": 0.62, "domain_similarity": 1.0, "theme_similarity": 0.558, "relationship_type": "高度相关", "shared_domains": ["未分类"], "related_keywords": ["体育", "人民", "文旅", "民网", "人民网"], "analysis_summary": "同属【未分类】领域；标题关键词重叠: 体育, 人民, 文旅（相似度: 62.0%）"}], "groups": [{"name": "未分类", "nodes": ["https://world.people.com.cn/n1/2026/0428/c1002-40710050.html", "http://military.people.com.cn/n1/2026/0428/c1011-40710221.html", "http://society.people.com.cn/n1/2026/0428/c1008-40710527.html", "http://military.people.com.cn/n1/2026/0428/c1011-40710242.html", "http://opinion.people.com.cn/n1/2026/0428/c461530-40709868.html", "http://edu.people.com.cn/n1/2026/0428/c1006-40710061.html", "http://leaders.people.com.cn/n1/2026/0427/c58278-40709256.html", "http://ent.people.com.cn/n1/2026/0428/c1012-40709932.html", "http://ent.people.com.cn/n1/2026/0428/c1012-40710082.html", "http://ent.people.com.cn/n1/2026/0428/c1012-40710067.html"], "central_node": "https://world.people.com.cn/n1/2026/0428/c1002-40710050.html", "avg_similarity": 0.6122674897912593, "description": "未分类领域，包含 10 篇文章"}, {"name": "经济", "nodes": ["https://www.xinhuanet.com/20260428/3bc4ce9d9d374a8fb4488bded4e7d990/c.html", "https://www.xinhuanet.com/20260428/4485ff400ba44f6983b39af89f697968/c.html", "https://www.xinhuanet.com/20260428/1cb2163202ef454e8e5504b51c6f8ffc/c.html", "https://www.xinhuanet.com/20260428/96c1f0ebcbdf42a082789c868a24991e/c.html"], "central_node": "https://www.xinhuanet.com/20260428/3bc4ce9d9d374a8fb4488bded4e7d990/c.html", "avg_similarity": 0.6, "description": "经济领域，包含 4 篇文章"}, {"name": "国际", "nodes": ["https://www.xinhuanet.com/20260428/e2d14adfcdd7430e990086adea85b290/c.html", "https://www.xinhuanet.com/20260428/79ba19bb6fd44d0a8e880764a6ccc0a9/c.html", "https://www.xinhuanet.com/20260428/4ff7687228c64133acc8b58fc30e43ba/c.html"], "central_node": "https://www.xinhuanet.com/20260428/e2d14adfcdd7430e990086adea85b290/c.html", "avg_similarity": 0.6541516412390198, "description": "国际领域，包含 3 篇文章"}, {"name": "科技", "nodes": ["https://www.xinhuanet.com/20260428/45ee92f4fe494661ad53a98d92a28f54/c.html", "https://www.xinhuanet.com/20260428/dbe5250f326a4cfb8029a1d245ec5e17/c.html", "https://www.xinhuanet.com/20260428/3b924fc4e2554e98af88ea0bea0ac4e7/c.html"], "central_node": "https://www.xinhuanet.com/20260428/45ee92f4fe494661ad53a98d92a28f54/c.html", "avg_similarity": 0.6, "description": "科技领域，包含 3 篇文章"}, {"name": "军事", "nodes": ["https://www.xinhuanet.com/20260428/6b2ff1a977c34a6aa2426c88c5e9da0c/c.html", "https://www.xinhuanet.com/20260428/203523e08bc04f86bd8086d48c1838e9/c.html"], "central_node": "https://www.xinhuanet.com/20260428/6b2ff1a977c34a6aa2426c88c5e9da0c/c.html", "avg_similarity": 0.6, "description": "军事领域，包含 2 篇文章"}, {"name": "社会", "nodes": ["https://www.xinhuanet.com/20260428/b54df129760e4fd194433634f7943ecc/c.html"], "central_node": "https://www.xinhuanet.com/20260428/b54df129760e4fd194433634f7943ecc/c.html", "avg_similarity": 0.0, "description": "社会领域，包含 1 篇文章"}, {"name": "政治", "nodes": ["https://www.xinhuanet.com/20260428/b523cd9637c04b5c8291337231ee33c5/c.html"], "central_node": "https://www.xinhuanet.com/20260428/b523cd9637c04b5c8291337231ee33c5/c.html", "avg_similarity": 0.0, "description": "政治领域，包含 1 篇文章"}, {"name": "文化", "nodes": ["https://www.xinhuanet.com/ci/20260428/383287b1ddce40b2b77aba1b15e2e4fd/c.html"], "central_node": "https://www.xinhuanet.com/ci/20260428/383287b1ddce40b2b77aba1b15e2e4fd/c.html", "avg_similarity": 0.0, "description": "文化领域，包含 1 篇文章"}], "metadata": {"total_articles": 25, "main_articles_count": 15, "related_articles_count": 10, "similarity_threshold": 0.55, "domain_threshold": 0.65, "use_domain_focus": false}, "generate_time": "2026-04-28 22:31:19"}');
+                var categoryColors = {"政治": "#e74c3c", "经济": "#3498db", "科技": "#2ecc71", "文化": "#9b59b6", "教育": "#f39c12", "体育": "#1abc9c", "娱乐": "#e91e63", "社会": "#34495e", "国际": "#00bcd4", "军事": "#795548", "未分类": "#95a5a6"};
+            
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initAll);
+        } else {
+            initAll();
+        }
+    </script>
+</body>
+</html>
